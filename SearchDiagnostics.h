@@ -1,4 +1,6 @@
 static NSString *SafeEndpoint(NSURLRequest *r){
+ if([@[@"caps.twitter.com",@"caps.x.com"]containsObject:r.URL.host.lowercaseString]&&[@[@"/v2/cards/create.json",@"/v2/capi/passthrough/1"]containsObject:r.URL.path])return r.URL.path;
+ if([@[@"/live_pipeline/events",@"/1.1/live_pipeline/events",@"/1.1/live_pipeline/update_subscriptions",@"/i/api/1.1/live_pipeline/events",@"/i/api/1.1/live_pipeline/update_subscriptions"]containsObject:r.URL.path])return r.URL.path;
  NSString *contract=TESafeRESTContractEndpoint(r);if(contract)return contract;
  NSSet *fixed=[NSSet setWithArray:@[@"1.1",@"2",@"account",@"users",@"dm",@"statuses",@"search",@"media",@"notifications",@"help",@"friendships",@"favorites",@"application",@"blocks",@"mutes",@"lists",@"contacts",@"geo",@"collections",@"session",@"client_event",@"jot",@"i",@"api",@"saved_searches"]];
  NSMutableArray *parts=[NSMutableArray array];

@@ -2,7 +2,7 @@
 
 Twitter for iPhone 7.29.1 / TweetEnabler 0.3.7向けの通信・応答互換モジュールです。検証端末はiPhone 5s / iOS 10.3.3。armv7・arm64をビルドしていますが、iOS 9実機は未検証です。
 
-現在のソースは`0.3.7+shima.35`。リスト表示の復旧とJSON解析の軽量化を含み、ホームの体感遅延を調査するため元web経路を保持しています。
+現在のソースは`0.3.7+shima.36`。リスト表示を復旧し、LivePipeline・アンケート用caps経路・再起動時のリスト続き保持を追加しています。速度調査は利用者の指示で停止し、ホームは.35の元web経路を維持しています。追加APIの個別実機結果は未確認です。
 
 **開発途中です。全APIの復活を達成した版ではありません。** 268 requestクラスを解析し、209パスパターン・219メソッド/パスの組に通信経路を設定しています。これは全機能の実機成功件数ではありません。
 
@@ -24,6 +24,9 @@ Twitter for iPhone 7.29.1 / TweetEnabler 0.3.7向けの通信・応答互換モ�
 |リスト内投稿・メンバー表示|.32で96〜101投稿・20メンバーを変換し、ユーザー表示確認済み|
 |動画の再生回数|未解決。投稿の表示回数を流用しない|
 |その他のAPI|[全クラス台帳](docs/API-INVENTORY.md)を参照。多くは個別実機確認待ち|
+|DM|ユーザーが一覧・過去メッセージ・送受信の正常動作を確認。経路を維持|
+|アンケートの作成/投票|caps.x.comの経路を追加。同じアカウントの既存sessionだけを使用。実投票は未確認|
+|リアルタイム更新|LivePipelineの現行パス/既存web認証を保持する補正を追加。取得GET開始を確認、購読更新結果は未確認|
 
 ## ビルド
 
@@ -44,7 +47,7 @@ python3 package.py --original-deb /path/to/tweetenabler-0.3.7.deb --output-dir b
 
 出力先に既存のpackageディレクトリがある場合は削除せず停止します。再作成は別の出力ディレクトリを指定してください。
 
-`THEOS=/path/to/theos bash build-tests.sh`でarm64向けの`native-tests`をビルドできます。`native-tests.m`は偽のNSURLSessionタスクを使った互換処理の回帰テストです。外部API成功を証明するテストではありません。iOS実機ではflat形式・動画metricの区別を含む840項目が通過しています。
+`THEOS=/path/to/theos bash build-tests.sh`でarm64向けの`native-tests`をビルドできます。`native-tests.m`は偽のNSURLSessionタスクを使った互換処理の回帰テストです。外部API成功を証明するテストではありません。iOS実機ではflat形式・動画metricの区別・cardsのアカウント分離・LivePipelineを含む846項目が通過しています。
 
 ## 資料
 

@@ -13,14 +13,30 @@ static BOOL TEListNumeric(id s){return [s isKindOfClass:NSString.class]&&[s leng
 static pthread_mutex_t TEListLock=PTHREAD_MUTEX_INITIALIZER;
 static NSMutableDictionary *TEListCursors;
 static unsigned long long TEListSequence=4000000000000000000ULL;
+static NSString *TEListCachePath(void){
+#ifdef TE_TEST_BUILD
+ return nil;
+#else
+ return [NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject stringByAppendingPathComponent:@"TEListPagination-v1.plist"];
+#endif
+}
+static void TEListLoadCacheLocked(void){
+ if(TEListCursors)return;TEListCursors=[NSMutableDictionary dictionary];NSString *path=TEListCachePath();if(!path)return;
+ NSDictionary *attributes=[NSFileManager.defaultManager attributesOfItemAtPath:path error:NULL];if([attributes[NSFileSize]unsignedLongLongValue]>2*1024*1024)return;
+ NSDictionary *stored=[NSDictionary dictionaryWithContentsOfFile:path];id entries=stored[@"entries"];if(![entries isKindOfClass:NSDictionary.class]||[entries count]>256)return;
+ NSTimeInterval now=NSDate.date.timeIntervalSince1970;
+ for(id key in entries){id value=entries[key];if(![key isKindOfClass:NSString.class]||[key length]>256||![value isKindOfClass:NSDictionary.class])continue;id cursor=value[@"cursor"],expiry=value[@"expires"];if([cursor isKindOfClass:NSString.class]&&[cursor length]<=4096&&[expiry isKindOfClass:NSNumber.class]&&[expiry doubleValue]>now&&[expiry doubleValue]<=now+3600)TEListCursors[key]=value;}
+ id sequence=stored[@"sequence"];if([sequence isKindOfClass:NSNumber.class]&&[sequence unsignedLongLongValue]>=TEListSequence&&[sequence unsignedLongLongValue]<8000000000000000000ULL)TEListSequence=[sequence unsignedLongLongValue];
+}
+static void TEListPersistCacheLocked(void){NSString *path=TEListCachePath();if(!path)return;NSDictionary *record=@{@"entries":TEListCursors?:@{},@"sequence":@(TEListSequence)};if([record writeToFile:path atomically:YES])chmod(path.fileSystemRepresentation,0600);}
 // Session/list scope remains in process memory, never included in diagnostics.
 static NSString *TEListScope(NSURLRequest *r){NSDictionary *p=TEListParameters(r);NSString *token=@"";for(NSString *piece in [[r valueForHTTPHeaderField:@"Cookie"]componentsSeparatedByString:@";"]){NSString *part=[piece stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];if([part hasPrefix:@"auth_token="])token=[part substringFromIndex:11];}NSData *bytes=[token dataUsingEncoding:NSUTF8StringEncoding];unsigned char digest[CC_SHA256_DIGEST_LENGTH];CC_SHA256(bytes.bytes,(CC_LONG)bytes.length,digest);NSMutableString *hash=[NSMutableString string];for(NSUInteger i=0;i<sizeof(digest);i++)[hash appendFormat:@"%02x",digest[i]];return [NSString stringWithFormat:@"%@|%@|%@",hash,p[@"list_id"],TEListKind(r)];}
 static NSString *TEListCursor(NSURLRequest *r,NSString *token){
- pthread_mutex_lock(&TEListLock);NSDictionary *entry=TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]];NSString *value=[entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970?entry[@"cursor"]:nil;pthread_mutex_unlock(&TEListLock);return value;
+ pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();NSDictionary *entry=TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]];NSString *value=[entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970?entry[@"cursor"]:nil;pthread_mutex_unlock(&TEListLock);return value;
 }
 static NSString *TEListSaveCursor(NSURLRequest *r,NSString *cursor,NSString *token){
  if(![cursor isKindOfClass:NSString.class]||!cursor.length||cursor.length>4096)return @"0";
- pthread_mutex_lock(&TEListLock);if(!TEListCursors)TEListCursors=[NSMutableDictionary dictionary];if(TEListCursors.count>=256)[TEListCursors removeAllObjects];if(!token)token=[NSString stringWithFormat:@"%llu",++TEListSequence];TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]]=@{@"cursor":cursor,@"expires":@(NSDate.date.timeIntervalSince1970+3600)};pthread_mutex_unlock(&TEListLock);return token;
+ pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();if(TEListCursors.count>=256)[TEListCursors removeAllObjects];if(!token)token=[NSString stringWithFormat:@"%llu",++TEListSequence];TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]]=@{@"cursor":cursor,@"expires":@(NSDate.date.timeIntervalSince1970+3600)};TEListPersistCacheLocked();pthread_mutex_unlock(&TEListLock);return token;
 }
 static NSURLRequest *TEListRequest(NSURLRequest *r,NSString **op){
  NSString *kind=TEListKind(r);if(!kind||![NSURLProtocol propertyForKey:TEListAdapterKey inRequest:r])return nil;

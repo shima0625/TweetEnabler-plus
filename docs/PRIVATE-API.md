@@ -4,7 +4,7 @@
 
 ## 共通の経路
 
-`X-TweetEnabler-Internal: 1`、既存の非空`auth_token` Cookie、HTTPS、許可したXホストがそろうリクエストだけを扱います。ログイン・OAuth・外部ホストは変更しません。Cookie、CSRF、本文、HTTPメソッド、タイムアウト、キャッシュ設定、元のNSURLSessionタスクを保持し、書き込みを自動再試行しません。
+通常のAPI補正は`X-TweetEnabler-Internal: 1`、既存の非空`auth_token` Cookie、HTTPS、許可したXホストがそろうリクエストだけを扱います。ログイン・OAuth認証フロー・無関係の外部ホストは変更しません。cardsの旧OAuthリクエストに限り、後述する同一session照合でweb認証に変換します。Cookie、CSRF、本文、HTTPメソッド、タイムアウト、キャッシュ設定、元のNSURLSessionタスクを保持し、書き込みを自動再試行しません。
 
 |リクエスト|変換先/扱い|
 |---|---|
@@ -31,7 +31,17 @@ Host: api.x.com
 
 応答は`data.list`配下のtimeline instructionsから順に読みます。entry内のitemContentを処理し、引用元やリツイート元を独立した一覧行として二重に追加しません。Tweet/Userの`legacy`がnullの場合は、実際のtop-level/core/avatar等から旧モデルを組み立てます。IDしかない参照・利用不能オブジェクトは行にしません。
 
-旧投稿一覧は配列、メンバー一覧は`users`とnumeric cursorの辞書へ変換します。GraphQLのopaque cursorはアプリ内メモリでsession/list/kind別に保持し、旧max_id/数値cursorに対応づけます。最大256件・1時間。未知の続き位置は先頭ページにすり替えません。現時点ではcompletion-handler版GETのみ変換し、delegate版へ生GraphQLを返しません。
+旧投稿一覧は配列、メンバー一覧は`users`とnumeric cursorの辞書へ変換します。GraphQLのopaque cursorはsession/list/kind別に保持し、旧max_id/数値cursorに対応づけます。最大256件・1時間。.36から再起動時の継続用にアプリのCaches内`TEListPagination-v1.plist`へ保存します。sessionはtokenのSHA256で区別し、CookieやCSRFの実値はこのファイルに保存しません。ファイル権限は0600です。未知の続き位置は先頭ページにすり替えません。現時点ではcompletion-handler版GETのみ変換し、delegate版へ生GraphQLを返しません。
+
+## アンケートの作成・投票
+
+送信先は`https://caps.x.com/v2/cards/create.json`と`https://caps.x.com/v2/capi/passthrough/1`。旧caps.twitter.comからホストを補正します。投票の`twitter:string:card_uri`、`twitter:long:original_tweet_id`、`twitter:string:response_card_name`、`twitter:string:cards_platform`、`twitter:string:selected_choice`は旧アプリの解析と現行twikit実装で一致します。本文・選択値は変更しません。
+
+既に内部web認証が付いていれば同じsessionを保持します。旧OAuth形式の場合は、旧リクエストのtokenと、実際の内部Xリクエストで使われたCookie tokenが一致する場合だけ変換します。対応sessionはプロセス内に最大16件・1時間で保持し、照合キーはSHA256です。Cookie/CSRFはこの照合cacheから外部サービスやファイルに出しません。該当sessionがなければ別アカウントの認証へフォールバックしません。利用者が押した操作の1タスクだけを変換し、投票/投稿を自動開始しません。実投票の成功は未確認です。
+
+## LivePipeline
+
+現行mautrix/twitterの実装では、イベント取得が`GET https://api.x.com/live_pipeline/events`、購読更新が`POST https://api.x.com/1.1/live_pipeline/update_subscriptions`です。旧`/i/api/1.1/live_pipeline/...`を補正し、既存web Bearer、Cookie、CSRF、`LivePipeline-Session`、topic本文を保持します。public headerの準備ができていれば正しいメソッド/パスで付けます。長時間のイベント取得を通常のJSON配列に作り替えません。取得GETの開始を実機確認しましたが、購読更新の成功は未確認です。
 
 ## プロフィール、保存検索、関係、通知
 

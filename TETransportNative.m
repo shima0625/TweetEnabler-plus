@@ -47,6 +47,7 @@ static void Log(NSString *message){
 #import "NativeHeaderCore.h"
 #import "HeaderBootstrapParser.h"
 #import "ListCompat.h"
+#import "LivePipeline.h"
 #ifndef TE_TEST_BUILD
 #import "NativeHeaderBootstrap.h"
 #endif
@@ -56,8 +57,9 @@ static BOOL SessionCookie(NSURLRequest *r){
   if([part hasPrefix:@"auth_token="]&&part.length>11)return YES;
  }return NO;
 }
-// Explicit host/path boundaries. OAuth1 requests, login flows, external relay,
-// arbitrary web pages, and third-party hosts are not modified.
+#import "CardsCompat.h"
+// Explicit API boundaries. Only allowlisted card requests can bridge OAuth to
+// an exact matching in-process session. Login and arbitrary hosts are untouched.
 static NSString *RouteKind(NSURLRequest *r){
  if([NSURLProtocol propertyForKey:AppliedKey inRequest:r])return nil;
  if(![r.URL.scheme.lowercaseString isEqualToString:@"https"])return nil;
@@ -96,7 +98,9 @@ static NSString *Operation(NSURLRequest *r,NSString *kind){
 }
 static NSURLRequest *NativeRequest(NSURLRequest *source,NSString **operation){
  if(operation)*operation=nil;
+ if(![NSURLProtocol propertyForKey:AppliedKey inRequest:source]){NSURLRequest *card=TECardRequest(source,operation);if(card)return card;}
  NSString *kind=RouteKind(source);if(!kind)return source;
+ NSURLRequest *pipeline=TEPipelineRequest(source,operation);if(pipeline)return pipeline;
  if([kind isEqual:@"graphql"]&&[source.HTTPMethod isEqual:@"GET"]&&[source.URL.host isEqual:@"x.com"]&&[source.URL.path hasPrefix:@"/i/api/graphql/"]&&[@[@"HomeTimeline",@"HomeLatestTimeline"]containsObject:source.URL.path.lastPathComponent]){
   NSMutableURLRequest *web=[source mutableCopy];[web setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:web];if(operation)*operation=[source.URL.path.lastPathComponent stringByAppendingString:@"Web"];return web;
  }
@@ -187,6 +191,7 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   if([s[@"status"]integerValue]==200&&[original.HTTPMethod isEqual:@"GET"]&&[original.URL.host isEqual:@"x.com"]&&SessionCookie(original))TECaptureHeaderValidationSource(original);
 #endif
   Log([NSString stringWithFormat:@"result op=%@ status=%@ bytes=%@ errors=%@ codes=%@ transport=%@ outcome=%@ endpoint=%@",op,s[@"status"],s[@"bytes"],s[@"errors"],s[@"codes"],s[@"transport"],s[@"outcome"],SafeEndpoint(request)]);
+  if([op hasPrefix:@"LivePipeline"])Log([NSString stringWithFormat:@"pipeline session_header=%d reason=%@",[request valueForHTTPHeaderField:@"LivePipeline-Session"].length>0,TEPipelineErrorLabels(parsed)]);
   if(data.length&&data.length<4*1024*1024){
    id obj=parsed;
    if([op hasPrefix:@"SavedSearches"])Log([NSString stringWithFormat:@"saved-search-result array=%d entries=%lu",[obj isKindOfClass:NSArray.class],(unsigned long)([obj isKindOfClass:NSArray.class]?[obj count]:0)]);
@@ -219,9 +224,6 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   }
   NSTimeInterval adapted=NSProcessInfo.processInfo.systemUptime;
   if(completion)completion(data,response,error);
-#ifndef TE_TEST_BUILD
-  if([op hasPrefix:@"Home"]){dispatch_async(dispatch_get_main_queue(),^{Log([NSString stringWithFormat:@"ui-queue op=%@ after_response_ms=%.0f",op,(NSProcessInfo.processInfo.systemUptime-arrived)*1000]);});}
-#endif
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
  };
 }
@@ -229,6 +231,7 @@ static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){
  ProfileRequestDiagnostic(r);
  LegacySearchDiagnostic(r);
  r=NormalizeLegacyGuide(NormalizeLegacySearch(r));
+ TECaptureCardSession(r);
  if([api isEqual:@"data-completion"]&&TEListKind(r)){NSMutableURLRequest *marked=[r mutableCopy];[NSURLProtocol setProperty:@YES forKey:TEListAdapterKey inRequest:marked];r=marked;}
  NSURLRequest *out=NativeRequest(r,op);
  if([out.URL.path hasSuffix:@"/guide.json"]){
@@ -259,6 +262,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.35 original web home restored; comparisons stopped; UI queue timing");
+ Log(@"loaded 0.3.7+shima.36 current LivePipeline endpoints retain web-session bearer and stream session");
 });}}
 #endif
