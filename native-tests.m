@@ -35,6 +35,7 @@ static NSMutableURLRequest *req(NSString *url){
 static NSURLSessionDataTask *fakeData(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){
  calls++;seen=r;if(done)done([@"{\"errors\":[{\"code\":226}]}" dataUsingEncoding:NSUTF8StringEncoding],[[NSHTTPURLResponse alloc]initWithURL:r.URL statusCode:200 HTTPVersion:@"HTTP/1.1" headerFields:nil],nil);return sentinel;
 }
+static NSURLSessionDataTask *fakeDelegateData(NSURLSession *s,SEL sel,NSURLRequest *r){calls++;seen=r;return sentinel;}
 static NSURLSessionUploadTask *fakeUploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *data,TECompletion done){calls++;seen=r;seenData=data;return (NSURLSessionUploadTask *)sentinel;}
 static NSURLSessionUploadTask *fakeUploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){calls++;seen=r;seenFile=file;return (NSURLSessionUploadTask *)sentinel;}
 int main(void){@autoreleasepool{
@@ -306,5 +307,13 @@ int main(void){@autoreleasepool{
  [card setValue:@"OAuth oauth_token=\"different-account\"" forHTTPHeaderField:@"Authorization"];check(NativeRequest(card,NULL)==card,"poll vote cannot borrow another account's session");
  card.URL=[NSURL URLWithString:@"https://caps.twitter.com/v2/cards/create.json"];[card setValue:@"OAuth oauth_token=\"fake-test-only\"" forHTTPHeaderField:@"Authorization"];a=NativeRequest(card,&cardOp);check([cardOp isEqual:@"PollCreateClientWeb"]&&[a.HTTPBody isEqual:card.HTTPBody]&&a.timeoutInterval==card.timeoutInterval,"poll creation retains the caller's body and request policy");
  card.URL=[NSURL URLWithString:@"https://caps.twitter.com/v2/unrelated/action"];check(NativeRequest(card,NULL)==card,"card compatibility is restricted to exact known endpoints");
+ NSDictionary *pollGraph=@{@"rest_id":@"123",@"legacy":@{@"full_text":@"fixture"},@"card":@{@"rest_id":@"card://456",@"legacy":@{@"name":@"poll2choice_text_only",@"url":@"card://456",@"binding_values":@[@{@"key":@"choice1_label",@"value":@{@"type":@"STRING",@"string_value":@"A"}},@{@"key":@"choice2_label",@"value":@{@"type":@"STRING",@"string_value":@"B"}}]}}};
+ NSUInteger pollFound=0,pollPatched=0;id pollAdapted=TEInjectPollCards(pollGraph,0,&pollFound,&pollPatched);
+ check(pollFound==1&&pollPatched==1&&[pollAdapted[@"legacy"][@"card"][@"binding_values"]isKindOfClass:NSDictionary.class]&&[pollAdapted[@"legacy"][@"card"][@"binding_values"][@"choice2_label"][@"string_value"]isEqual:@"B"],"GraphQL poll choices reach the legacy card dictionary without changing labels");
+ check(TEInjectPollCards(pollAdapted,0,&pollFound,&pollPatched)==pollAdapted&&!TELegacyPollCard(@{@"name":@"summary",@"url":@"https://example.com"}),"poll normalization is idempotent and leaves unrelated cards alone");
+ NSDictionary *focalPoll=TEFocalPollSummary(pollAdapted,@"123",0);check([focalPoll[@"card"]boolValue]&&[focalPoll[@"legacy"]boolValue]&&!TEFocalPollSummary(pollAdapted,@"999",0)&&!TEFocalPollSummary(pollAdapted,(id)NSNull.null,0),"poll diagnostics distinguish the focal post from other cards and accept missing variables safely");
+ NSMutableURLRequest *nativeStream=[NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.twitter.com/1.1/live_pipeline/events?topics=test-only"]];[nativeStream setValue:@"OAuth oauth_token=\"fake-test-only\"" forHTTPHeaderField:@"Authorization"];a=NativeRequest(nativeStream,&pipeOp);check([a.URL.path isEqual:@"/live_pipeline/events"]&&[[a valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]&&SessionCookie(a),"native live stream is authenticated before the buffering URLProtocol can claim it");
+ [nativeStream setValue:@"OAuth oauth_token=\"different-account\"" forHTTPHeaderField:@"Authorization"];check(NativeRequest(nativeStream,NULL)==nativeStream,"live streaming cannot borrow another account's web session");
+ [nativeStream setValue:@"OAuth oauth_token=\"fake-test-only\"" forHTTPHeaderField:@"Authorization"];OrigData=fakeDelegateData;unsigned streamCalls=calls,streamCallbacks=callbacks;task=Data(nil,NULL,nativeStream);check(task==sentinel&&calls==streamCalls+1&&callbacks==streamCallbacks&&[seen.URL.path isEqual:@"/live_pipeline/events"],"live stream stays a single delegate task rather than a buffering completion-handler relay");
  printf("PASS %u native transport checks; no network, upload payload read, or Keychain access\n",checks);return 0;
 }}

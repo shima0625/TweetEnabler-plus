@@ -41,7 +41,11 @@ Host: api.x.com
 
 ## LivePipeline
 
-現行mautrix/twitterの実装では、イベント取得が`GET https://api.x.com/live_pipeline/events`、購読更新が`POST https://api.x.com/1.1/live_pipeline/update_subscriptions`です。旧`/i/api/1.1/live_pipeline/...`を補正し、既存web Bearer、Cookie、CSRF、`LivePipeline-Session`、topic本文を保持します。public headerの準備ができていれば正しいメソッド/パスで付けます。長時間のイベント取得を通常のJSON配列に作り替えません。取得GETの開始を実機確認しましたが、購読更新の成功は未確認です。
+現行mautrix/twitterの実装では、イベント取得が`GET https://api.x.com/live_pipeline/events`、購読更新が`POST https://api.x.com/1.1/live_pipeline/update_subscriptions`です。旧`/i/api/1.1/live_pipeline/...`を補正し、既存web Bearer、Cookie、CSRF、`LivePipeline-Session`、topic本文を保持します。public headerの準備ができていれば正しいメソッド/パスで付けます。
+
+.36ではGET200が約125秒後に終了してから購読POSTが400/code392、エラー語にsessionがあることを確認しました。元`TETweetProtocol`は非internalなリクエストを中継するため、.38では同一accountのsessionが確認できたraw OAuthリクエストを中継前に補正し、`X-TweetEnabler-Internal: 1`を付けます。元のNSURLSession delegate taskを保持し、ストリームをcompletion-handler taskへ置き換えません。`TLPEventStreamConnection`と`TLPNetworkManager`の既存イベントを観測し、session IDやtopic IDを記録せず接続・成功/失敗件数だけを確認します。購読成功は実機確認待ちです。
+
+.37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
 
 ## プロフィール、保存検索、関係、通知
 
@@ -65,4 +69,4 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 
 ## 台帳の読み方
 
-[API-INVENTORY.md](API-INVENTORY.md)は268 requestクラスの静的解析結果です。abstract基底、動的パス、OAuth/CAPI/CDN等の別baseも含みます。`base_url_enum`の根拠は[api-base-urls.json](api-base-urls.json)。通常RESTだけのtableは[rest-contract-coverage.json](rest-contract-coverage.json)。未解決パスや廃止サーバー機能を単なるホスト置換で復旧済みと扱いません。
+[API-INVENTORY.md](API-INVENTORY.md)は270 requestクラス候補の静的解析結果です。abstract基底、動的パス、OAuth/CAPI/CDN等の別baseも含みます。`base_url_enum`の根拠は[api-base-urls.json](api-base-urls.json)。通常RESTだけのtableは[rest-contract-coverage.json](rest-contract-coverage.json)。未解決パスや廃止サーバー機能を単なるホスト置換で復旧済みと扱いません。

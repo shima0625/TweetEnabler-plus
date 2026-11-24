@@ -13,12 +13,16 @@ static NSString *TECardOAuthToken(NSString *authorization){
  if(![authorization hasPrefix:@"OAuth "]||authorization.length>16384)return nil;
  for(NSString *piece in [[authorization substringFromIndex:6]componentsSeparatedByString:@","]){NSString *part=[piece stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];if([part hasPrefix:@"oauth_token=\""]&&[part hasSuffix:@"\""]&&part.length>14){NSString *value=[part substringWithRange:NSMakeRange(13,part.length-14)];return value.stringByRemovingPercentEncoding;}}return nil;
 }
+static NSDictionary *TEExistingWebSession(NSURLRequest *source){
+ NSString *authorization=[source valueForHTTPHeaderField:@"Authorization"];BOOL marked=[[source valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]&&SessionCookie(source);
+ if(marked&&[authorization hasPrefix:@"Bearer "]&&![authorization isEqual:NativeBearer]){NSString *csrf=[source valueForHTTPHeaderField:@"x-csrf-token"];if(csrf.length)return @{@"cookie":[source valueForHTTPHeaderField:@"Cookie"],@"csrf":csrf,@"bearer":authorization};}
+ NSString *key=TECardSessionKey(marked?TECardCookieToken(source):TECardOAuthToken(authorization));if(!key)return nil;pthread_mutex_lock(&TECardLock);NSDictionary *entry=TECardSessions[key];NSDictionary *context=[entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970?entry:nil;pthread_mutex_unlock(&TECardLock);return context;
+}
 static NSURLRequest *TECardRequest(NSURLRequest *source,NSString **operation){
  if(![source.URL.scheme isEqual:@"https"]||![@[@"caps.twitter.com",@"caps.x.com"]containsObject:source.URL.host.lowercaseString])return nil;
  BOOL create=[source.URL.path isEqual:@"/v2/cards/create.json"]&&[source.HTTPMethod isEqual:@"POST"];
  BOOL vote=[source.URL.path isEqual:@"/v2/capi/passthrough/1"]&&[@[@"GET",@"POST"]containsObject:source.HTTPMethod];if(!create&&!vote)return nil;
- NSDictionary *context=nil;BOOL marked=[[source valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]&&SessionCookie(source);NSString *authorization=[source valueForHTTPHeaderField:@"Authorization"];BOOL internal=marked&&[authorization hasPrefix:@"Bearer "]&&![authorization isEqual:NativeBearer];
- if(!internal){NSString *key=TECardSessionKey(marked?TECardCookieToken(source):TECardOAuthToken(authorization));if(!key)return nil;pthread_mutex_lock(&TECardLock);NSDictionary *entry=TECardSessions[key];if([entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970)context=entry;pthread_mutex_unlock(&TECardLock);if(!context)return nil;}
+ NSDictionary *context=TEExistingWebSession(source);if(!context)return nil;
  NSMutableURLRequest *out=[source mutableCopy];NSURLComponents *u=[NSURLComponents componentsWithURL:source.URL resolvingAgainstBaseURL:NO];u.host=@"caps.x.com";if(!u.URL)return nil;out.URL=u.URL;
  if(context){[out setValue:context[@"cookie"] forHTTPHeaderField:@"Cookie"];[out setValue:context[@"csrf"] forHTTPHeaderField:@"x-csrf-token"];[out setValue:context[@"bearer"] forHTTPHeaderField:@"Authorization"];[out setValue:@"1" forHTTPHeaderField:@"X-TweetEnabler-Internal"];}
  [out setValue:nil forHTTPHeaderField:@"Host"];[out setValue:TEAutomaticClientHeader(out) forHTTPHeaderField:@"x-client-transaction-id"];[out setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:out];if(operation)*operation=create?@"PollCreateClientWeb":@"PollCAPIClientWeb";return out;

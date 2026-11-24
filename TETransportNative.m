@@ -47,7 +47,6 @@ static void Log(NSString *message){
 #import "NativeHeaderCore.h"
 #import "HeaderBootstrapParser.h"
 #import "ListCompat.h"
-#import "LivePipeline.h"
 #ifndef TE_TEST_BUILD
 #import "NativeHeaderBootstrap.h"
 #endif
@@ -58,6 +57,8 @@ static BOOL SessionCookie(NSURLRequest *r){
  }return NO;
 }
 #import "CardsCompat.h"
+#import "LivePipeline.h"
+#import "PollCards.h"
 // Explicit API boundaries. Only allowlisted card requests can bridge OAuth to
 // an exact matching in-process session. Login and arbitrary hosts are untouched.
 static NSString *RouteKind(NSURLRequest *r){
@@ -98,9 +99,8 @@ static NSString *Operation(NSURLRequest *r,NSString *kind){
 }
 static NSURLRequest *NativeRequest(NSURLRequest *source,NSString **operation){
  if(operation)*operation=nil;
- if(![NSURLProtocol propertyForKey:AppliedKey inRequest:source]){NSURLRequest *card=TECardRequest(source,operation);if(card)return card;}
+ if(![NSURLProtocol propertyForKey:AppliedKey inRequest:source]){NSURLRequest *card=TECardRequest(source,operation);if(card)return card;NSURLRequest *stream=TEPipelineRequest(source,operation);if(stream)return stream;}
  NSString *kind=RouteKind(source);if(!kind)return source;
- NSURLRequest *pipeline=TEPipelineRequest(source,operation);if(pipeline)return pipeline;
  if([kind isEqual:@"graphql"]&&[source.HTTPMethod isEqual:@"GET"]&&[source.URL.host isEqual:@"x.com"]&&[source.URL.path hasPrefix:@"/i/api/graphql/"]&&[@[@"HomeTimeline",@"HomeLatestTimeline"]containsObject:source.URL.path.lastPathComponent]){
   NSMutableURLRequest *web=[source mutableCopy];[web setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:web];if(operation)*operation=[source.URL.path.lastPathComponent stringByAppendingString:@"Web"];return web;
  }
@@ -161,6 +161,8 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "CurrentMediaRead.h"
 #import "RESTReadAudit.h"
 #import "NativeUIFix.h"
+#import "PollNativeDiagnostics.h"
+#import "LivePipelineNative.h"
 #import "AccountDiagnostics.h"
 #import "TimelineTiming.h"
 #ifndef TE_TEST_BUILD
@@ -187,6 +189,8 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
  return ^(NSData *data,NSURLResponse *response,NSError *error){
   NSTimeInterval arrived=NSProcessInfo.processInfo.systemUptime;
   id parsed=nil;NSDictionary *s=TEParsedResponseSummary(data,response,error,&parsed);
+  if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(patched){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
+  if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);}
 #ifndef TE_TEST_BUILD
   if([s[@"status"]integerValue]==200&&[original.HTTPMethod isEqual:@"GET"]&&[original.URL.host isEqual:@"x.com"]&&SessionCookie(original))TECaptureHeaderValidationSource(original);
 #endif
@@ -254,6 +258,8 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
  InstallNativeUIFixes();
  TEInstallVideoCountHook();
+ TEInstallPollNativeDiagnostics();
+ TEInstallNativePipelineDiagnostics();
  MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:completionHandler:),(IMP)DataCompletion,(IMP *)&OrigDataCompletion);
  MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:),(IMP)Data,(IMP *)&OrigData);
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:completionHandler:),(IMP)UploadDataCompletion,(IMP *)&OrigUploadDataCompletion);
@@ -262,6 +268,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.36 current LivePipeline endpoints retain web-session bearer and stream session");
+ Log(@"loaded 0.3.7+shima.38 focal poll and native card model diagnostics");
 });}}
 #endif

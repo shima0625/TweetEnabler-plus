@@ -3192,5 +3192,29 @@
       "xauth_password.json"
     ],
     "unclassified_path_literals": []
+  },
+  {
+    "class": "TLPTwitterAPILivePipelineEventsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TwitterLivePipeline",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "live_pipeline/events"
+    ],
+    "unclassified_path_literals": []
+  },
+  {
+    "class": "TLPTwitterAPILivePipelineUpdateSubscriptionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TwitterLivePipeline",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "live_pipeline/update_subscriptions"
+    ],
+    "unclassified_path_literals": []
   }
 ]

@@ -1,6 +1,6 @@
 # Twitter 7.29.1 API解析台帳
 
-268 requestクラスの静的解析結果。経路対応と実機動作確認は別。空欄のパスは未解決。
+270 requestクラス候補の静的解析結果（abstract/helperを含む）。経路対応と実機動作確認は別。空欄のパスは未解決。
 
 |クラス|メソッド|base enum|旧パス|
 |---|---|---|---|
@@ -272,3 +272,5 @@
 |TFSTwitterAPIXAuthChallengeRequest|POST|15|xauth_challenge.json|
 |TFSTwitterAPIXAuthOneFactorRequest|POST|15|xauth_one_factor.json|
 |TFSTwitterAPIXAuthPasswordRequest|POST|15|xauth_password.json|
+|TLPTwitterAPILivePipelineEventsRequest|GET|1|live_pipeline/events|
+|TLPTwitterAPILivePipelineUpdateSubscriptionsRequest|POST|1|live_pipeline/update_subscriptions|
