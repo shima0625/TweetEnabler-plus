@@ -260,7 +260,7 @@ static NSURLRequest *PrepareBody(NSURLRequest *r,NSString **op,NSString *api,NSD
  return out;
 }
 static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){return PrepareBody(r,op,api,nil);}
-static NSURLSessionDataTask *DataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"data-completion");NSURLSessionDataTask *stream=TEPipelineRelayTask(s,out);if(stream)return stream;return OrigDataCompletion(s,sel,out,op?Observed(op,out,r,done):done);}
+static NSURLSessionDataTask *DataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){BOOL pollWrite=[r.HTTPMethod isEqual:@"POST"]&&[@[@"caps.x.com",@"caps.twitter.com"]containsObject:r.URL.host.lowercaseString]&&[r.URL.path isEqual:@"/v2/capi/passthrough/1"];NSTimeInterval start=pollWrite?NSProcessInfo.processInfo.systemUptime:0;if(pollWrite)Log(@"poll-ui-update event=transport-enter");NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"data-completion");if(pollWrite)Log([NSString stringWithFormat:@"poll-ui-update event=transport-prepared elapsed_ms=%.0f",(NSProcessInfo.processInfo.systemUptime-start)*1000]);NSURLSessionDataTask *stream=TEPipelineRelayTask(s,out);if(stream)return stream;return OrigDataCompletion(s,sel,out,op?Observed(op,out,r,done):done);}
 static NSURLSessionDataTask *Data(NSURLSession *s,SEL sel,NSURLRequest *r){NSString *op=nil;return OrigData(s,sel,Prepare(r,&op,@"data-delegate"));}
 static NSURLSessionUploadTask *UploadDataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body,TECompletion done){NSString *op=nil;NSURLRequest *out=PrepareBody(r,&op,@"upload-data-completion",body);return OrigUploadDataCompletion(s,sel,out,body,op?Observed(op,out,r,done):done);}
 static NSURLSessionUploadTask *UploadFileCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"upload-file-completion");return OrigUploadFileCompletion(s,sel,out,file,op?Observed(op,out,r,done):done);}
@@ -284,6 +284,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.47 link card display mode compatibility");
+ Log(@"loaded 0.3.7+shima.48 poll tap to response timing");
 });}}
 #endif

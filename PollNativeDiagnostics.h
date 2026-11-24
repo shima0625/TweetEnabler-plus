@@ -5,6 +5,8 @@ static id (*TEOriginalVisibleCard)(id,SEL,id);
 static NSInteger (*TEOriginalPrimaryCardType)(id,SEL);
 static BOOL TEPollModel(id card);
 static void (*TEOriginalVoteNotification)(id,SEL,id);
+static void (*TEOriginalSetPollVote)(id,SEL,NSUInteger);
+static void TESetPollVote(id self,SEL cmd,NSUInteger index){NSTimeInterval start=NSProcessInfo.processInfo.systemUptime;Log(@"poll-ui-update event=choice-pressed");TEOriginalSetPollVote(self,cmd,index);Log([NSString stringWithFormat:@"poll-ui-update event=local-choice-finished elapsed_ms=%.0f",(NSProcessInfo.processInfo.systemUptime-start)*1000]);}
 static BOOL (*TEOriginalPollModelUpdate)(id,SEL,id);
 static void TEPollVoteNotification(id self,SEL cmd,id notification){Log(@"poll-ui-update event=vote-response");TEOriginalVoteNotification(self,cmd,notification);}
 static BOOL TEPollModelUpdate(id self,SEL cmd,id card){BOOL changed=TEOriginalPollModelUpdate(self,cmd,card);Log([NSString stringWithFormat:@"poll-ui-update event=model-change changed=%d",changed]);return changed;}
@@ -30,6 +32,7 @@ static id TEPollVisibleCard(id self,SEL command,id account){
 }
 #ifndef TE_TEST_BUILD
 static void TEInstallPollNativeDiagnostics(void){
+ Class choiceModel=objc_lookUpClass("T1PollingCardViewModel");SEL choice=sel_registerName("setVoteIndex:");Method choiceMethod=choiceModel?class_getInstanceMethod(choiceModel,choice):NULL;char choiceType[8]={0};if(choiceMethod)method_getReturnType(choiceMethod,choiceType,sizeof(choiceType));if(choiceMethod&&choiceType[0]=='v'&&method_getNumberOfArguments(choiceMethod)==3)MSHookMessageEx(choiceModel,choice,(IMP)TESetPollVote,(IMP *)&TEOriginalSetPollVote);
  Class pollModel=objc_lookUpClass("T1PollingCardViewModel");SEL vote=sel_registerName("_voteResponseNotification:"),update=sel_registerName("_updateFromNotificationCardData:");Method vm=pollModel?class_getInstanceMethod(pollModel,vote):NULL;char vt[8]={0};if(vm)method_getReturnType(vm,vt,sizeof(vt));if(vm&&vt[0]=='v'&&method_getNumberOfArguments(vm)==3)MSHookMessageEx(pollModel,vote,(IMP)TEPollVoteNotification,(IMP *)&TEOriginalVoteNotification);vm=pollModel?class_getInstanceMethod(pollModel,update):NULL;memset(vt,0,sizeof(vt));if(vm)method_getReturnType(vm,vt,sizeof(vt));if(vm&&(vt[0]=='B'||vt[0]=='c')&&method_getNumberOfArguments(vm)==3)MSHookMessageEx(pollModel,update,(IMP)TEPollModelUpdate,(IMP *)&TEOriginalPollModelUpdate);
  Class registry=objc_lookUpClass("T1CardRegistry"),checker=objc_lookUpClass("T1CardConsistencyChecker"),layout=objc_lookUpClass("T1DefaultStatusViewLayoutDelegate");
  if(registry&&class_getInstanceMethod(registry,sel_registerName("isCardRegisteredForCardName:displayMode:")))MSHookMessageEx(registry,sel_registerName("isCardRegisteredForCardName:displayMode:"),(IMP)TEPollRegistered,(IMP *)&TEOriginalPollRegistered);

@@ -57,7 +57,9 @@ Host: api.x.com
 
 .47では`T1StatusTableRowAdapter`が`isCardsForwardEverywhereEnabled`を読んで表示optionsの0x800を設定することを逆解析で確認し、その既存機能を有効にしました。layout側はこのbitからdisplay mode 2を選びます。summary系の登録欠落には内蔵`T1WebCardView`と`T1WebCardViewLayoutDelegate`をmode 1/2にだけ補います。元のセンシティブ判定やsuggests moduleの非表示判定は保持します。実機ログでもinline_option=1/has_card=1と利用者の表示確認が揃いました。
 
-投票後の取得ログには約15秒間隔のCAPI GETがあります。投票POST自体は約0.3秒で応答しましたが、利用者はアプリ内とWebの両方の反映に遅延を報告しています。周期取得だけが原因と断定せず、.46で既存vote-response通知とモデル更新の時点だけを記録します。再取得間隔変更・追加投票・自動再送は行いません。
+投票後の取得ログには約15秒間隔のCAPI GETがあります。利用者はアプリ内とWebの両方で約13秒の反映遅延を報告しています。今回の投票POSTは328ms、同じ秒にvote-response通知とモデル更新処理が完了しました。次のGETは6秒後で、13秒をそのまま周期取得の待ち時間とは断定できません。モデル更新のchanged=0は変更検出なしを示し、保存失敗という意味ではありません。
+
+.48はsetVoteIndexの入口と完了、投票POSTのNSURLSession入口、互換処理完了を記録します。これにより送信開始までの待ち時間と送信後の反映を分けます。選んだ番号・文面は記録しません。再取得間隔変更・追加投票・自動再送は行いません。
 
 .37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
 
