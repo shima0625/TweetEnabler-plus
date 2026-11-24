@@ -1,0 +1,8 @@
+*.dylib
+*.deb
+*.ipa
+*.log
+.DS_Store
+build/
+package/
+native-tests

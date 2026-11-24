@@ -1,0 +1,2899 @@
+[
+  {
+    "class": "TFSTwitterAPIAccountBackupCodePostRequest",
+    "superclass": "TFSTwitterAPIAccountBackupCodeRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/backup_code.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountBackupCodeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/backup_code.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountCancelPendingEmailRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/cancel_pending_email.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountDeactivateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": true,
+    "base_url_enum": 1,
+    "paths": [
+      "account/deactivate.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationEnrollmentDeleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 7,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_enrollment.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationEnrollmentPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_enrollment.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationEnrollmentRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_enrollment_v2.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationRequestDeleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 7,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_request.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationRequestPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_request.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationRequestRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification_request.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationTOTPKeyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/totp_code.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountLoginVerificationTemporaryPasswordRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification/temporary_password.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountPasswordStrengthRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/password_strength.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountPinTweetRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/pin_tweet.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountQRLoginRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIAccountQRLoginSubmitRequest",
+    "superclass": "TFSTwitterAPIAccountQRLoginRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/qr/submit.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountQRLoginValidateRequest",
+    "superclass": "TFSTwitterAPIAccountQRLoginRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/qr/validate.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountRemoveProfileBannerRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/remove_profile_banner.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountResendPendingEmailConfirmationRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/resend_confirmation_email.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountSettingsPostRequest",
+    "superclass": "TFSTwitterAPIAccountSettingsRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/settings.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountSettingsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/settings.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountTeamsContributeeDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/contributees/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountTeamsContributeesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/contributees.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountTeamsInvitationAcceptRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/contributees/accept.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountTeamsPendingContributeesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/contributees/pending.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountUnpinTweetRequest",
+    "superclass": "TFSTwitterAPIAccountPinTweetRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/unpin_tweet.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountUpdateProfileBannerRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/update_profile_banner.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountUpdateProfileImageRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/update_profile_image.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountUpdateProfileRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/update_profile.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAccountVerifyCredentialsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/verify_credentials.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIActivityAboutMeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "activity/about_me.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIActivityAboutMeUnreadPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "activity/about_me/unread.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIActivityAboutMeUnreadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "activity/about_me/unread.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAdsCampaignsAccountPermissionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "ads/campaigns/account_permissions.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAdsIDSyncFetchRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 11,
+    "paths": [
+      "mob_idsync_generate.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAdsQuickPromoteModuleFetchRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 4,
+    "paths": [
+      "tfb/v1/quick_promote/statuses/most_recently_active.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAmplifyCategoriesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "amplify/categories.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAmplifyMarketplaceDefaultsPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "amplify/marketplace/defaults.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAmplifyMarketplaceDefaultsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "amplify/marketplace/defaults.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAmplifyMarketplaceVideosPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "amplify/marketplace/videos.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAmplifyMarketplaceVideosRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "amplify/marketplace/videos.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIAnonymizeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 4,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIAuthorizationStateUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIBadgeCountRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": [
+      "2/badge_count/badge_count.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBetaTimelinesCustomShowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "beta/timelines/custom/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBetaTimelinesTimelineRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "beta/timelines/timeline.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBlocksCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "blocks/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBlocksDestroyRequest",
+    "superclass": "TFSTwitterAPIBlocksCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "blocks/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBlocksIDsRequest",
+    "superclass": "TFSTwitterAPIPaginatedBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "blocks/ids.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBlocksListRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "blocks/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBookmarkDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "bookmark/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBookmarkEntriesAddRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "bookmark/entries/add.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBookmarkEntriesRemoveRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "bookmark/entries/remove.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIBouncerOptInRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "bouncer/opt_in.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPICallbackRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPICardsCAPIReadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 7,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPICardsCAPIWriteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 7,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPICardsCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 9,
+    "paths": [
+      "cards/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPICardsPreviewRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 9,
+    "paths": [
+      "cards/preview.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIConConBundleRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 10,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIContactsDestroyAllRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "contacts/destroy/all.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIContactsDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "contacts/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIContactsUploadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "contacts/upload.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIContactsUsersRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "contacts/users.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceInstallReferrerRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/install_referrer.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceRegisterCompleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/register_complete.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceRegisterRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/register.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceSMSVerifyBeginRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/sms_verify_begin.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceSMSVerifyCompleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/sms_verify_complete.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDeviceUnregisterRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "device/unregister.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageAddWelcomeMessageRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/welcome_messages/add_to_conversation.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationAcceptRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/accept.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationAddParticipantsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/add_participants.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationDeleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/delete.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationDisableNotificationsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/disable_notifications.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationEnableNotificationsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/enable_notifications.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationMarkReadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/mark_read.json",
+      "dm/conversation/mark_read.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationMetadataRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/metadata.json",
+      "dm/conversation/metadata.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation.json",
+      "dm/conversation/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationTypingRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/typing.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationUpdateAvatarRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/update_avatar.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationUpdateMentionNotificationsSettingRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/update_mention_notifications_setting.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageConversationUpdateNameRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/conversation/%@/update_name.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageInboxComponentsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/inbox/components.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageInboxTimelineRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/inbox_timeline/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageNewRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/new.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessagePermissionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/permissions.json",
+      "dm/permissions/secret.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageReportSpamRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "direct_messages/report_spam.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageUpdateLastSeenEventIDRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/update_last_seen_event_id.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIDirectMessageUserUpdatesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "dm/user_updates.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIEmailNotificationSettingsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIEmailNotificationSettingsUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIEndpointRequest",
+    "superclass": "TFSAPIRequest",
+    "binary": "TFSTwitterAPI",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIFavoritesCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "favorites/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFavoritesDestroyRequest",
+    "superclass": "TFSTwitterAPIFavoritesCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "favorites/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFeedbackDismissRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "feedback/dismiss/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFeedbackSubmitRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "feedback/submit/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFollowersListRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "followers/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFollowersVITListRequest",
+    "superclass": "TFSTwitterAPIFollowersListRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "followers/vit/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFoundMediaCategoriesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      ".json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFoundMediaSearchRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "foundmedia/search.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendsFollowingIdsRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friends/following/ids.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendsFollowingListRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friends/following/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendsIDsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friends/ids.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendsListRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friends/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendsRequest",
+    "superclass": "NSObject",
+    "binary": "TFSTwitterCore",
+    "http_enum": null,
+    "http_instance_override": false,
+    "base_url_enum": null,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsAcceptRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/accept.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsCancelRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/cancel.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsCreateAllRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/create_all.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsDenyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/deny.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsDestroyAllRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/destroy_all.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsIncomingRequest",
+    "superclass": "TFSTwitterAPIPaginatedBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/incoming.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsListRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsOutgoingRequest",
+    "superclass": "TFSTwitterAPIPaginatedBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/outgoing.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsReadAllRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/read_all.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIFriendshipsUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "friendships/update.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIGeoPlacePageRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "geo/place_page.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIGeoPlacesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "geo/places.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIGetBroadcastRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "broadcasts/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIGraphQLBaseRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIGraphQLUsersShowWithRestIDQueryRequest",
+    "superclass": "TFSTwitterAPIGraphQLBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIGraphQLUsersShowWithScreenNameQueryRequest",
+    "superclass": "TFSTwitterAPIGraphQLBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIGraphQLViewerUserQueryRequest",
+    "superclass": "TFSTwitterAPIGraphQLBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIGuestActivateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "guest/activate.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIHashflagsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 18,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIHelpSettingsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "help/settings.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIInterestSelectionsPutRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIInterestSuggestionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "interests/suggestions.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIJotClientEventRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIJotClientEventWithHackyCompressionRequest",
+    "superclass": "TFSTwitterAPIJotClientEventRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIJotTRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIKeyRegistryExtractPrekeyBundleRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIKeyRegistryPublishRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIKeyRegistryRegisterRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIListsCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsMembersCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/members/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsMembersDestroyRequest",
+    "superclass": "TFSTwitterAPIListsMembersCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/members/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsMembersRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/members.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsMembersShowRequest",
+    "superclass": "TFSTwitterAPIListsMembersCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/members/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsMembershipsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/memberships.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsOwnershipsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/ownerships.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsShowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsStatusesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/statuses.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsSubscribersCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/subscribers/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsSubscribersDestroyRequest",
+    "superclass": "TFSTwitterAPIListsSubscribersCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/subscribers/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsSubscribersRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/subscribers.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsSubscriptionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/subscriptions.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIListsUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "lists/update.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPILiveEventSubscriptionRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "live_event/1/%@/subscription.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPILiveEventTimelineRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "live_event/1/%@/timeline.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPILiveVideoStreamStatusRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "live_video_stream/status/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMediaMediaTagsDeleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "media/media_tags/delete.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMediaMetadataCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "media/metadata/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMediaUploadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 5,
+    "paths": [
+      "media/upload.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMediaUploadStatusRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 5,
+    "paths": [
+      "media/upload.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMobileSettingsCheckinRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "notifications/settings/checkin.json",
+      "notifications/settings/login.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMobileSettingsLogoutRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "notifications/settings/logout.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMobileSettingsSaveRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "notifications/settings/save.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsCapsuleRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/capsule/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsFeedbackRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/feedback/add.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsGuideRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/guide.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsLikeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/like.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerCurateMetadataRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/curate_metadata/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerCurateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/curate/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerDeleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/delete/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerListUserMomentsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/list_user_moments.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerRecommendationsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/get_recommended_tweets.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerSetCoverMediaRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/set_cover/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsMakerUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/update/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsPivotRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/pivot.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsPremadeMomentsBadgeClearRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/user/metadata/user_moments_badge/clear.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsSportsScoresRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/sports/scores.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsStatusesUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/statuses/update.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsSubscribeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/subscribe.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsUnlikeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/unlike.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMomentsUnsubscribeRequest",
+    "superclass": "TFSTwitterAPIMomentsSubscribeRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "moments/unsubscribe.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesAdvancedFiltersRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/advanced_filters.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesAdvancedFiltersUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/advanced_filters.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesConversationsCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/conversations/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesConversationsDestroyRequest",
+    "superclass": "TFSTwitterAPIMutesConversationsCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/conversations/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesKeywordsCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/keywords/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesKeywordsDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/keywords/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesKeywordsDiscouragedListRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/keywords/discouraged.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesKeywordsListRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/keywords/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesKeywordsUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/keywords/update.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesUsersCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/users/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesUsersDestroyRequest",
+    "superclass": "TFSTwitterAPIMutesUsersCreateRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/users/destroy.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesUsersIDsRequest",
+    "superclass": "TFSTwitterAPIPaginatedBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/users/ids.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIMutesUsersListRequest",
+    "superclass": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "mutes/users/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuth2TokenRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 16,
+    "paths": [
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthAccessTokenBaseRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 14,
+    "paths": [
+      "access_token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthAccessTokenForReverseAuthRequest",
+    "superclass": "TFSTwitterAPIOAuthAccessTokenBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 14,
+    "paths": [
+      "access_token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthAccessTokenForSingleSignOnRequest",
+    "superclass": "TFSTwitterAPIOAuthAccessTokenBaseRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 14,
+    "paths": [
+      "access_token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthAccessTokenWithLoginCodeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 14,
+    "paths": [
+      "access_token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthLogoutRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "oauth/logout"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOAuthRequestTokenRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 14,
+    "paths": [
+      "request_token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIOnboardingGetTaskRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "onboarding/task.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIPaginatedBaseRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIPaginatedUsersBaseRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIPeopleDiscoveryModulesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "people_discovery/modules.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIPromotedContentLogRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "promoted_content/log.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIReactiveBlendingFetchRelatedArticlesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "timeline/reactive.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIReactiveBlendingWhoToFollowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "timeline/reactive.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISavedSearchesCreateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "saved_searches/create.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISavedSearchesDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "saved_searches/destroy/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISavedSearchesListRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "saved_searches/list.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISearchTypeaheadRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "search/typeahead.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISetCurrentUserRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "notifications/application_state/set_current_user.json",
+      "token"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISignupVerifyBeginRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "signup/sms_verify_begin.json",
+      "signup/voice_verify_begin.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPISignupVerifyCompleteRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "signup/sms_verify_complete.json",
+      "signup/voice_verify_complete.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesActionByRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIStatusesDestroyRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/destroy/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesFavoritedByRequest",
+    "superclass": "TFSTwitterAPIStatusesActionByRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/favorited_by.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesFlagPossiblySensitiveRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 6,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/flag_possibly_sensitive.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesLookupRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/lookup.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesMentionsTimelineRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/mentions_timeline.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesReportSpamRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/report_spam.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesRetweetRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/retweet/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesRetweetedByRequest",
+    "superclass": "TFSTwitterAPIStatusesActionByRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/retweeted_by.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesShowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/show/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesUnflagPossiblySensitiveRequest",
+    "superclass": "TFSTwitterAPIStatusesFlagPossiblySensitiveRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 7,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/flag_possibly_sensitive.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesUnretweetRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/unretweet/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/update.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesUpdateWithMediaRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/update_with_media.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStatusesUserTimelineRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "statuses/user_timeline.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStickerProviderCatalogRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "stickerprovider/catalog.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStickerProviderInvalidStickersRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "stickerprovider/invalid_stickers.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStickerProviderStickerByIDRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "stickerprovider/stickers/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStickerProviderStickerListRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "stickerprovider/stickers.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStoryStreamStoriesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "storystream/stories.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIStratostorePeriscopeAuthConsentGrantedRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIStratostorePeriscopeAuthConsentGrantedUpdateRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIStratostoreTwoFactorAuthSettingsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPITimelineHomeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "timeline/home.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITimelineURTHomePOSTRequest",
+    "superclass": "TFSTwitterAPITimelineURTHomeRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": [
+      "2/timeline/home.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITimelineURTHomeRequest",
+    "superclass": "TFSTwitterAPITimelineHomeRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": [
+      "2/timeline/home.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITimelineUserRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "timeline/user.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITimelinesFeedbackRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "timelines/feedback.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITonBucketPostRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 6,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPITrafficMapRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "traffic/map.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITranslationsShowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "translations/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITrendsAvailableRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "trends/available.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITrendsPlusRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "trends/plus.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPITwoFactorAuthRemoveMethodRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "account/login_verification/remove_method.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIURTFeedbackRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIURTLastSeenCursorRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 0,
+    "paths": []
+  },
+  {
+    "class": "TFSTwitterAPIUsersEmailAvailableRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 3,
+    "paths": [
+      "users/email_available.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersEmailPhoneInfoRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/email_phone_info.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersExtendedProfileRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/extended_profile.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersLookUpRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/lookup.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersPhoneNumberAvailableRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/phone_number_available.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersRecommendationsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/recommendations.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersReportSpamRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/report_spam.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersShowRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/show.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersSuggestScreenNamesRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 3,
+    "paths": [
+      "users/suggest_screen_names.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersSuggestionsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/suggestions.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersSuggestionsSlugRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "users/suggestions/%@.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIUsersUsernameAvailableRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 3,
+    "http_instance_override": false,
+    "base_url_enum": 3,
+    "paths": [
+      "users/username_available.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIVideoAdsV2PrerollsRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 1,
+    "paths": [
+      "videoads/v2/prerolls.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIXAuthChallengeRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 15,
+    "paths": [
+      "xauth_challenge.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIXAuthOneFactorRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 15,
+    "paths": [
+      "xauth_one_factor.json"
+    ]
+  },
+  {
+    "class": "TFSTwitterAPIXAuthPasswordRequest",
+    "superclass": "TFSTwitterAPIEndpointRequest",
+    "binary": "TFSTwitterCore",
+    "http_enum": 5,
+    "http_instance_override": false,
+    "base_url_enum": 15,
+    "paths": [
+      "xauth_password.json"
+    ]
+  }
+]

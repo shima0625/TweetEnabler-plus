@@ -1,0 +1,49 @@
+# TweetEnabler Compatibility
+
+Twitter for iPhone 7.29.1 / TweetEnabler 0.3.7向けの通信・応答互換モジュールです。検証端末はiPhone 5s / iOS 10.3.3。armv7・arm64をビルドしていますが、iOS 9実機は未検証です。
+
+**開発途中です。全APIの復活を達成した版ではありません。** 268 requestクラスを解析し、209パスパターン・219メソッド/パスの組に通信経路を設定しています。これは全機能の実機成功件数ではありません。
+
+元TweetEnablerの作者はhimais0giiiinです。このリポジトリは独立した修正モジュールのソースであり、Twitter/XのIPA、復号済みバイナリ、元TweetEnablerのバイナリ、アカウント情報を含みません。元モジュールの実装を完全に置き換えるものではありません。
+
+## 確認状況
+
+|機能|状態|
+|---|---|
+|ホーム、通常検索、通知、プロフィール閲覧|HTTP/API成功とユーザー確認あり|
+|投稿・返信・リツイート|既存GraphQLの通信経路を修正しユーザー確認あり|
+|画像付き投稿|広範な手動確認とアップロード段階成功ログあり|
+|プロフィール本文の保存|ユーザーが2回保存し反映確認済み|
+|検索ユーザー・画像・動画|タブ変換を修正、ユーザー確認あり|
+|ニュース・ライブ検索|専用カテゴリの完全再現ではなく、リンク・放送URLフィルタによる近似|
+|トレンド|旧ガイドUIとweb経路を保持、表示確認済み|
+|保存検索|一覧GET成功。追加・削除はユーザーによる暫定確認|
+|リスト作成・メンバー追加・削除等|一部POST 200、ユーザーによる暫定確認|
+|リスト内投稿・メンバー表示|GraphQL取得200。現行flat応答の変換を修正中|
+|動画の再生回数|未解決。投稿の表示回数を流用しない|
+|その他のAPI|[全クラス台帳](docs/API-INVENTORY.md)を参照。多くは個別実機確認待ち|
+
+## ビルド
+
+Theos、iOS 9.3 SDK、Linux iPhone toolchain、Substrateのヘッダー/ライブラリが必要です。SDKやApple製バイナリは同梱しません。
+
+```sh
+export THEOS=/path/to/theos
+bash build.sh
+```
+
+必要に応じて`TC`、`SDK`を設定できます。出力は`TETransportFix.dylib`です。インストール先は`/Library/Application Support/TweetEnabler/TETransportFix.dylib`。`HeaderRuntime`も同じディレクトリに置く必要があります。
+
+ローカル検証パッケージは、元TweetEnablerにこのモジュールを読む`LC_LOAD_DYLIB`を追加して署名する方式です。元のarmv7/arm64の`__text`は変更前後を照合しています。配布元のバイナリをこのリポジトリに含めていないため、このソース単体のビルドで完全なTweetEnablerのdebにはなりません。
+
+`THEOS=/path/to/theos bash build-tests.sh`でarm64向けの`native-tests`をビルドできます。`native-tests.m`は偽のNSURLSessionタスクを使った互換処理の回帰テストです。外部API成功を証明するテストではありません。iOS実機ではflat形式を含む837項目が通過しています。
+
+## 資料
+
+- [非公開APIの経路・リクエスト・応答変換](docs/PRIVATE-API.md)
+- [解析した全requestクラス](docs/API-INVENTORY.md)
+- [遅延の計測方法と結果](docs/PERFORMANCE.md)
+- [参考プロジェクトと出典](docs/REFERENCES.md)
+- [機械可読な通信契約](docs/rest-contract-coverage.json)
+
+この追加モジュールはMITです。第三者ランタイムのライセンスは`HeaderRuntime/manifest.json`および各LICENSE/NOTICEを参照してください。元TweetEnablerのライセンス表記は配布元説明にMITとありますが、このリポジトリのMIT表記は元バイナリやApple/Xの資産への権利を追加するものではありません。

@@ -1,0 +1,2322 @@
+[
+  {
+    "path": "/1.1/account/backup_code.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountBackupCodePostRequest",
+      "TFSTwitterAPIAccountBackupCodeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/cancel_pending_email.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountCancelPendingEmailRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/deactivate.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountDeactivateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/login_verification/remove_method.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPITwoFactorAuthRemoveMethodRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/login_verification/temporary_password.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountLoginVerificationTemporaryPasswordRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/login_verification_enrollment.json",
+    "methods": [
+      "DELETE",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountLoginVerificationEnrollmentDeleteRequest",
+      "TFSTwitterAPIAccountLoginVerificationEnrollmentPostRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/login_verification_enrollment_v2.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountLoginVerificationEnrollmentRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/login_verification_request.json",
+    "methods": [
+      "DELETE",
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountLoginVerificationRequestDeleteRequest",
+      "TFSTwitterAPIAccountLoginVerificationRequestPostRequest",
+      "TFSTwitterAPIAccountLoginVerificationRequestRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/password_strength.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountPasswordStrengthRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/pin_tweet.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountPinTweetRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/qr/submit.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountQRLoginSubmitRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/qr/validate.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountQRLoginValidateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/remove_profile_banner.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountRemoveProfileBannerRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/resend_confirmation_email.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountResendPendingEmailConfirmationRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/settings.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountSettingsPostRequest",
+      "TFSTwitterAPIAccountSettingsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/totp_code.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountLoginVerificationTOTPKeyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/unpin_tweet.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountUnpinTweetRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/update_profile.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountUpdateProfileRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/update_profile_banner.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountUpdateProfileBannerRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/update_profile_image.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountUpdateProfileImageRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/account/verify_credentials.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountVerifyCredentialsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/activity/about_me.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIActivityAboutMeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/activity/about_me/unread.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIActivityAboutMeUnreadPostRequest",
+      "TFSTwitterAPIActivityAboutMeUnreadRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/ads/campaigns/account_permissions.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAdsCampaignsAccountPermissionsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/amplify/categories.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAmplifyCategoriesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/amplify/marketplace/defaults.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAmplifyMarketplaceDefaultsPostRequest",
+      "TFSTwitterAPIAmplifyMarketplaceDefaultsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/amplify/marketplace/videos.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAmplifyMarketplaceVideosPostRequest",
+      "TFSTwitterAPIAmplifyMarketplaceVideosRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/beta/timelines/custom/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIBetaTimelinesCustomShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/beta/timelines/timeline.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIBetaTimelinesTimelineRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/blocks/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBlocksCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/blocks/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBlocksDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/blocks/ids.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIBlocksIDsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/blocks/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIBlocksListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/bookmark/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBookmarkDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/bookmark/entries/add.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBookmarkEntriesAddRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/bookmark/entries/remove.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBookmarkEntriesRemoveRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/bouncer/opt_in.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIBouncerOptInRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/broadcasts/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIGetBroadcastRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/contacts/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIContactsDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/contacts/destroy/all.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIContactsDestroyAllRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/contacts/upload.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIContactsUploadRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/contacts/users.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIContactsUsersRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/install_referrer.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceInstallReferrerRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/register.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceRegisterRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/register_complete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceRegisterCompleteRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/sms_verify_begin.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceSMSVerifyBeginRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/sms_verify_complete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceSMSVerifyCompleteRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/device/unregister.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDeviceUnregisterRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/direct_messages/report_spam.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageReportSpamRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/accept.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationAcceptRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/add_participants.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationAddParticipantsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/delete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationDeleteRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/disable_notifications.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationDisableNotificationsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/enable_notifications.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationEnableNotificationsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/mark_read.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationMarkReadRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/metadata.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationMetadataRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/typing.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationTypingRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/update_avatar.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationUpdateAvatarRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/update_mention_notifications_setting.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationUpdateMentionNotificationsSettingRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/%@/update_name.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationUpdateNameRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/mark_read.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationMarkReadRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/conversation/metadata.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageConversationMetadataRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageDestroyRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/inbox/components.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageInboxComponentsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/inbox_timeline/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageInboxTimelineRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/new.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageNewRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/permissions.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessagePermissionsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/permissions/secret.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessagePermissionsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/update_last_seen_event_id.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageUpdateLastSeenEventIDRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/user_updates.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageUserUpdatesRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/dm/welcome_messages/add_to_conversation.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIDirectMessageAddWelcomeMessageRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/favorites/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFavoritesCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/favorites/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFavoritesDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/feedback/dismiss/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFeedbackDismissRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/feedback/submit/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFeedbackSubmitRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/followers/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFollowersListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/followers/vit/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFollowersVITListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/foundmedia/search.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFoundMediaSearchRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friends/following/ids.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendsFollowingIdsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friends/following/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendsFollowingListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friends/ids.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendsIDsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friends/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendsListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/accept.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsAcceptRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/cancel.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsCancelRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/create_all.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsCreateAllRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/deny.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsDenyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/destroy_all.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsDestroyAllRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/incoming.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsIncomingRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsListRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/outgoing.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsOutgoingRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/read_all.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsReadAllRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/friendships/update.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIFriendshipsUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/geo/place_page.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIGeoPlacePageRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/geo/places.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIGeoPlacesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/guest/activate.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIGuestActivateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/help/settings.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIHelpSettingsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/interests/suggestions.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIInterestSuggestionsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/members.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsMembersRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/members/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsMembersCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/members/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsMembersDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/members/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsMembersShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/memberships.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsMembershipsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/ownerships.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsOwnershipsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/statuses.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsStatusesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/subscribers.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsSubscribersRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/subscribers/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsSubscribersCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/subscribers/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsSubscribersDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/subscriptions.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsSubscriptionsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/lists/update.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIListsUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/live_event/1/%@/subscription.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPILiveEventSubscriptionRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/live_event/1/%@/timeline.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPILiveEventTimelineRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/live_video_stream/status/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPILiveVideoStreamStatusRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/media/media_tags/delete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMediaMediaTagsDeleteRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/media/metadata/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMediaMetadataCreateRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/capsule/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsCapsuleRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/curate/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerCurateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/curate_metadata/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerCurateMetadataRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/delete/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerDeleteRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/feedback/add.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsFeedbackRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/get_recommended_tweets.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerRecommendationsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/guide.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsGuideRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/like.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsLikeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/list_user_moments.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerListUserMomentsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/pivot.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsPivotRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/set_cover/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerSetCoverMediaRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/sports/scores.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsSportsScoresRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/statuses/update.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsStatusesUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/subscribe.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsSubscribeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/unlike.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsUnlikeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/unsubscribe.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsUnsubscribeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/update/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsMakerUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/moments/user/metadata/user_moments_badge/clear.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMomentsPremadeMomentsBadgeClearRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/advanced_filters.json",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesAdvancedFiltersRequest",
+      "TFSTwitterAPIMutesAdvancedFiltersUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/conversations/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesConversationsCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/conversations/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesConversationsDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/keywords/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesKeywordsCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/keywords/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesKeywordsDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/keywords/discouraged.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesKeywordsDiscouragedListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/keywords/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesKeywordsListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/keywords/update.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesKeywordsUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/users/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesUsersCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/users/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesUsersDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/users/ids.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesUsersIDsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/mutes/users/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIMutesUsersListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/notifications/application_state/set_current_user.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISetCurrentUserRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/notifications/settings/checkin.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMobileSettingsCheckinRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/notifications/settings/login.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMobileSettingsCheckinRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/notifications/settings/logout.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMobileSettingsLogoutRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/notifications/settings/save.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIMobileSettingsSaveRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/onboarding/task.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIOnboardingGetTaskRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/people_discovery/modules.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIPeopleDiscoveryModulesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/promoted_content/log.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIPromotedContentLogRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/saved_searches/create.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISavedSearchesCreateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/saved_searches/destroy/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISavedSearchesDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/saved_searches/list.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPISavedSearchesListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/search/typeahead.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPISearchTypeaheadRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/signup/sms_verify_begin.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISignupVerifyBeginRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/signup/sms_verify_complete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISignupVerifyCompleteRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/signup/voice_verify_begin.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISignupVerifyBeginRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/signup/voice_verify_complete.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPISignupVerifyCompleteRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/destroy/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/favorited_by.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesFavoritedByRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/flag_possibly_sensitive.json",
+    "methods": [
+      "DELETE",
+      "PUT"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesFlagPossiblySensitiveRequest",
+      "TFSTwitterAPIStatusesUnflagPossiblySensitiveRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/lookup.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesLookupRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/mentions_timeline.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesMentionsTimelineRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/report_spam.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesReportSpamRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/retweet/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesRetweetRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/retweeted_by.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesRetweetedByRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/show/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/unretweet/%@.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesUnretweetRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/update.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/update_with_media.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesUpdateWithMediaRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/statuses/user_timeline.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStatusesUserTimelineRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/stickerprovider/catalog.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStickerProviderCatalogRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/stickerprovider/invalid_stickers.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStickerProviderInvalidStickersRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/stickerprovider/stickers.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStickerProviderStickerListRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/stickerprovider/stickers/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStickerProviderStickerByIDRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/storystream/stories.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStoryStreamStoriesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/timeline/home.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITimelineHomeRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/timeline/reactive.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIReactiveBlendingFetchRelatedArticlesRequest",
+      "TFSTwitterAPIReactiveBlendingWhoToFollowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/timeline/user.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITimelineUserRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/timelines/feedback.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPITimelinesFeedbackRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/traffic/map.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITrafficMapRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/translations/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITranslationsShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/trends/available.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITrendsAvailableRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/trends/plus.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPITrendsPlusRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/contributees.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountTeamsContributeesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/contributees/accept.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountTeamsInvitationAcceptRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/contributees/destroy.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountTeamsContributeeDestroyRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/contributees/pending.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIAccountTeamsPendingContributeesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/email_phone_info.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersEmailPhoneInfoRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/extended_profile.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersExtendedProfileRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/lookup.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersLookUpRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/phone_number_available.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersPhoneNumberAvailableRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/recommendations.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersRecommendationsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/report_spam.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersReportSpamRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/show.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersShowRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/suggestions.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersSuggestionsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/users/suggestions/%@.json",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIUsersSuggestionsSlugRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/videoads/v2/prerolls.json",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIVideoAdsV2PrerollsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  }
+]

@@ -1,0 +1,21 @@
+# 参考実装・一次資料
+
+取得日: 2026-11-24。以下の実装・資料を調査しました。プロジェクトのAPI情報を参照したことと、そのプロジェクト全体のコードを組み込んだことは別です。
+
+|出典|参照箇所・用途|
+|---|---|
+|[元TweetEnablerの配布説明](https://cydia.himais0giiiin.com/depictions/com.himais0giiiin.twenabler.html)|対象バージョン、作者、MIT表記、元GitHubへの案内|
+|[元GitHubの案内先](https://github.com/himais0giiiin/TweetEnabler)|配布説明の参照先。公開ソースを取得できた前提にはしない|
+|[NeoFreeBird WebCreateTweet](https://github.com/NeoFreeBird/app/blob/af737e70cbcb0acec28b169f874ec2cbf13434ca/src/Hooks/WebCreateTweet/WebCreateTweet.m)|公開native-client Bearerとweb認証の組み合わせの調査|
+|[twikit v11 client](https://github.com/d60/twikit/blob/main/twikit/client/v11.py)|guideの現行パラメーター、トレンド候補の調査|
+|[twscrape api.py](https://github.com/vladkens/twscrape/blob/main/twscrape/api.py)|ListLatestTweetsTimeline、ListMembersのqueryId、variables、Boolean features|
+|[twscrape utils.py](https://github.com/vladkens/twscrape/blob/main/twscrape/utils.py)|現行Tweet/Userのlegacy=null、top-level/core/avatar等へのfield移動|
+|[twscrape models.py](https://github.com/vladkens/twscrape/blob/main/twscrape/models.py)|動画mediaStats.viewCountと投稿viewCountの区別|
+|[X API data dictionary](https://docs.x.com/x-api/fundamentals/data-dictionary)|media.public_metricsと動画view_countの定義|
+|[X Get Post by ID](https://docs.x.com/x-api/posts/get-post-by-id)|media expansion/field指定の公式仕様|
+
+リスト定数の取得元URL・取得内容SHA256は[list-spec-provenance.json](list-spec-provenance.json)に保存しています。mainへのリンクは変更され得るため、SHA256と実機結果を併記します。API成功は参考実装の存在だけでは判断せず、端末上のstatus/API errors/shape/UIで確認します。
+
+Twitter 7.29.1、Twitter 9.67、X 12.46は利用者が提供したローカルのアプリから、requestクラス、HTTP method、baseURL、endpoint文字列、モデルの読むfieldを比較しました。IPAや復号済み実行ファイルは配布しません。
+
+HeaderRuntimeにはBabel、core-js、regenerator-runtime、js-sha256、web-animations-js等を同梱しています。バージョン、SHA256、ライセンス一覧は[manifest.json](../HeaderRuntime/manifest.json)を参照してください。公開client headerに関する第三者資料のライセンスも同ディレクトリに保持しています。

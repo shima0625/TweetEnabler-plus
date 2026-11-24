@@ -1,0 +1,55 @@
+# 非公開APIの互換処理
+
+2026-11-24の解析記録です。公開の安定API仕様ではありません。以下は既にアプリ内で認証された自分のセッションの通常リクエストを変換する形式です。認証情報は端末のアプリ内に保持します。
+
+## 共通の経路
+
+`X-TweetEnabler-Internal: 1`、既存の非空`auth_token` Cookie、HTTPS、許可したXホストがそろうリクエストだけを扱います。ログイン・OAuth・外部ホストは変更しません。Cookie、CSRF、本文、HTTPメソッド、タイムアウト、キャッシュ設定、元のNSURLSessionタスクを保持し、書き込みを自動再試行しません。
+
+|リクエスト|変換先/扱い|
+|---|---|
+|`/i/api/graphql/<queryId>/<operation>`|`https://api.x.com/graphql/<queryId>/<operation>`、既存のnative-client公開Bearer|
+|解析対象REST v1.1|`https://api.x.com/1.1/<path>`、元web Bearer、同じセッション、通常のメソッド/パス別client header|
+|メディアアップロード|`https://upload.x.com/1.1/media/...`。元の段階・本文を保持|
+|ガイド/トレンド|成功した元`https://x.com/i/api/2/guide.json`とweb Bearerを保持|
+
+Bearerはクライアント識別用の公開値であり、ユーザーの認証の代わりにはなりません。通常client headerのpublic bootstrapはアカウントCookieを渡さない別セッションで公開ページを読み、旧WebKit上で公開生成処理を初期化します。以後はキャッシュした公開素材からnativeコードでメソッド/パス別に計算します。プロファイル保存は初期化完了を待ちますが、保存そのものはユーザー操作の1回だけです。
+
+## GraphQLでリストを読む
+
+旧`GET /1.1/lists/statuses.json?list_id=<LIST_ID>&count=20`は404/code34を返しました。次の現行読み取りへの置き換えを実装しています。
+
+```http
+GET /graphql/UMc_lPEeKz_WiKSY8ZT7yw/ListLatestTweetsTimeline?variables=<URLENCODED_JSON>&features=<URLENCODED_JSON>&fieldToggles=<URLENCODED_JSON>
+Host: api.x.com
+```
+
+`variables`は`{"listId":"<LIST_ID>","count":20}`、続きがあれば`cursor`を追加します。`fieldToggles`は`{"withArticleRichContentState":false}`。`features`は[ListCompatSpec.h](../ListCompatSpec.h)のBoolean表です。ID/flagsはtwscrapeの公開実装から得たseedで、実サーバーでHTTP200と投稿を含むJSONを確認しました。queryIdや必須flagsは今後変わり得ます。
+
+メンバーは同じ変数形式で`GET /graphql/vgA6FHTOKJQ1rJ7iiHc0xw/ListMembers`。取得200を確認しています。
+
+応答は`data.list`配下のtimeline instructionsから順に読みます。entry内のitemContentを処理し、引用元やリツイート元を独立した一覧行として二重に追加しません。Tweet/Userの`legacy`がnullの場合は、実際のtop-level/core/avatar等から旧モデルを組み立てます。IDしかない参照・利用不能オブジェクトは行にしません。
+
+旧投稿一覧は配列、メンバー一覧は`users`とnumeric cursorの辞書へ変換します。GraphQLのopaque cursorはアプリ内メモリでsession/list/kind別に保持し、旧max_id/数値cursorに対応づけます。最大256件・1時間。未知の続き位置は先頭ページにすり替えません。現時点ではcompletion-handler版GETのみ変換し、delegate版へ生GraphQLを返しません。
+
+## プロフィール、保存検索、関係、通知
+
+`POST /1.1/account/update_profile.json`は元web Bearer/APIホスト/通常client headerで実際に2回の保存と反映を確認しました。本文は変更せず、アプリが送る選択内容を保持します。
+
+保存検索の`GET /1.1/saved_searches/list.json`はnative Bearerでは404、元web Bearerと通常headerの組で200/配列を確認しました。
+
+blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、followers/list、lists/ownerships、lists/memberships、lists/subscriptionsの9 GETは200と旧互換shapeを確認しました。個別の書き込み成功をこの結果から推定しません。既存のDM/通知/動作済みnative経路は保持しています。
+
+## 検索
+
+旧タブの`result_filter`を優先し、People/Photos/Videosへ変換します。Top/Latestは元の対応を維持します。Newsは`filter:links`、Liveは放送URLでの検索に近似しています。現在の専用ニュース/ライブの意味と一致する保証はありません。
+
+## 動画再生回数
+
+旧モデルが読むのは`ext.mediaStats.r.ok.viewCount`です。現在取得できたGraphQLではこの値がなく、旧`statuses/show`のquery形式・path形式はともに404でした。公式匿名embedは200ですが、調査した動画の`video.viewCount`は0しか返さず、真の再生回数として採用していません。
+
+文書化された`GET /2/tweets/<id>?expansions=attachments.media_keys&tweet.fields=attachments&media.fields=media_key,type,preview_image_url,public_metrics`も調べましたが、現アプリのセッションでは403でした。この失敗経路の自動診断は停止しています。`media.public_metrics.view_count`と投稿の`impression_count`は別です。後者を再生回数として表示しません。
+
+## 台帳の読み方
+
+[API-INVENTORY.md](API-INVENTORY.md)は268 requestクラスの静的解析結果です。abstract基底、動的パス、OAuth/CAPI/CDN等の別baseも含みます。`base_url_enum`の根拠は[api-base-urls.json](api-base-urls.json)。通常RESTだけのtableは[rest-contract-coverage.json](rest-contract-coverage.json)。未解決パスや廃止サーバー機能を単なるホスト置換で復旧済みと扱いません。
