@@ -37,7 +37,9 @@ Host: api.x.com
 
 送信先は`https://caps.x.com/v2/cards/create.json`と`https://caps.x.com/v2/capi/passthrough/1`。旧caps.twitter.comからホストを補正します。投票の`twitter:string:card_uri`、`twitter:long:original_tweet_id`、`twitter:string:response_card_name`、`twitter:string:cards_platform`、`twitter:string:selected_choice`は旧アプリの解析と現行twikit実装で一致します。本文・選択値は変更しません。
 
-既に内部web認証が付いていれば同じsessionを保持します。旧OAuth形式の場合は、旧リクエストのtokenと、実際の内部Xリクエストで使われたCookie tokenが一致する場合だけ変換します。対応sessionはプロセス内に最大16件・1時間で保持し、照合キーはSHA256です。Cookie/CSRFはこの照合cacheから外部サービスやファイルに出しません。該当sessionがなければ別アカウントの認証へフォールバックしません。利用者が押した操作の1タスクだけを変換し、投票/投稿を自動開始しません。実投票の成功は未確認です。
+既に内部web認証が付いていれば同じsessionを保持します。旧OAuth形式の場合は、旧リクエストのtokenと、実際の内部Xリクエストで使われたCookie tokenが一致する場合だけ変換します。対応sessionはプロセス内に最大16件・1時間で保持し、照合キーはSHA256です。Cookie/CSRFはこの照合cacheから外部サービスやファイルに出しません。該当sessionがなければ別アカウントの認証へフォールバックしません。利用者が押した操作の1タスクだけを変換し、投票/投稿を自動開始しません。
+
+.45で手動投票POSTのHTTP200、必要5項目の存在、応答selected_choiceと送信値の一致を確認し、利用者も開き直し後の反映を確認しました。ログは各条件の真偽だけで、番号・投稿ID・本文を含みません。cards_platformは旧iPhone形式のままで成功しました。.45は診断追加であり、前回の未保存報告の原因が修正された証拠にはしません。
 
 ## LivePipeline
 

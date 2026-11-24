@@ -60,6 +60,7 @@ static BOOL SessionCookie(NSURLRequest *r){
 #import "LivePipeline.h"
 #import "PollCards.h"
 #import "PollPosting.h"
+#import "PollCAPIDiagnostics.h"
 // Explicit API boundaries. Only allowlisted card requests can bridge OAuth to
 // an exact matching in-process session. Login and arbitrary hosts are untouched.
 static NSString *RouteKind(NSURLRequest *r){
@@ -204,6 +205,7 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   if([s[@"status"]integerValue]==200&&[original.HTTPMethod isEqual:@"GET"]&&[original.URL.host isEqual:@"x.com"]&&SessionCookie(original))TECaptureHeaderValidationSource(original);
 #endif
   Log([NSString stringWithFormat:@"result op=%@ status=%@ bytes=%@ errors=%@ codes=%@ transport=%@ outcome=%@ endpoint=%@",op,s[@"status"],s[@"bytes"],s[@"errors"],s[@"codes"],s[@"transport"],s[@"outcome"],SafeEndpoint(request)]);
+  if([op isEqual:@"PollCAPIClientWeb"])TEPollCAPISummary(request,parsed);
   if([op hasPrefix:@"LivePipeline"])Log([NSString stringWithFormat:@"pipeline session_header=%d reason=%@",[request valueForHTTPHeaderField:@"LivePipeline-Session"].length>0,TEPipelineErrorLabels(parsed)]);
   if(data.length&&data.length<4*1024*1024){
    id obj=parsed;
@@ -282,6 +284,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.44 built-in poll renderer restored");
+ Log(@"loaded 0.3.7+shima.45 poll server selection diagnostics");
 });}}
 #endif
