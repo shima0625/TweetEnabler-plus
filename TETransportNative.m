@@ -164,6 +164,7 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "RESTReadAudit.h"
 #import "NativeUIFix.h"
 #import "PollNativeDiagnostics.h"
+#import "PollRegistryCompat.h"
 #import "PollVisualProbe.h"
 #import "LivePipelineNative.h"
 #import "StreamingRelay.h"
@@ -269,6 +270,7 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  InstallNativeUIFixes();
  TEInstallVideoCountHook();
  TEInstallPollNativeDiagnostics();
+ TEInstallPollRegistryCompat();
  TEInstallNativePipelineDiagnostics();
  TEInstallPollPostBridge();
  TEInstallStreamingRelay();
@@ -280,6 +282,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.39 selected poll attachment preserved across legacy rewrite");
+ Log(@"loaded 0.3.7+shima.44 built-in poll renderer restored");
 });}}
 #endif

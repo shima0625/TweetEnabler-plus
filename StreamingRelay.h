@@ -40,7 +40,9 @@ static NSURLSessionDataTask *TEPipelineRelayTask(NSURLSession *sourceSession,NSU
  NSURLSessionConfiguration *config=[sourceSession.configuration copy];if(!config)return nil;config.HTTPCookieStorage=nil;config.HTTPShouldSetCookies=NO;NSMutableDictionary *headers=[NSMutableDictionary dictionary];for(id key in config.HTTPAdditionalHeaders)if([key isKindOfClass:NSString.class]&&![@[@"authorization",@"cookie",@"x-csrf-token"]containsObject:[key lowercaseString]])headers[key]=config.HTTPAdditionalHeaders[key];headers[@"X-TweetEnabler-Internal"]=@"1";config.HTTPAdditionalHeaders=headers;
  NSMutableArray *protocols=[NSMutableArray array];Class original=objc_lookUpClass("TETweetProtocol");for(Class cls in config.protocolClasses)if(cls!=original)[protocols addObject:cls];config.protocolClasses=protocols;
  TEShimaPipelineStream *bridge=[TEShimaPipelineStream new];bridge.owner=owner;bridge.originalDelegate=sourceSession.delegate;bridge.session=[NSURLSession sessionWithConfiguration:config delegate:bridge delegateQueue:nil];NSMutableURLRequest *stream=[request mutableCopy];[stream setValue:@"text/event-stream" forHTTPHeaderField:@"Accept"];
- bridge.task=OrigData(bridge.session,@selector(dataTaskWithRequest:),stream);if(!bridge.task){[bridge.session invalidateAndCancel];bridge.session=nil;return nil;}objc_setAssociatedObject(owner,&TEStreamBridgeKey,bridge,OBJC_ASSOCIATION_RETAIN_NONATOMIC);Log(@"pipeline-relay incremental stream created");return bridge.task;
+ // The original delegate factory re-enters the public completion selector.
+ // Call the saved completion factory with nil to retain delegate delivery.
+ bridge.task=OrigDataCompletion(bridge.session,@selector(dataTaskWithRequest:completionHandler:),stream,nil);if(!bridge.task){[bridge.session invalidateAndCancel];bridge.session=nil;return nil;}objc_setAssociatedObject(owner,&TEStreamBridgeKey,bridge,OBJC_ASSOCIATION_RETAIN_NONATOMIC);Log(@"pipeline-relay incremental stream created");return bridge.task;
 }
 static void (*TEOriginalProtocolStart)(id,SEL);
 static void (*TEOriginalProtocolStop)(id,SEL);

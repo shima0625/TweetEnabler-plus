@@ -49,13 +49,17 @@ Host: api.x.com
 
 ## プロフィール、保存検索、関係、通知
 
-.39は元URLProtocolの中継がcompletion-handlerでストリームを終了時まで溜める場合に、イベント取得だけを専用delegate sessionへ分けます。responseと各data chunkを元NSURLProtocolClientへ逐次渡し、元のstopLoadingで停止します。普通のJSON応答は従来どおりです。認証情報は既存リクエスト内に留まり、購読本文やセッションIDはログに出しません。実機購読成功は未確認です。
+.39から元URLProtocolの中継がcompletion-handlerでストリームを終了時まで溜める場合に、イベント取得だけを専用delegate sessionへ分けます。responseと各data chunkを元NSURLProtocolClientへ逐次渡し、元のstopLoadingで停止します。普通のJSON応答は従来どおりです。認証情報は既存リクエスト内に留まり、購読本文やセッションIDはログに出しません。.39のdelegate factoryは元tweakがpublic completion selectorを再呼出しするため再帰しました。.40は保存したcompletion factoryをnil handlerで呼び、delegate deliveryを保ちます。実機でstream HTTP200と購読6件/error0、その後の起動でも1件/error0を確認しました。
 
 ## アンケート投稿
 
 元tweakの旧`statuses/update.json`からCreateTweetへの変換には`card_uri`の引き継ぎがありません。.39はアプリが選択した`card://<digits>`を旧formからNSURLProtocol propertyへ保持し、同じ投稿のGraphQL variablesに欠けている場合だけ追加します。本文・media・選択したカードを保持し、新規投稿や再送を自動実行しません。現行形式の参考は[twikitのCreateTweet](https://github.com/d60/twikit/blob/main/twikit/client/gql.py)です。mock試験のみで、実投稿は未検証です。
 
 表示調査では既知の公開済み・終了済みアンケートだけを対象とする画面診断があります。対象status ID、前面の詳細controller、非編集中という条件を満たす場合だけ、controllerの画像をアプリcacheへ保存します。画像はソース公開対象に含めません。
+
+.42ではアンケートのprimaryCardTypeとcardTypeがともに27、整合性結果0（成功）なのに`T1CardRegistry`の登録判定がfalseでした。.44は既存登録がない既知のpoll名・display mode 1/2だけに、内蔵`T1PollingCardView`と`T1PollingCardViewLayoutDelegate.sharedLayoutDelegate`を補います。他のカード、成人向け表示設定、選択肢や得票数は変更しません。既知の終了済み公開アンケートでYes/No、57%/43%、総投票数の実画面表示を確認しました。
+
+.43のパッケージはarmv7のCGRectZeroリンク失敗後に古い.42ライブラリを梱包していました。.44でCGRectMakeへ修正し、各architectureとuniversalバイナリにVERSIONの文字列がない場合にローカル梱包を停止するチェックを追加しました。
 
 `POST /1.1/account/update_profile.json`は元web Bearer/APIホスト/通常client headerで実際に2回の保存と反映を確認しました。本文は変更せず、アプリが送る選択内容を保持します。
 
