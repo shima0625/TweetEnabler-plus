@@ -111,7 +111,9 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 
 実機では旧翻訳経路が404/空bodyでした。.53は[現行Web実装の参考コード](https://greasyfork.org/en/scripts/535799-%E9%A1%B5%E5%86%85%E5%BC%B9%E7%AA%97%E6%89%93%E5%BC%80%E6%96%B0%E5%B8%96/code)にある`/i/api/1.1/strato/column/None/tweetId=<ID>,destinationLanguage=None,translationSource=Some(Google),feature=None,timeout=None,onlyCached=None/translation/service/translateTweet`へ置き換え、翻訳先は元destを`x-twitter-client-language`へ渡します。旧APIへの自動再試行や複数経路の同時実行はしません。
 
-旧ビルダーはTFNTwitterStatusを作るため、Stratoのtranslation文字列を、直前のTweetDetailで実際に取得した同じ投稿・authorの旧辞書と組み合わせます。元投稿のcacheはaccount tokenのSHA256と投稿IDで区別し、プロセス内だけ・最大16件・10分です。認証情報や本文をファイルへ保存しません。別accountのcacheやFailed応答は使わず、元本文を翻訳文として返しません。翻訳文の古いentity offsetを流用しません。アプリから外部翻訳APIへ本文を直接送る処理はありません。実機で翻訳表示を利用者が確認しました。
+旧ビルダーはTFNTwitterStatusを作るため、Stratoのtranslation文字列を、実際に取得した同じ投稿・authorの旧辞書と組み合わせます。.53では直前のTweetDetailだけを対象に、最大16件を保持していました。元投稿のcacheはaccount tokenのSHA256と投稿IDで区別し、プロセス内だけ・10分です。認証情報や本文をファイルへ保存しません。別accountのcacheやFailed応答は使わず、元本文を翻訳文として返しません。翻訳文の古いentity offsetを流用しません。アプリから外部翻訳APIへ本文を直接送る処理はありません。.53の翻訳表示は利用者が確認しました。
+
+.57は成功したホーム・検索・プロフィール投稿・メディア・リスト・詳細の既存応答からも、本物のTweet/authorを翻訳用に保持します。詳細取得に先行して翻訳する条件を補うもので、投稿取得の追加通信や翻訳の自動再送はしません。走査は深さ35・4096要素まで、cacheは全account合計64件・10分に制限し、満杯時は期限の古い1件から除外します。詳細の対象投稿は走査後に優先して保持します。APIエラー応答は保持しません。940項目の実機mock試験で、詳細未取得の翻訳データ変換・account分離・容量・期限を確認しました。この追加条件の実画面表示は未確認です。
 
 .52の試験でnative引用リツイートは詳細画面にも出ると利用者確認があり、別投稿URLの埋め込みとは区別しました。.53はentities等のURLメタデータで、正確なx.com系hostと数値status IDの投稿URLだけを旧twitter.com形式へ補正します。本文や外部サイトURLはそのままです。URLだけが変わる場合もcompletionへ反映する試験を追加しました。この時点ではhost補正後も表示されず、後述の実例調査で旧レイアウトの制限を確認しました。
 
