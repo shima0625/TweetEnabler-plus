@@ -292,6 +292,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.53 current translation service compatibility");
+ Log(@"loaded 0.3.7+shima.56 filtered list pagination compatibility");
 });}}
 #endif

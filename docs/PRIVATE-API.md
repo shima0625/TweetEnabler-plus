@@ -99,6 +99,12 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 
 旧タブの`result_filter`を優先し、People/Photos/Videosへ変換します。Top/Latestは元の対応を維持します。Newsは`filter:links`、Liveは放送URLでの検索に近似しています。現在の専用ニュース/ライブの意味と一致する保証はありません。
 
+## リストのフィルター後のページ送り（.56）
+
+旧アプリは返された一覧の末尾ID（またはID−1）をmax_idとして次ページを要求します。.53までの変換はGraphQL応答の末尾だけにcursorを対応付けていたため、include_rts=falseで末尾のリツイートを除外すると、画面に返した末尾から次ページを解決できませんでした。.56は未除外の末尾に加え、実際に返した一覧の末尾IDとID−1にも同じBottom cursorを対応付けます。ID・投稿内容・取得順序は変えず、追加通信や自動再送もしません。アカウント・リストの分離と有効期限は従来どおりです。
+
+修正前にこの条件のmock失敗を確認し、修正後は932項目が通りました。フィルターを使った実画面の複数ページ取得は未確認です。
+
 ## 翻訳・詳細表示の引用
 
 .52は旧`GET /1.1/translations/show.json`（または`/i/api/1.1/...`）を同じaccountの既存web sessionで`https://api.x.com/1.1/translations/show.json`へ送ります。ID・翻訳先言語のqueryは変更せず、第三者の翻訳サービスへ本文を送りません。通信結果を確認するための経路であり、現サーバーでの翻訳復旧は未確認です。

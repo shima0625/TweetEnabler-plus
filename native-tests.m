@@ -306,6 +306,13 @@ int main(void){@autoreleasepool{
  NSDictionary *listFixture=@{@"data":@{@"list":@{@"tweets_timeline":@{@"timeline":@{@"instructions":@[@{@"entries":@[@{@"content":@{@"itemContent":@{@"tweet_results":@{@"result":listTweet}}}},@{@"content":@{@"cursorType":@"Bottom",@"value":@"opaque-test"}}]}]}}}}};
  NSArray *listItems=TEListResponse(listFixture,r);check(listItems.count==1&&[listItems[0][@"user"][@"id_str"]isEqual:@"42"],"list timeline maps tweet author to legacy model");
  check([TEListCursor(r,@"99")isEqual:@"opaque-test"]&&!TEListResponse(@{@"errors":@[@{}]},r),"list pagination retains cursor and rejects API errors");
+ NSMutableDictionary *listRetweet=[listTweet mutableCopy];listRetweet[@"rest_id"]=@"90";listRetweet[@"legacy"]=@{@"full_text":@"retweet fixture",@"retweeted_status_result":@{@"result":listTweet}};
+ NSDictionary *filteredFixture=@{@"data":@{@"list":@{@"timeline":@{@"instructions":@[@{@"entries":@[@{@"content":@{@"itemContent":@{@"tweet_results":@{@"result":listTweet}}}},@{@"content":@{@"itemContent":@{@"tweet_results":@{@"result":listRetweet}}}},@{@"content":@{@"cursorType":@"Bottom",@"value":@"filtered-next-page"}}]}]}}}};
+ NSMutableURLRequest *filteredList=req(@"https://x.com/i/api/1.1/lists/statuses.json?list_id=987&include_rts=false");NSArray *filteredPage=TEListResponse(filteredFixture,filteredList);
+ check(filteredPage.count==1&&[filteredPage[0][@"id_str"]isEqual:@"100"],"list excludes retweets without changing remaining tweet IDs");
+ check([TEListCursor(filteredList,@"100")isEqual:@"filtered-next-page"]&&[TEListCursor(filteredList,@"99")isEqual:@"filtered-next-page"],"filtered list pagination uses the last visible tweet boundary");
+ filteredList.URL=[NSURL URLWithString:@"https://x.com/i/api/1.1/lists/statuses.json?list_id=987&include_rts=false&max_id=99"];[NSURLProtocol setProperty:@YES forKey:TEListAdapterKey inRequest:filteredList];
+ check([RequestVariables(TEListRequest(filteredList,NULL))[@"cursor"]isEqual:@"filtered-next-page"],"next filtered list read resolves the visible boundary into its GraphQL cursor");
  NSMutableURLRequest *other=[r mutableCopy];[other setValue:@"auth_token=other" forHTTPHeaderField:@"Cookie"];check(!TEListCursor(other,@"99"),"pagination is isolated between sessions");
  r=req(@"https://x.com/i/api/1.1/lists/members.json?list_id=123&cursor=-1");NSDictionary *membersFixture=@{@"data":@{@"list":@{@"members_timeline":@{@"timeline":@{@"instructions":@[@{@"entries":@[@{@"content":@{@"itemContent":@{@"user_results":@{@"result":listUser}}}}]}]}}}}};
  check([TEListResponse(membersFixture,r)[@"users"]count]==1,"list members map into the legacy cursor envelope");
