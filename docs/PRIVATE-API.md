@@ -61,6 +61,8 @@ Host: api.x.com
 
 .48はsetVoteIndexの入口と完了、投票POSTのNSURLSession入口、互換処理完了を記録します。これにより送信開始までの待ち時間と送信後の反映を分けます。選んだ番号・文面は記録しません。再取得間隔変更・追加投票・自動再送は行いません。
 
+.48の次の手動試験では、選択処理19ms、送信準備4ms、POST応答412msでした。選択と送信は同じ秒に始まり、応答直後にvote-responseを受信し、応答selected_choiceも送信値と一致しました。利用者も今回は速くなったと報告しています。約13秒の遅延はこの試験では再現せず、.48は計測のみなので恒久的に直ったとは扱いません。
+
 .37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
 
 ## アンケート投稿
