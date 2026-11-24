@@ -14,6 +14,7 @@
 |[XClientTransaction](https://github.com/iSarabjitDhiman/XClientTransaction)|公開client headerのメソッド/パス・時刻・公開素材・SHA256による構成の比較。作者MIT licenseを同梱|
 |[twikit v11.py](https://github.com/d60/twikit/blob/main/twikit/client/v11.py)|caps.x.comのアンケート作成・投票パスとformのfield名|
 |[twikit tweet.py](https://github.com/d60/twikit/blob/main/twikit/tweet.py)|note_tweetの全文とentity_setの配置、短縮されたlegacy本文との区別|
+|[Greasy ForkのWeb操作参考実装](https://greasyfork.org/en/scripts/535799-%E9%A1%B5%E5%86%85%E5%BC%B9%E7%AA%97%E6%89%93%E5%BC%80%E6%96%B0%E5%B8%96/code)|translateTweet内の現行X Strato翻訳path、翻訳先header、応答のtranslation fieldを参照。コード全体は組み込まない|
 |[mautrix/twitter endpoints.go](https://github.com/mautrix/twitter/blob/main/pkg/twittermeow/data/endpoints/endpoints.go)|LivePipelineのroot event pathとv1.1 subscription path、現在のDM endpoint群|
 |[X API data dictionary](https://docs.x.com/x-api/fundamentals/data-dictionary)|media.public_metricsと動画view_countの定義|
 |[X Get Post by ID](https://docs.x.com/x-api/posts/get-post-by-id)|media expansion/field指定の公式仕様|

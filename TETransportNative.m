@@ -200,8 +200,9 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   NSTimeInterval arrived=NSProcessInfo.processInfo.systemUptime;
   id parsed=nil;NSDictionary *s=TEParsedResponseSummary(data,response,error,&parsed);
   if([op isEqual:@"TweetDetail"]&&[s[@"status"]integerValue]==200&&parsed){NSUInteger flatUsers=0,flatTweets=0;id normalized=TEFlatDetailResults(parsed,0,&flatUsers,&flatTweets);if(normalized!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:normalized options:0 error:NULL];if(encoded){parsed=normalized;data=encoded;}}Log([NSString stringWithFormat:@"detail-flat users=%lu tweets=%lu",(unsigned long)flatUsers,(unsigned long)flatTweets]);}
-  if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(patched){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
+  if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(adapted!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
   if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*quote=TEFocalQuoteSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"quote-response present=%d is_quote=%d quote_id=%d nested=%d type=%@",[quote[@"present"]boolValue],[quote[@"is_quote"]boolValue],[quote[@"quote_id"]boolValue],[quote[@"nested"]boolValue],quote[@"type"]?:@"absent"]);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);
+   if([s[@"status"]integerValue]==200&&!error)TECacheTranslationTweet(parsed,request);
 #ifndef TE_TEST_BUILD
    if([(vars[@"focalTweetId"]?:vars[@"tweetId"])isEqual:@"1604617643973124097"]&&[focal[@"card"]boolValue])TEProbePublicPollUI();
 #endif
@@ -242,6 +243,7 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
    if(converted){NSData *encoded=[NSJSONSerialization dataWithJSONObject:converted options:0 error:NULL];if(encoded)data=encoded;Log([NSString stringWithFormat:@"list-compat kind=%@ entries=%lu",op,(unsigned long)([converted isKindOfClass:NSArray.class]?[converted count]:[converted[@"users"]count])]);}
    else error=[NSError errorWithDomain:@"TEListCompatibility" code:1 userInfo:@{NSLocalizedDescriptionKey:@"The list response could not be converted."}];
   }
+  if([op isEqual:@"TranslationStratoWeb"]&&[s[@"status"]integerValue]==200&&!error){NSDictionary *legacy=TELegacyTranslation(parsed,request,original);if(legacy){data=[NSJSONSerialization dataWithJSONObject:legacy options:0 error:NULL];Log(@"translation response_text=1 legacy_model=1");}else{Log(@"translation legacy_model=0");error=[NSError errorWithDomain:@"TETranslationCompatibility" code:1 userInfo:@{NSLocalizedDescriptionKey:@"翻訳結果を表示できません。投稿を開き直してからもう一度お試しください。"}];}}
   NSTimeInterval adapted=NSProcessInfo.processInfo.systemUptime;
   if(completion)completion(data,response,error);
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
@@ -290,6 +292,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.52 translation session compatibility and quote diagnostics");
+ Log(@"loaded 0.3.7+shima.53 current translation service compatibility");
 });}}
 #endif
