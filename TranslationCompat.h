@@ -1,0 +1,7 @@
+// Only bridge the legacy translation read using this account's existing session.
+static NSURLRequest *TETranslationRequest(NSURLRequest *source,NSString **operation){
+ if(![source.URL.scheme isEqual:@"https"]||![source.HTTPMethod isEqual:@"GET"]||![@[@"x.com",@"api.x.com",@"api.twitter.com"]containsObject:source.URL.host.lowercaseString]||![@[@"/1.1/translations/show.json",@"/i/api/1.1/translations/show.json"]containsObject:source.URL.path])return nil;
+ NSDictionary *context=TEExistingWebSession(source);if(!context){Log(@"translation session_available=0");return nil;}
+ NSMutableURLRequest *out=[source mutableCopy];NSURLComponents *url=[NSURLComponents componentsWithURL:source.URL resolvingAgainstBaseURL:NO];url.host=@"api.x.com";url.path=@"/1.1/translations/show.json";if(!url.URL)return nil;out.URL=url.URL;
+ [out setValue:context[@"cookie"] forHTTPHeaderField:@"Cookie"];[out setValue:context[@"csrf"] forHTTPHeaderField:@"x-csrf-token"];[out setValue:context[@"bearer"] forHTTPHeaderField:@"Authorization"];[out setValue:@"OAuth2Session" forHTTPHeaderField:@"X-Twitter-Auth-Type"];[out setValue:@"1" forHTTPHeaderField:@"X-TweetEnabler-Internal"];[out setValue:nil forHTTPHeaderField:@"Host"];[out setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];[out setValue:TEAutomaticClientHeader(out) forHTTPHeaderField:@"x-client-transaction-id"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:out];if(operation)*operation=@"TranslationClientWeb";return out;
+}

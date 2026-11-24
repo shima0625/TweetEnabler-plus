@@ -4,7 +4,7 @@
 
 ## 共通の経路
 
-通常のAPI補正は`X-TweetEnabler-Internal: 1`、既存の非空`auth_token` Cookie、HTTPS、許可したXホストがそろうリクエストだけを扱います。ログイン・OAuth認証フロー・無関係の外部ホストは変更しません。cardsの旧OAuthリクエストに限り、後述する同一session照合でweb認証に変換します。Cookie、CSRF、本文、HTTPメソッド、タイムアウト、キャッシュ設定、元のNSURLSessionタスクを保持し、書き込みを自動再試行しません。
+通常のAPI補正は`X-TweetEnabler-Internal: 1`、既存の非空`auth_token` Cookie、HTTPS、許可したXホストがそろうリクエストだけを扱います。ログイン・OAuth認証フロー・無関係の外部ホストは変更しません。cards・LivePipeline・翻訳の明示した旧OAuth経路では、後述する同一session照合でweb認証に変換します。Cookie、CSRF、本文、HTTPメソッド、タイムアウト、キャッシュ設定、元のNSURLSessionタスクを保持し、書き込みを自動再試行しません。
 
 |リクエスト|変換先/扱い|
 |---|---|
@@ -98,6 +98,12 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 ## 検索
 
 旧タブの`result_filter`を優先し、People/Photos/Videosへ変換します。Top/Latestは元の対応を維持します。Newsは`filter:links`、Liveは放送URLでの検索に近似しています。現在の専用ニュース/ライブの意味と一致する保証はありません。
+
+## 翻訳・詳細表示の引用
+
+.52は旧`GET /1.1/translations/show.json`（または`/i/api/1.1/...`）を同じaccountの既存web sessionで`https://api.x.com/1.1/translations/show.json`へ送ります。ID・翻訳先言語のqueryは変更せず、第三者の翻訳サービスへ本文を送りません。通信結果を確認するための経路であり、現サーバーでの翻訳復旧は未確認です。
+
+引用がタイムラインで見え、詳細で消えるという報告を受け、TweetDetailでlegacy=nullのTweet/Userを旧辞書へ補います。既存legacyがある結果はそのままにし、TweetWithVisibilityResultsの構造や利用不能状態を変更しません。引用元IDや本文をログに出さず、focal postの引用データ有無、native quoteモデル有無、詳細optionsの引用フラグを観測します。923件の実機mock試験通過、UI確認は進行中です。
 
 ## 動画再生回数
 
