@@ -48,6 +48,7 @@ static void Log(NSString *message){
 #import "HeaderBootstrapParser.h"
 #import "ListCompat.h"
 #import "FlatResultsCompat.h"
+#import "BookmarkDiagnostics.h"
 #ifndef TE_TEST_BUILD
 #import "NativeHeaderBootstrap.h"
 #endif
@@ -199,6 +200,7 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
  return ^(NSData *data,NSURLResponse *response,NSError *error){
   NSTimeInterval arrived=NSProcessInfo.processInfo.systemUptime;
   id parsed=nil;NSDictionary *s=TEParsedResponseSummary(data,response,error,&parsed);
+  if([op isEqual:@"Bookmarks"])TEBookmarkDiagnostic(parsed,request);
   if([op isEqual:@"TweetDetail"]&&[s[@"status"]integerValue]==200&&parsed){NSUInteger flatUsers=0,flatTweets=0;id normalized=TEFlatDetailResults(parsed,0,&flatUsers,&flatTweets);if(normalized!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:normalized options:0 error:NULL];if(encoded){parsed=normalized;data=encoded;}}Log([NSString stringWithFormat:@"detail-flat users=%lu tweets=%lu",(unsigned long)flatUsers,(unsigned long)flatTweets]);}
   if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(adapted!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
   if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*quote=TEFocalQuoteSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"quote-response present=%d is_quote=%d quote_id=%d nested=%d type=%@",[quote[@"present"]boolValue],[quote[@"is_quote"]boolValue],[quote[@"quote_id"]boolValue],[quote[@"nested"]boolValue],quote[@"type"]?:@"absent"]);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);
@@ -292,6 +294,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.58 native oldest-status list pagination");
+ Log(@"loaded 0.3.7+shima.59 bookmark pagination diagnostics");
 });}}
 #endif

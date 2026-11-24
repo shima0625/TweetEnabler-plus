@@ -387,5 +387,10 @@ int main(void){@autoreleasepool{
  check(!TEListCursor(reorderedRequest,@"777"),"an unknown page boundary is never mapped to a guessed cursor");
  for(NSUInteger i=0;i<260;i++)TEListSaveCursor(reorderedRequest,@"bounded-page",[NSString stringWithFormat:@"%lu",(unsigned long)(5000+i)]);
  check(TEListCursors.count==256&&[TEListCursor(reorderedRequest,@"5259")isEqual:@"bounded-page"]&&[TEListCursor(reorderedRequest,@"5258")isEqual:@"bounded-page"],"cursor capacity evicts individual old entries without clearing the current page mappings");
+ NSMutableURLRequest *bookmarkRequest=req(@"https://api.x.com/graphql/id/Bookmarks?variables=%7B%22cursor%22%3A%22older%22%7D");NSDictionary *bookmarkSummary=TEBookmarkPageSummary(reorderedPage,bookmarkRequest);
+ check([bookmarkSummary[@"input_cursor"]boolValue]&&[bookmarkSummary[@"tweets"]integerValue]==2&&[bookmarkSummary[@"bottom"]boolValue]&&[bookmarkSummary[@"advanced"]boolValue],"bookmark diagnostics detect caller pagination, available posts and an advancing next-page cursor");
+ bookmarkRequest.URL=[NSURL URLWithString:@"https://api.x.com/graphql/id/Bookmarks?variables=%7B%22cursor%22%3A%22oldest-date-page%22%7D"];check(![TEBookmarkPageSummary(reorderedPage,bookmarkRequest)[@"advanced"]boolValue],"bookmark diagnostics distinguish a repeated bottom cursor from progress");
+ NSDictionary *emptyBookmarks=TEBookmarkPageSummary(@{@"data":NSNull.null},bookmarkRequest);check(![emptyBookmarks[@"bottom"]boolValue]&&[emptyBookmarks[@"entries"]integerValue]==0,"bookmark diagnostics tolerate unavailable response data without guessing another page");
+ check(bookmarkSummary.count==7&&[NSJSONSerialization dataWithJSONObject:bookmarkSummary options:0 error:NULL]!=nil,"bookmark summary contains only fixed aggregate fields");
  printf("PASS %u native transport checks; no network, media payload read, or Keychain access\n",checks);return 0;
 }}
