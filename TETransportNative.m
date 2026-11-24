@@ -59,6 +59,7 @@ static BOOL SessionCookie(NSURLRequest *r){
 #import "CardsCompat.h"
 #import "LivePipeline.h"
 #import "PollCards.h"
+#import "PollPosting.h"
 // Explicit API boundaries. Only allowlisted card requests can bridge OAuth to
 // an exact matching in-process session. Login and arbitrary hosts are untouched.
 static NSString *RouteKind(NSURLRequest *r){
@@ -99,6 +100,7 @@ static NSString *Operation(NSURLRequest *r,NSString *kind){
 }
 static NSURLRequest *NativeRequest(NSURLRequest *source,NSString **operation){
  if(operation)*operation=nil;
+ if(![NSURLProtocol propertyForKey:AppliedKey inRequest:source])source=TEAugmentPollPost(source);
  if(![NSURLProtocol propertyForKey:AppliedKey inRequest:source]){NSURLRequest *card=TECardRequest(source,operation);if(card)return card;NSURLRequest *stream=TEPipelineRequest(source,operation);if(stream)return stream;}
  NSString *kind=RouteKind(source);if(!kind)return source;
  if([kind isEqual:@"graphql"]&&[source.HTTPMethod isEqual:@"GET"]&&[source.URL.host isEqual:@"x.com"]&&[source.URL.path hasPrefix:@"/i/api/graphql/"]&&[@[@"HomeTimeline",@"HomeLatestTimeline"]containsObject:source.URL.path.lastPathComponent]){
@@ -162,7 +164,9 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "RESTReadAudit.h"
 #import "NativeUIFix.h"
 #import "PollNativeDiagnostics.h"
+#import "PollVisualProbe.h"
 #import "LivePipelineNative.h"
+#import "StreamingRelay.h"
 #import "AccountDiagnostics.h"
 #import "TimelineTiming.h"
 #ifndef TE_TEST_BUILD
@@ -190,7 +194,11 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   NSTimeInterval arrived=NSProcessInfo.processInfo.systemUptime;
   id parsed=nil;NSDictionary *s=TEParsedResponseSummary(data,response,error,&parsed);
   if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(patched){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
-  if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);}
+  if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);
+#ifndef TE_TEST_BUILD
+   if([(vars[@"focalTweetId"]?:vars[@"tweetId"])isEqual:@"1604617643973124097"]&&[focal[@"card"]boolValue])TEProbePublicPollUI();
+#endif
+  }
 #ifndef TE_TEST_BUILD
   if([s[@"status"]integerValue]==200&&[original.HTTPMethod isEqual:@"GET"]&&[original.URL.host isEqual:@"x.com"]&&SessionCookie(original))TECaptureHeaderValidationSource(original);
 #endif
@@ -231,9 +239,10 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
  };
 }
-static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){
+static NSURLRequest *PrepareBody(NSURLRequest *r,NSString **op,NSString *api,NSData *bodyHint){
  ProfileRequestDiagnostic(r);
  LegacySearchDiagnostic(r);
+ r=TEMarkLegacyPoll(r,bodyHint);
  r=NormalizeLegacyGuide(NormalizeLegacySearch(r));
  TECaptureCardSession(r);
  if([api isEqual:@"data-completion"]&&TEListKind(r)){NSMutableURLRequest *marked=[r mutableCopy];[NSURLProtocol setProperty:@YES forKey:TEListAdapterKey inRequest:marked];r=marked;}
@@ -247,11 +256,12 @@ static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){
  if([*op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"search-request product=%@",SafeMode(RequestVariables(out)[@"product"])]);
  return out;
 }
-static NSURLSessionDataTask *DataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"data-completion");return OrigDataCompletion(s,sel,out,op?Observed(op,out,r,done):done);}
+static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){return PrepareBody(r,op,api,nil);}
+static NSURLSessionDataTask *DataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"data-completion");NSURLSessionDataTask *stream=TEPipelineRelayTask(s,out);if(stream)return stream;return OrigDataCompletion(s,sel,out,op?Observed(op,out,r,done):done);}
 static NSURLSessionDataTask *Data(NSURLSession *s,SEL sel,NSURLRequest *r){NSString *op=nil;return OrigData(s,sel,Prepare(r,&op,@"data-delegate"));}
-static NSURLSessionUploadTask *UploadDataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"upload-data-completion");return OrigUploadDataCompletion(s,sel,out,body,op?Observed(op,out,r,done):done);}
+static NSURLSessionUploadTask *UploadDataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body,TECompletion done){NSString *op=nil;NSURLRequest *out=PrepareBody(r,&op,@"upload-data-completion",body);return OrigUploadDataCompletion(s,sel,out,body,op?Observed(op,out,r,done):done);}
 static NSURLSessionUploadTask *UploadFileCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"upload-file-completion");return OrigUploadFileCompletion(s,sel,out,file,op?Observed(op,out,r,done):done);}
-static NSURLSessionUploadTask *UploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body){NSString *op=nil;return OrigUploadData(s,sel,Prepare(r,&op,@"upload-data-delegate"),body);}
+static NSURLSessionUploadTask *UploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body){NSString *op=nil;return OrigUploadData(s,sel,PrepareBody(r,&op,@"upload-data-delegate",body),body);}
 static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file){NSString *op=nil;return OrigUploadFile(s,sel,Prepare(r,&op,@"upload-file-delegate"),file);}
 #ifndef TE_TEST_BUILD
 __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch_async(dispatch_get_main_queue(),^{
@@ -260,6 +270,8 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  TEInstallVideoCountHook();
  TEInstallPollNativeDiagnostics();
  TEInstallNativePipelineDiagnostics();
+ TEInstallPollPostBridge();
+ TEInstallStreamingRelay();
  MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:completionHandler:),(IMP)DataCompletion,(IMP *)&OrigDataCompletion);
  MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:),(IMP)Data,(IMP *)&OrigData);
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:completionHandler:),(IMP)UploadDataCompletion,(IMP *)&OrigUploadDataCompletion);
@@ -268,6 +280,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.38 focal poll and native card model diagnostics");
+ Log(@"loaded 0.3.7+shima.39 selected poll attachment preserved across legacy rewrite");
 });}}
 #endif

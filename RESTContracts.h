@@ -87,6 +87,10 @@ static NSDictionary *TERESTContractTable(void){static NSDictionary *table;static
 @"/1.1/guest/activate.json":@[@"POST"],
 @"/1.1/help/settings.json":@[@"GET"],
 @"/1.1/interests/suggestions.json":@[@"GET"],
+@"/1.1/jot/client_event":@[@"POST"],
+@"/1.1/jot/t":@[@"POST"],
+@"/1.1/keyregistry/publish":@[@"POST"],
+@"/1.1/keyregistry/register":@[@"POST"],
 @"/1.1/lists/create.json":@[@"POST"],
 @"/1.1/lists/destroy.json":@[@"POST"],
 @"/1.1/lists/members.json":@[@"GET"],
@@ -102,6 +106,8 @@ static NSDictionary *TERESTContractTable(void){static NSDictionary *table;static
 @"/1.1/lists/subscribers/destroy.json":@[@"POST"],
 @"/1.1/lists/subscriptions.json":@[@"GET"],
 @"/1.1/lists/update.json":@[@"POST"],
+@"/1.1/live_pipeline/events":@[@"GET"],
+@"/1.1/live_pipeline/update_subscriptions":@[@"POST"],
 @"/1.1/media/media_tags/delete.json":@[@"POST"],
 @"/1.1/media/metadata/create.json":@[@"POST"],
 @"/1.1/moments/create.json":@[@"POST"],
@@ -134,6 +140,7 @@ static NSDictionary *TERESTContractTable(void){static NSDictionary *table;static
 @"/1.1/notifications/settings/login.json":@[@"POST"],
 @"/1.1/notifications/settings/logout.json":@[@"POST"],
 @"/1.1/notifications/settings/save.json":@[@"POST"],
+@"/1.1/oauth/logout":@[@"POST"],
 @"/1.1/onboarding/task.json":@[@"POST"],
 @"/1.1/people_discovery/modules.json":@[@"GET"],
 @"/1.1/promoted_content/log.json":@[@"POST"],
@@ -195,6 +202,7 @@ static NSArray *TERESTDynamicContracts(void){static NSArray *table;static dispat
 @{@"path":@"/1.1/dm/inbox_timeline/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/dm/inbox_timeline/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
 @{@"path":@"/1.1/feedback/dismiss/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/feedback/dismiss/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"POST"]},
 @{@"path":@"/1.1/feedback/submit/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/feedback/submit/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"POST"]},
+@{@"path":@"/1.1/keyregistry/extract_prekey_bundle/%@",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/keyregistry/extract_prekey_bundle/[A-Za-z0-9_-]+$" options:0 error:NULL],@"methods":@[@"POST"]},
 @{@"path":@"/1.1/live_event/1/%@/subscription.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/live_event/1/[A-Za-z0-9_-]+/subscription\\.json$" options:0 error:NULL],@"methods":@[@"POST"]},
 @{@"path":@"/1.1/live_event/1/%@/timeline.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/live_event/1/[A-Za-z0-9_-]+/timeline\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
 @{@"path":@"/1.1/live_video_stream/status/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/live_video_stream/status/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
@@ -210,6 +218,11 @@ static NSArray *TERESTDynamicContracts(void){static NSArray *table;static dispat
 @{@"path":@"/1.1/statuses/show/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/statuses/show/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
 @{@"path":@"/1.1/statuses/unretweet/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/statuses/unretweet/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"POST"]},
 @{@"path":@"/1.1/stickerprovider/stickers/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/stickerprovider/stickers/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
+@{@"path":@"/1.1/strato/column/User/%@/interestSelections",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/strato/column/User/[A-Za-z0-9_-]+/interestSelections$" options:0 error:NULL],@"methods":@[@"POST"]},
+@{@"path":@"/1.1/strato/column/User/%@/periscope/authConsent",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/strato/column/User/[A-Za-z0-9_-]+/periscope/authConsent$" options:0 error:NULL],@"methods":@[@"GET",@"POST"]},
+@{@"path":@"/1.1/strato/column/User/%lld/account-security/twoFactorAuthSettings",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/strato/column/User/[0-9]+/account\\-security/twoFactorAuthSettings$" options:0 error:NULL],@"methods":@[@"GET"]},
+@{@"path":@"/1.1/strato/column/User/%lld/notifications/%@",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/strato/column/User/[0-9]+/notifications/[A-Za-z0-9_-]+$" options:0 error:NULL],@"methods":@[@"POST"]},
+@{@"path":@"/1.1/strato/column/User/%lld/notifications/emailNotifications",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/strato/column/User/[0-9]+/notifications/emailNotifications$" options:0 error:NULL],@"methods":@[@"GET"]},
 @{@"path":@"/1.1/users/suggestions/%@.json",@"regex":[NSRegularExpression regularExpressionWithPattern:@"^/1\\.1/users/suggestions/[A-Za-z0-9_-]+\\.json$" options:0 error:NULL],@"methods":@[@"GET"]},
 ];});return table;}
 static NSString *TERESTContractPath(NSString *input,NSString *method){NSString *path=TECanonicalRESTPath(input);if(!path.length||!method.length)return nil;if([TERESTContractTable()[path]containsObject:method.uppercaseString])return path;for(NSDictionary *entry in TERESTDynamicContracts()){NSRegularExpression *regex=entry[@"regex"];if([entry[@"methods"]containsObject:method.uppercaseString]&&[regex numberOfMatchesInString:path options:0 range:NSMakeRange(0,path.length)])return entry[@"path"];}return nil;}
@@ -220,6 +233,8 @@ if([path hasPrefix:@"/1.1/notifications/"])return NO;
 if([path hasPrefix:@"/1.1/jot/"])return NO;
 if([path hasPrefix:@"/1.1/onboarding/"])return NO;
 if([path hasPrefix:@"/1.1/oauth/"])return NO;
+if([path hasPrefix:@"/1.1/keyregistry/"])return NO;
+if([path hasPrefix:@"/1.1/live_pipeline/"])return NO;
 if([@[@"/1.1/account/update_profile_image.json",@"/1.1/account/update_profile_banner.json",@"/1.1/friendships/incoming.json",@"/1.1/friendships/list.json",@"/1.1/mutes/users/ids.json",@"/1.1/users/email_phone_info.json",@"/1.1/users/recommendations.json",@"/1.1/search/typeahead.json"]containsObject:path])return NO;
 return TERESTContractPath(path,method)!=nil;}
-static NSString *TESafeRESTContractEndpoint(NSURLRequest *r){NSString *path=TERESTContractPath(r.URL.path,r.HTTPMethod?:@"GET");return path?[path stringByReplacingOccurrencesOfString:@"%@" withString:@":segment"]:nil;}
+static NSString *TESafeRESTContractEndpoint(NSURLRequest *r){NSString *path=TERESTContractPath(r.URL.path,r.HTTPMethod?:@"GET");return path?[[path stringByReplacingOccurrencesOfString:@"%@" withString:@":segment"]stringByReplacingOccurrencesOfString:@"%lld" withString:@":segment"]:nil;}

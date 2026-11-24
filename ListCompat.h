@@ -52,21 +52,25 @@ static NSURLRequest *TEListRequest(NSURLRequest *r,NSString **op){
 static NSDictionary *TEListLegacyUser(id result){
  if(![result isKindOfClass:NSDictionary.class])return nil;
  NSDictionary *legacy=result[@"legacy"];NSMutableDictionary *out=[NSMutableDictionary dictionary];if([legacy isKindOfClass:NSDictionary.class])[out addEntriesFromDictionary:legacy];
- for(NSString *key in @[@"screen_name",@"name",@"created_at"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
- NSDictionary *core=[result[@"core"]isKindOfClass:NSDictionary.class]?result[@"core"]:nil;for(NSString *key in @[@"screen_name",@"name",@"created_at"])if(core[key])out[key]=core[key];
+ for(NSString *key in @[@"screen_name",@"name",@"created_at",@"url",@"description",@"entities",@"profile_image_url_https",@"profile_banner_url",@"protected",@"verified",@"verified_type",@"is_blue_verified",@"followers_count",@"friends_count",@"favourites_count",@"statuses_count",@"listed_count",@"media_count",@"following",@"followed_by",@"blocking",@"blocked_by",@"muting",@"notifications",@"want_retweets",@"follow_request_sent",@"can_dm",@"can_media_tag",@"default_profile",@"default_profile_image",@"pinned_tweet_ids_str"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
+ NSDictionary *core=[result[@"core"]isKindOfClass:NSDictionary.class]?result[@"core"]:nil;for(NSString *key in @[@"screen_name",@"name",@"created_at"])if([core[key]isKindOfClass:NSString.class])out[key]=core[key];
+ if([result[@"location"]isKindOfClass:NSString.class])out[@"location"]=result[@"location"];
  NSDictionary *mapping=@{@"avatar":@{@"image_url":@"profile_image_url_https"},@"banner":@{@"image_url":@"profile_banner_url"},@"location":@{@"location":@"location"},@"privacy":@{@"protected":@"protected"},@"verification":@{@"verified":@"verified"},@"profile_bio":@{@"description":@"description",@"entities":@"entities"},@"relationship_counts":@{@"followers":@"followers_count",@"following":@"friends_count"},@"tweet_counts":@{@"tweets":@"statuses_count",@"media_tweets":@"media_count"},@"action_counts":@{@"favorites_count":@"favourites_count"}};
  for(NSString *group in mapping)if([result[group]isKindOfClass:NSDictionary.class])for(NSString *key in mapping[group]){id value=result[group][key];if(value&&value!=NSNull.null)out[mapping[group][key]]=value;}
- NSString *uid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(uid)||![out[@"screen_name"]length]||!out[@"name"])return nil;out[@"id_str"]=uid;out[@"id"]=@([uid longLongValue]);return out;
+ NSDictionary *perspectives=[result[@"relationship_perspectives"]isKindOfClass:NSDictionary.class]?result[@"relationship_perspectives"]:nil;for(NSString *key in @[@"following",@"followed_by",@"blocking",@"blocked_by",@"muting",@"notifications",@"want_retweets",@"follow_request_sent",@"can_dm",@"can_media_tag"])if(perspectives[key]&&perspectives[key]!=NSNull.null)out[key]=perspectives[key];
+ NSString *uid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(uid)||![out[@"screen_name"]isKindOfClass:NSString.class]||![out[@"screen_name"]length]||![out[@"name"]isKindOfClass:NSString.class])return nil;out[@"id_str"]=uid;out[@"id"]=@([uid longLongValue]);return out;
 }
 static NSDictionary *TEListLegacyTweet(id result){
  if(![result isKindOfClass:NSDictionary.class])return nil;
  if([result[@"tweet"]isKindOfClass:NSDictionary.class])result=result[@"tweet"];
  NSDictionary *legacy=result[@"legacy"];NSMutableDictionary *out=[NSMutableDictionary dictionary];if([legacy isKindOfClass:NSDictionary.class])[out addEntriesFromDictionary:legacy];
  for(NSString *key in @[@"full_text",@"created_at",@"lang",@"entities",@"extended_entities",@"display_text_range",@"favorite_count",@"retweet_count",@"reply_count",@"quote_count",@"favorited",@"retweeted",@"conversation_id_str",@"in_reply_to_status_id_str",@"in_reply_to_user_id_str",@"in_reply_to_screen_name",@"is_quote_status",@"source",@"retweeted_status_result",@"quoted_status_id_str"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
- NSString *tid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(tid)||!out[@"full_text"])return nil;
- out[@"id_str"]=tid;out[@"id"]=@([tid longLongValue]);NSDictionary *user=TEListLegacyUser(result[@"core"][@"user_results"][@"result"]);if(!user)return nil;out[@"user"]=user;
- NSDictionary *retweet=TEListLegacyTweet(out[@"retweeted_status_result"][@"result"]);if(retweet)out[@"retweeted_status"]=retweet;
- NSDictionary *quote=TEListLegacyTweet(result[@"quoted_status_result"][@"result"]);if(quote)out[@"quoted_status"]=quote;
+ NSString *tid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(tid)||![out[@"full_text"]isKindOfClass:NSString.class])return nil;
+ NSDictionary *core=[result[@"core"]isKindOfClass:NSDictionary.class]?result[@"core"]:nil,*userResults=[core[@"user_results"]isKindOfClass:NSDictionary.class]?core[@"user_results"]:nil;
+ out[@"id_str"]=tid;out[@"id"]=@([tid longLongValue]);NSDictionary *user=TEListLegacyUser(userResults[@"result"]);if(!user)return nil;out[@"user"]=user;
+ NSDictionary *retweetResult=[out[@"retweeted_status_result"]isKindOfClass:NSDictionary.class]?out[@"retweeted_status_result"]:nil,*quoteResult=[result[@"quoted_status_result"]isKindOfClass:NSDictionary.class]?result[@"quoted_status_result"]:nil;
+ NSDictionary *retweet=TEListLegacyTweet(retweetResult[@"result"]);if(retweet)out[@"retweeted_status"]=retweet;
+ NSDictionary *quote=TEListLegacyTweet(quoteResult[@"result"]);if(quote)out[@"quoted_status"]=quote;
  if(out[@"full_text"])out[@"text"]=out[@"full_text"];return out;
 }
 static void TEListFindInstructions(id obj,NSMutableArray *found,NSUInteger depth){

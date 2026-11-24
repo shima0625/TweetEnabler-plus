@@ -38,7 +38,27 @@ static NSURLSessionDataTask *fakeData(NSURLSession *s,SEL sel,NSURLRequest *r,TE
 static NSURLSessionDataTask *fakeDelegateData(NSURLSession *s,SEL sel,NSURLRequest *r){calls++;seen=r;return sentinel;}
 static NSURLSessionUploadTask *fakeUploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *data,TECompletion done){calls++;seen=r;seenData=data;return (NSURLSessionUploadTask *)sentinel;}
 static NSURLSessionUploadTask *fakeUploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){calls++;seen=r;seenFile=file;return (NSURLSessionUploadTask *)sentinel;}
+@interface TEStreamTestClient : NSObject <NSURLProtocolClient>
+@property(nonatomic,strong) NSMutableArray *events;
+@end
+@implementation TEStreamTestClient
+- (instancetype)init {if((self=[super init]))_events=[NSMutableArray new];return self;}
+- (void)URLProtocol:(NSURLProtocol *)p didReceiveResponse:(NSURLResponse *)r cacheStoragePolicy:(NSURLCacheStoragePolicy)s{[self.events addObject:@"response"];}
+- (void)URLProtocol:(NSURLProtocol *)p didLoadData:(NSData *)d{[self.events addObject:d];}
+- (void)URLProtocolDidFinishLoading:(NSURLProtocol *)p{[self.events addObject:@"finish"];}
+- (void)URLProtocol:(NSURLProtocol *)p didFailWithError:(NSError *)e{[self.events addObject:@"error"];}
+- (void)URLProtocol:(NSURLProtocol *)p wasRedirectedToRequest:(NSURLRequest *)r redirectResponse:(NSURLResponse *)s{}
+- (void)URLProtocol:(NSURLProtocol *)p cachedResponseIsValid:(NSCachedURLResponse *)r{}
+- (void)URLProtocol:(NSURLProtocol *)p didReceiveAuthenticationChallenge:(NSURLAuthenticationChallenge *)c{}
+- (void)URLProtocol:(NSURLProtocol *)p didCancelAuthenticationChallenge:(NSURLAuthenticationChallenge *)c{}
+@end
 int main(void){@autoreleasepool{
+ TEStreamTestClient *streamClient=[TEStreamTestClient new];NSURLProtocol *streamOwner=[[NSURLProtocol alloc]initWithRequest:req(@"https://api.x.com/live_pipeline/events") cachedResponse:nil client:streamClient];TEShimaPipelineStream *relay=[TEShimaPipelineStream new];relay.owner=streamOwner;NSMutableArray *dispositions=[NSMutableArray new];
+ [relay URLSession:nil dataTask:nil didReceiveResponse:[[NSHTTPURLResponse alloc]initWithURL:streamOwner.request.URL statusCode:200 HTTPVersion:@"HTTP/1.1" headerFields:nil] completionHandler:^(NSURLSessionResponseDisposition d){[dispositions addObject:@(d)];}];
+ NSData *chunk=[@"event: config\n" dataUsingEncoding:NSUTF8StringEncoding];[relay URLSession:nil dataTask:nil didReceiveData:chunk];[relay URLSession:nil dataTask:nil didReceiveData:chunk];
+ check(streamClient.events.count==3&&[dispositions.firstObject integerValue]==NSURLSessionResponseAllow&&!relay.finished,"stream delivers response and each chunk before completion");
+ [relay URLSession:nil task:nil didCompleteWithError:nil];[relay URLSession:nil task:nil didCompleteWithError:nil];check(streamClient.events.count==4&&[streamClient.events.lastObject isEqual:@"finish"],"stream completes exactly once");
+ TEShimaPipelineStream *cancelledRelay=[TEShimaPipelineStream new];cancelledRelay.owner=streamOwner;[cancelledRelay stop];[cancelledRelay URLSession:nil dataTask:nil didReceiveData:chunk];[cancelledRelay URLSession:nil task:nil didCompleteWithError:[NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorCancelled userInfo:nil]];check(streamClient.events.count==4,"stopped stream suppresses late data and completion callbacks");
  NSArray *ops=@[@"SearchTimeline",@"NotificationsTimeline",@"UserTweets",@"UserTweetsAndReplies",@"UserMedia",@"Likes",@"Bookmarks",@"TweetDetail",@"FavoriteTweet",@"UnfavoriteTweet",@"CreateBookmark",@"DeleteBookmark",@"CreateRetweet",@"DeleteRetweet",@"CreateTweet",@"CreateNoteTweet",@"DeleteTweet"];
  for(NSString *op in ops){
   NSMutableURLRequest *r=req([@"https://x.com/i/api/graphql/test-id/" stringByAppendingString:op]);
@@ -315,5 +335,15 @@ int main(void){@autoreleasepool{
  NSMutableURLRequest *nativeStream=[NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.twitter.com/1.1/live_pipeline/events?topics=test-only"]];[nativeStream setValue:@"OAuth oauth_token=\"fake-test-only\"" forHTTPHeaderField:@"Authorization"];a=NativeRequest(nativeStream,&pipeOp);check([a.URL.path isEqual:@"/live_pipeline/events"]&&[[a valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]&&SessionCookie(a),"native live stream is authenticated before the buffering URLProtocol can claim it");
  [nativeStream setValue:@"OAuth oauth_token=\"different-account\"" forHTTPHeaderField:@"Authorization"];check(NativeRequest(nativeStream,NULL)==nativeStream,"live streaming cannot borrow another account's web session");
  [nativeStream setValue:@"OAuth oauth_token=\"fake-test-only\"" forHTTPHeaderField:@"Authorization"];OrigData=fakeDelegateData;unsigned streamCalls=calls,streamCallbacks=callbacks;task=Data(nil,NULL,nativeStream);check(task==sentinel&&calls==streamCalls+1&&callbacks==streamCallbacks&&[seen.URL.path isEqual:@"/live_pipeline/events"],"live stream stays a single delegate task rather than a buffering completion-handler relay");
- printf("PASS %u native transport checks; no network, upload payload read, or Keychain access\n",checks);return 0;
+ r=req(@"https://api.twitter.com/1.1/statuses/update.json");r.HTTPMethod=@"POST";r.HTTPBody=[@"status=fixture&card_uri=card%3A%2F%2F456" dataUsingEncoding:NSUTF8StringEncoding];[r setValue:@"application/x-www-form-urlencoded" forHTTPHeaderField:@"Content-Type"];NSURLRequest *markedPoll=TEMarkLegacyPoll(r,nil);
+ check([[NSURLProtocol propertyForKey:TEPollURIKey inRequest:markedPoll]isEqual:@"card://456"]&&[markedPoll.HTTPBody isEqual:r.HTTPBody],"selected poll URI is carried without changing the legacy form body");
+ NSMutableURLRequest *placeholder=[markedPoll mutableCopy];placeholder.URL=[NSURL URLWithString:@"https://x.com/i/api/graphql/id/CreateTweet?variables=%7B%22tweet_text%22%3A%22fixture%22%7D&features=%7B%7D"];placeholder.HTTPMethod=@"GET";placeholder.HTTPBody=nil;NSURLRequest *pollPost=TEAugmentPollPost(placeholder);
+ check([RequestVariables(pollPost)[@"card_uri"]isEqual:@"card://456"]&&[RequestVariables(pollPost)[@"tweet_text"]isEqual:@"fixture"]&&[pollPost.HTTPMethod isEqual:@"GET"],"poll attachment survives a copied buffering-protocol placeholder with its original body cleared");
+ placeholder.HTTPMethod=@"POST";placeholder.HTTPBody=[@"{\"variables\":{\"tweet_text\":\"fixture\",\"media\":{\"media_entities\":[]}}}" dataUsingEncoding:NSUTF8StringEncoding];pollPost=TEAugmentPollPost(placeholder);check([RequestVariables(pollPost)[@"card_uri"]isEqual:@"card://456"]&&RequestVariables(pollPost)[@"media"]&&[pollPost.HTTPMethod isEqual:@"POST"],"direct GraphQL poll augmentation preserves text, media, and the caller's method");
+ r.HTTPBody=[@"card_uri=not-a-card" dataUsingEncoding:NSUTF8StringEncoding];check(TEMarkLegacyPoll(r,nil)==r,"malformed poll metadata cannot substitute another attachment");
+ r=req(@"https://upload.x.com/1.1/media/upload.json");check(TEMarkLegacyPoll(r,nil)==r,"media requests remain outside poll posting normalization");
+ NSMutableDictionary *flatRelationships=[flatUser mutableCopy];flatRelationships[@"following"]=@YES;flatRelationships[@"relationship_perspectives"]=@{@"followed_by":@YES,@"muting":@NO};NSDictionary *legacyRelationships=TEListLegacyUser(flatRelationships);check([legacyRelationships[@"following"]boolValue]&&[legacyRelationships[@"followed_by"]boolValue]&&[legacyRelationships[@"muting"]isEqual:@NO]&&!legacyRelationships[@"blocking"],"current list members preserve supplied relationship flags without inventing absent flags");
+ check(!TEListLegacyUser(@{@"rest_id":@"43",@"core":@{@"name":NSNull.null,@"screen_name":NSNull.null}})&&!TEListLegacyTweet(@{@"rest_id":@"123",@"full_text":@"fixture",@"core":NSNull.null}),"unavailable users and missing tweet authors cannot crash list conversion");
+ NSMutableDictionary *nullableQuote=[flatTweet mutableCopy];nullableQuote[@"quoted_status_result"]=NSNull.null;nullableQuote[@"retweeted_status_result"]=NSNull.null;check([TEListLegacyTweet(nullableQuote)[@"id_str"]isEqual:@"101"],"null quote and retweet placeholders preserve an otherwise available list post");
+ printf("PASS %u native transport checks; no network, media payload read, or Keychain access\n",checks);return 0;
 }}

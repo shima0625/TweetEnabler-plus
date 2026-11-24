@@ -1138,6 +1138,62 @@
     "live_verification": "pending per endpoint"
   },
   {
+    "path": "/1.1/jot/client_event",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIJotClientEventRequest",
+      "TFSTwitterAPIJotClientEventWithHackyCompressionRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/jot/t",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIJotTRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/keyregistry/extract_prekey_bundle/%@",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIKeyRegistryExtractPrekeyBundleRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/keyregistry/publish",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIKeyRegistryPublishRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/keyregistry/register",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIKeyRegistryRegisterRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
     "path": "/1.1/lists/create.json",
     "methods": [
       "POST"
@@ -1322,6 +1378,28 @@
       "TFSTwitterAPILiveEventTimelineRequest"
     ],
     "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/live_pipeline/events",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TLPTwitterAPILivePipelineEventsRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/live_pipeline/update_subscriptions",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TLPTwitterAPILivePipelineUpdateSubscriptionsRequest"
+    ],
+    "policy": "native-preserved",
     "live_verification": "pending per endpoint"
   },
   {
@@ -1756,6 +1834,17 @@
     "live_verification": "pending per endpoint"
   },
   {
+    "path": "/1.1/oauth/logout",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIOAuthLogoutRequest"
+    ],
+    "policy": "native-preserved",
+    "live_verification": "pending per endpoint"
+  },
+  {
     "path": "/1.1/onboarding/task.json",
     "methods": [
       "POST"
@@ -2072,6 +2161,63 @@
     ],
     "classes": [
       "TFSTwitterAPIStoryStreamStoriesRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/strato/column/User/%@/interestSelections",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIInterestSelectionsPutRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/strato/column/User/%@/periscope/authConsent",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIStratostorePeriscopeAuthConsentGrantedRequest",
+      "TFSTwitterAPIStratostorePeriscopeAuthConsentGrantedUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/strato/column/User/%lld/account-security/twoFactorAuthSettings",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIStratostoreTwoFactorAuthSettingsRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/strato/column/User/%lld/notifications/%@",
+    "methods": [
+      "POST"
+    ],
+    "classes": [
+      "TFSTwitterAPIEmailNotificationSettingsUpdateRequest"
+    ],
+    "policy": "web-session-api-header",
+    "live_verification": "pending per endpoint"
+  },
+  {
+    "path": "/1.1/strato/column/User/%lld/notifications/emailNotifications",
+    "methods": [
+      "GET"
+    ],
+    "classes": [
+      "TFSTwitterAPIEmailNotificationSettingsRequest"
     ],
     "policy": "web-session-api-header",
     "live_verification": "pending per endpoint"
