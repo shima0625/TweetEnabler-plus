@@ -4,12 +4,16 @@ static id (*TEOriginalCanonicalCard)(id,SEL);
 static id (*TEOriginalVisibleCard)(id,SEL,id);
 static NSInteger (*TEOriginalPrimaryCardType)(id,SEL);
 static BOOL TEPollModel(id card);
+static void (*TEOriginalVoteNotification)(id,SEL,id);
+static BOOL (*TEOriginalPollModelUpdate)(id,SEL,id);
+static void TEPollVoteNotification(id self,SEL cmd,id notification){Log(@"poll-ui-update event=vote-response");TEOriginalVoteNotification(self,cmd,notification);}
+static BOOL TEPollModelUpdate(id self,SEL cmd,id card){BOOL changed=TEOriginalPollModelUpdate(self,cmd,card);Log([NSString stringWithFormat:@"poll-ui-update event=model-change changed=%d",changed]);return changed;}
 static BOOL (*TEOriginalPollRegistered)(id,SEL,id,NSInteger);
 static NSUInteger (*TEOriginalPollVerify)(id,SEL,id);
 static BOOL (*TEOriginalHasPoll)(id,SEL,id,NSUInteger,id);
 static BOOL TEPollRegistered(id self,SEL command,id name,NSInteger mode){BOOL result=TEOriginalPollRegistered(self,command,name,mode);static NSUInteger left=12;if(TEIsPollCardName(name)&&left){left--;Log([NSString stringWithFormat:@"poll-native registered=%d mode=%ld",result,(long)mode]);}return result;}
 static NSUInteger TEPollVerify(id self,SEL command,id source){NSUInteger result=TEOriginalPollVerify(self,command,source);id card=[source respondsToSelector:sel_registerName("cardData")]?((id(*)(id,SEL))objc_msgSend)(source,sel_registerName("cardData")):nil;static NSUInteger left=12;if(TEPollModel(card)&&left){left--;Log([NSString stringWithFormat:@"poll-native consistency=%lu",(unsigned long)result]);}return result;}
-static BOOL TEHasPoll(id self,SEL command,id model,NSUInteger options,id account){BOOL result=TEOriginalHasPoll(self,command,model,options,account);id card=[model respondsToSelector:sel_registerName("cardData")]?((id(*)(id,SEL))objc_msgSend)(model,sel_registerName("cardData")):nil;static NSUInteger left=12;if(TEPollModel(card)&&left){left--;Log([NSString stringWithFormat:@"poll-native has_card=%d",result]);}return result;}
+static BOOL TEHasPoll(id self,SEL command,id model,NSUInteger options,id account){BOOL result=TEOriginalHasPoll(self,command,model,options,account);id card=[model respondsToSelector:sel_registerName("cardData")]?((id(*)(id,SEL))objc_msgSend)(model,sel_registerName("cardData")):nil;static NSUInteger left=20;if(card&&[card respondsToSelector:sel_registerName("name")]&&left){id name=((id(*)(id,SEL))objc_msgSend)(card,sel_registerName("name"));if(TEIsPollCardName(name)||[@[@"summary",@"summary_large_image"]containsObject:name]){left--;Log([NSString stringWithFormat:@"card-layout has_card=%d inline_option=%d kind=%@",result,(options&2048)!=0,TEIsPollCardName(name)?@"poll":@"link"]);}}return result;}
 static NSInteger TEPollPrimaryCardType(id self,SEL command){NSInteger result=TEOriginalPrimaryCardType(self,command);id card=TEOriginalCanonicalCard?TEOriginalCanonicalCard(self,sel_registerName("cardData")):nil;static NSUInteger remaining=12;if(TEPollModel(card)&&remaining){remaining--;NSInteger type=((NSInteger(*)(id,SEL))objc_msgSend)(card,sel_registerName("cardType"));Log([NSString stringWithFormat:@"poll-native primary=%ld mapped=%ld",(long)result,(long)type]);}return result;}
 static void TEPollNativeLog(NSString *message){static NSUInteger remaining=40;pthread_mutex_lock(&LogLock);BOOL allowed=remaining>0;if(allowed)remaining--;pthread_mutex_unlock(&LogLock);if(allowed)Log([@"poll-native " stringByAppendingString:message]);}
 static BOOL TEPollModel(id card){SEL name=sel_registerName("name");return card&&[card respondsToSelector:name]&&TEIsPollCardName(((id(*)(id,SEL))objc_msgSend)(card,name));}
@@ -26,6 +30,7 @@ static id TEPollVisibleCard(id self,SEL command,id account){
 }
 #ifndef TE_TEST_BUILD
 static void TEInstallPollNativeDiagnostics(void){
+ Class pollModel=objc_lookUpClass("T1PollingCardViewModel");SEL vote=sel_registerName("_voteResponseNotification:"),update=sel_registerName("_updateFromNotificationCardData:");Method vm=pollModel?class_getInstanceMethod(pollModel,vote):NULL;char vt[8]={0};if(vm)method_getReturnType(vm,vt,sizeof(vt));if(vm&&vt[0]=='v'&&method_getNumberOfArguments(vm)==3)MSHookMessageEx(pollModel,vote,(IMP)TEPollVoteNotification,(IMP *)&TEOriginalVoteNotification);vm=pollModel?class_getInstanceMethod(pollModel,update):NULL;memset(vt,0,sizeof(vt));if(vm)method_getReturnType(vm,vt,sizeof(vt));if(vm&&(vt[0]=='B'||vt[0]=='c')&&method_getNumberOfArguments(vm)==3)MSHookMessageEx(pollModel,update,(IMP)TEPollModelUpdate,(IMP *)&TEOriginalPollModelUpdate);
  Class registry=objc_lookUpClass("T1CardRegistry"),checker=objc_lookUpClass("T1CardConsistencyChecker"),layout=objc_lookUpClass("T1DefaultStatusViewLayoutDelegate");
  if(registry&&class_getInstanceMethod(registry,sel_registerName("isCardRegisteredForCardName:displayMode:")))MSHookMessageEx(registry,sel_registerName("isCardRegisteredForCardName:displayMode:"),(IMP)TEPollRegistered,(IMP *)&TEOriginalPollRegistered);
  if(checker&&class_getInstanceMethod(checker,sel_registerName("verifyCard:")))MSHookMessageEx(checker,sel_registerName("verifyCard:"),(IMP)TEPollVerify,(IMP *)&TEOriginalPollVerify);

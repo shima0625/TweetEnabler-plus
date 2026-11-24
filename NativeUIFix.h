@@ -2,6 +2,10 @@
 // -[TFNTwitterAccount isGuideTabsEnabled] at 0x5c740.
 // The existing guide container adds its native Trending tab when this is true.
 static BOOL NativeGuideTabs(id account,SEL command){return YES;}
+static BOOL (*TEOriginalCardsRegistryEnabled)(id,SEL);
+static BOOL NativeCardsRegistryEnabled(id account,SEL command){BOOL original=TEOriginalCardsRegistryEnabled(account,command);return original||(objc_lookUpClass("T1CardRegistry")&&objc_lookUpClass("T1PollingCardView"));}
+static BOOL (*TEOriginalCardsForwardEnabled)(id,SEL);
+static BOOL NativeCardsForwardEnabled(id account,SEL command){BOOL original=TEOriginalCardsForwardEnabled(account,command);return original||(objc_lookUpClass("T1WebCardView")&&objc_lookUpClass("T1CardRegistry"));}
 #ifndef TE_TEST_BUILD
 static void (*TEOriginalProfileSubmit)(id,SEL);
 static void NativeProfileSubmit(id controller,SEL command){
@@ -21,6 +25,8 @@ static void InstallNativeUIFixes(void){
   if(result[0]=='B'||result[0]=='c'){MSHookMessageEx(account,selector,(IMP)NativeGuideTabs,NULL);Log(@"native-ui guide-tabs hook installed");}
  }
 #ifndef TE_TEST_BUILD
+ SEL cards=sel_registerName("isCardsRegistryEnabled");Method cardMethod=account?class_getInstanceMethod(account,cards):NULL;if(cardMethod&&method_getNumberOfArguments(cardMethod)==2){char result[8]={0};method_getReturnType(cardMethod,result,sizeof(result));if(result[0]=='B'||result[0]=='c'){MSHookMessageEx(account,cards,(IMP)NativeCardsRegistryEnabled,(IMP *)&TEOriginalCardsRegistryEnabled);Log(@"native-ui built-in card registry enabled");}}
+ SEL forward=sel_registerName("isCardsForwardEverywhereEnabled");Method forwardMethod=account?class_getInstanceMethod(account,forward):NULL;if(forwardMethod&&method_getNumberOfArguments(forwardMethod)==2){char result[8]={0};method_getReturnType(forwardMethod,result,sizeof(result));if(result[0]=='B'||result[0]=='c'){MSHookMessageEx(account,forward,(IMP)NativeCardsForwardEnabled,(IMP *)&TEOriginalCardsForwardEnabled);Log(@"native-ui timeline card option enabled");}}
  Class profile=objc_lookUpClass("T1EditProfileViewController");SEL submit=sel_registerName("submitForm");Method save=profile?class_getInstanceMethod(profile,submit):NULL;
  if(save&&method_getNumberOfArguments(save)==2){char result[8]={0};method_getReturnType(save,result,sizeof(result));if(result[0]=='v'){MSHookMessageEx(profile,submit,(IMP)NativeProfileSubmit,(IMP *)&TEOriginalProfileSubmit);Log(@"native-ui profile initialization guard installed");}}
 #endif

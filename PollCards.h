@@ -1,19 +1,20 @@
 // The old TFNTwitterCanonicalStatus reads legacy.card; GraphQL stores it beside
 // legacy. TFNTwitterCardData expects a binding_values dictionary, not an array.
 static BOOL TEIsPollCardName(id name){if(![name isKindOfClass:NSString.class])return NO;for(NSString *number in @[@"2",@"3",@"4"])for(NSString *kind in @[@"text_only",@"image",@"video"])if([name isEqual:[NSString stringWithFormat:@"poll%@choice_%@",number,kind]])return YES;return NO;}
-static NSDictionary *TELegacyPollCard(id card){
- if(![card isKindOfClass:NSDictionary.class])return nil;NSDictionary *legacy=[card[@"legacy"]isKindOfClass:NSDictionary.class]?card[@"legacy"]:card;if(!TEIsPollCardName(legacy[@"name"]))return nil;
+static NSDictionary *TELegacySupportedCard(id card){
+ if(![card isKindOfClass:NSDictionary.class])return nil;NSDictionary *legacy=[card[@"legacy"]isKindOfClass:NSDictionary.class]?card[@"legacy"]:card;if(!TEIsPollCardName(legacy[@"name"])&&![@[@"summary",@"summary_large_image"]containsObject:legacy[@"name"]])return nil;
  NSString *url=[legacy[@"url"]isKindOfClass:NSString.class]?legacy[@"url"]:card[@"rest_id"];if(![url isKindOfClass:NSString.class]||!url.length)return nil;
  id source=legacy[@"binding_values"];NSMutableDictionary *bindings=[NSMutableDictionary dictionary];
  if([source isKindOfClass:NSDictionary.class])[bindings addEntriesFromDictionary:source];
  else if([source isKindOfClass:NSArray.class])for(id item in source){if(![item isKindOfClass:NSDictionary.class]||![item[@"key"]isKindOfClass:NSString.class]||![item[@"value"]isKindOfClass:NSDictionary.class]||bindings[item[@"key"]])return nil;bindings[item[@"key"]]=item[@"value"];}
  if(!bindings.count)return nil;NSMutableDictionary *out=[legacy mutableCopy];out[@"url"]=url;out[@"binding_values"]=bindings;return out;
 }
+static NSDictionary *TELegacyPollCard(id card){NSDictionary *result=TELegacySupportedCard(card);return TEIsPollCardName(result[@"name"])?result:nil;}
 static id TEInjectPollCards(id value,NSUInteger depth,NSUInteger *found,NSUInteger *patched){
  if(depth>35)return value;
  if([value isKindOfClass:NSDictionary.class]){
   NSMutableDictionary *copy=nil;for(id key in value){id child=TEInjectPollCards(value[key],depth+1,found,patched);if(child!=value[key]){if(!copy)copy=[value mutableCopy];copy[key]=child;}}
-  NSDictionary *current=copy?:value;NSDictionary *card=TELegacyPollCard(current[@"card"]);if(card&&[current[@"rest_id"]isKindOfClass:NSString.class]){
+  NSDictionary *current=copy?:value;NSDictionary *card=TELegacySupportedCard(current[@"card"]);if(card&&[current[@"rest_id"]isKindOfClass:NSString.class]){
    (*found)++;id legacy=current[@"legacy"];BOOL hasLegacy=[legacy isKindOfClass:NSDictionary.class];if(hasLegacy||[current[@"full_text"]isKindOfClass:NSString.class]){
     if(!hasLegacy||![legacy[@"card"]isEqual:card]){NSMutableDictionary *tweet=hasLegacy?[legacy mutableCopy]:[NSMutableDictionary dictionary];tweet[@"card"]=card;if(!copy)copy=[value mutableCopy];copy[@"legacy"]=tweet;(*patched)++;}
    }

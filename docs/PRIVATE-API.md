@@ -9,7 +9,7 @@
 |リクエスト|変換先/扱い|
 |---|---|
 |`/i/api/graphql/<queryId>/<operation>`|`https://api.x.com/graphql/<queryId>/<operation>`、既存のnative-client公開Bearer|
-|HomeTimeline / HomeLatestTimeline|.35では元`x.com/i/api/graphql/...`とweb Bearerを保持。体感の遅延を調査中|
+|HomeTimeline / HomeLatestTimeline|.35では元`x.com/i/api/graphql/...`とweb Bearerを保持。速度調査は利用者の指示で停止中|
 |解析対象REST v1.1|`https://api.x.com/1.1/<path>`、元web Bearer、同じセッション、通常のメソッド/パス別client header|
 |メディアアップロード|`https://upload.x.com/1.1/media/...`。元の段階・本文を保持|
 |ガイド/トレンド|成功した元`https://x.com/i/api/2/guide.json`とweb Bearerを保持|
@@ -45,23 +45,33 @@ Host: api.x.com
 
 現行mautrix/twitterの実装では、イベント取得が`GET https://api.x.com/live_pipeline/events`、購読更新が`POST https://api.x.com/1.1/live_pipeline/update_subscriptions`です。旧`/i/api/1.1/live_pipeline/...`を補正し、既存web Bearer、Cookie、CSRF、`LivePipeline-Session`、topic本文を保持します。public headerの準備ができていれば正しいメソッド/パスで付けます。
 
-.36ではGET200が約125秒後に終了してから購読POSTが400/code392、エラー語にsessionがあることを確認しました。元`TETweetProtocol`は非internalなリクエストを中継するため、.38では同一accountのsessionが確認できたraw OAuthリクエストを中継前に補正し、`X-TweetEnabler-Internal: 1`を付けます。元のNSURLSession delegate taskを保持し、ストリームをcompletion-handler taskへ置き換えません。`TLPEventStreamConnection`と`TLPNetworkManager`の既存イベントを観測し、session IDやtopic IDを記録せず接続・成功/失敗件数だけを確認します。購読成功は実機確認待ちです。
-
-.37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
-
-## プロフィール、保存検索、関係、通知
+.36ではGET200が約125秒後に終了してから購読POSTが400/code392、エラー語にsessionがあることを確認しました。元`TETweetProtocol`は非internalなリクエストを中継するため、.38では同一accountのsessionが確認できたraw OAuthリクエストを中継前に補正し、`X-TweetEnabler-Internal: 1`を付けます。元のNSURLSession delegate taskを保持し、ストリームをcompletion-handler taskへ置き換えません。`TLPEventStreamConnection`と`TLPNetworkManager`の既存イベントを観測し、session IDやtopic IDを記録せず接続・成功/失敗件数だけを確認します。当時の購読成功は未確認でした。.40以降の結果は後述します。
 
 .39から元URLProtocolの中継がcompletion-handlerでストリームを終了時まで溜める場合に、イベント取得だけを専用delegate sessionへ分けます。responseと各data chunkを元NSURLProtocolClientへ逐次渡し、元のstopLoadingで停止します。普通のJSON応答は従来どおりです。認証情報は既存リクエスト内に留まり、購読本文やセッションIDはログに出しません。.39のdelegate factoryは元tweakがpublic completion selectorを再呼出しするため再帰しました。.40は保存したcompletion factoryをnil handlerで呼び、delegate deliveryを保ちます。実機でstream HTTP200と購読6件/error0、その後の起動でも1件/error0を確認しました。
 
+## 通常リンクカードと旧登録機能
+
+.46は`summary`/`summary_large_image`もGraphQLのcard.legacyから旧投稿のlegacy.cardへ渡します。binding_valuesを辞書化し、タイトル・URL・画像の値を変更しません。未知のカード形式は補正対象外です。
+
+提供アプリの`TFNTwitterAccount.isCardsRegistryEnabled`は`T1FeatureSwitchCardRegistryEnabledKey`のboolを読みます。`T1CardRegistry`のview・layout取得もこの値で停止するため、既存クラスがある環境で旧登録機能を有効にします。個別カードの登録・整合性・表示設定は元アプリに残しています。アンケートの登録欠落には.44の限定fallbackも残しています。通常リンクは.46で詳細画面、.47でタイムライン内の表示を利用者が確認しました。
+
+.47では`T1StatusTableRowAdapter`が`isCardsForwardEverywhereEnabled`を読んで表示optionsの0x800を設定することを逆解析で確認し、その既存機能を有効にしました。layout側はこのbitからdisplay mode 2を選びます。summary系の登録欠落には内蔵`T1WebCardView`と`T1WebCardViewLayoutDelegate`をmode 1/2にだけ補います。元のセンシティブ判定やsuggests moduleの非表示判定は保持します。実機ログでもinline_option=1/has_card=1と利用者の表示確認が揃いました。
+
+投票後の取得ログには約15秒間隔のCAPI GETがあります。投票POST自体は約0.3秒で応答しましたが、利用者はアプリ内とWebの両方の反映に遅延を報告しています。周期取得だけが原因と断定せず、.46で既存vote-response通知とモデル更新の時点だけを記録します。再取得間隔変更・追加投票・自動再送は行いません。
+
+.37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
+
 ## アンケート投稿
 
-元tweakの旧`statuses/update.json`からCreateTweetへの変換には`card_uri`の引き継ぎがありません。.39はアプリが選択した`card://<digits>`を旧formからNSURLProtocol propertyへ保持し、同じ投稿のGraphQL variablesに欠けている場合だけ追加します。本文・media・選択したカードを保持し、新規投稿や再送を自動実行しません。現行形式の参考は[twikitのCreateTweet](https://github.com/d60/twikit/blob/main/twikit/client/gql.py)です。mock試験のみで、実投稿は未検証です。
+元tweakの旧`statuses/update.json`からCreateTweetへの変換には`card_uri`の引き継ぎがありません。.39はアプリが選択した`card://<digits>`を旧formからNSURLProtocol propertyへ保持し、同じ投稿のGraphQL variablesに欠けている場合だけ追加します。本文・media・選択したカードを保持し、新規投稿や再送を自動実行しません。現行形式の参考は[twikitのCreateTweet](https://github.com/d60/twikit/blob/main/twikit/client/gql.py)です。.45で利用者による作成時にcards/createとCreateTweetの両方が200/API errors 0、投稿応答内のアンケートcardを確認しました。
 
 表示調査では既知の公開済み・終了済みアンケートだけを対象とする画面診断があります。対象status ID、前面の詳細controller、非編集中という条件を満たす場合だけ、controllerの画像をアプリcacheへ保存します。画像はソース公開対象に含めません。
 
 .42ではアンケートのprimaryCardTypeとcardTypeがともに27、整合性結果0（成功）なのに`T1CardRegistry`の登録判定がfalseでした。.44は既存登録がない既知のpoll名・display mode 1/2だけに、内蔵`T1PollingCardView`と`T1PollingCardViewLayoutDelegate.sharedLayoutDelegate`を補います。他のカード、成人向け表示設定、選択肢や得票数は変更しません。既知の終了済み公開アンケートでYes/No、57%/43%、総投票数の実画面表示を確認しました。
 
 .43のパッケージはarmv7のCGRectZeroリンク失敗後に古い.42ライブラリを梱包していました。.44でCGRectMakeへ修正し、各architectureとuniversalバイナリにVERSIONの文字列がない場合にローカル梱包を停止するチェックを追加しました。
+
+## プロフィール、保存検索、関係、通知
 
 `POST /1.1/account/update_profile.json`は元web Bearer/APIホスト/通常client headerで実際に2回の保存と反映を確認しました。本文は変更せず、アプリが送る選択内容を保持します。
 
