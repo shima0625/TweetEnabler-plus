@@ -33,6 +33,12 @@ Host: api.x.com
 
 旧投稿一覧は配列、メンバー一覧は`users`とnumeric cursorの辞書へ変換します。GraphQLのopaque cursorはsession/list/kind別に保持し、旧max_id/数値cursorに対応づけます。最大256件・1時間。.36から再起動時の継続用にアプリのCaches内`TEListPagination-v1.plist`へ保存します。sessionはtokenのSHA256で区別し、CookieやCSRFの実値はこのファイルに保存しません。ファイル権限は0600です。未知の続き位置は先頭ページにすり替えません。現時点ではcompletion-handler版GETのみ変換し、delegate版へ生GraphQLを返しません。
 
+## リスト内の長文・利用不能な項目
+
+.49/.50は`note_tweet.note_tweet_results.result.text`が非空文字列の場合、リスト用旧モデルのtext/full_textをその全文にし、display_text_rangeをNSStringのUTF16長で設定します。専用entity_setにあるurls/hashtags/symbols/user_mentionsを使い、既存media情報は保持します。noteがない・null・空の場合は元の本文を残します。取得flagsは元からlongform対応が有効でしたが、独自のリスト変換にこの処理がありませんでした。引用・リツイートの子投稿にも同じ変換が適用されます。リッチテキスト装飾や新しい編集UIの実装ではありません。
+
+この構造は元TweetEnablerの通常投稿変換と[twikit Tweet.full_text](https://github.com/d60/twikit/blob/main/twikit/tweet.py)でも確認しました。.50ではdata/entries/tweet_results/user_resultsがnullの場合を型確認し、利用不能な行は飛ばして残りを変換します。flat形式に実際に含まれるpossibly_sensitive/withheld属性も旧モデルへ保持します。913件の実機mock試験を通過しましたが、リスト内の実際の長文の表示は利用者確認待ちです。
+
 ## アンケートの作成・投票
 
 送信先は`https://caps.x.com/v2/cards/create.json`と`https://caps.x.com/v2/capi/passthrough/1`。旧caps.twitter.comからホストを補正します。投票の`twitter:string:card_uri`、`twitter:long:original_tweet_id`、`twitter:string:response_card_name`、`twitter:string:cards_platform`、`twitter:string:selected_choice`は旧アプリの解析と現行twikit実装で一致します。本文・選択値は変更しません。

@@ -60,11 +60,19 @@ static NSDictionary *TEListLegacyUser(id result){
  NSDictionary *perspectives=[result[@"relationship_perspectives"]isKindOfClass:NSDictionary.class]?result[@"relationship_perspectives"]:nil;for(NSString *key in @[@"following",@"followed_by",@"blocking",@"blocked_by",@"muting",@"notifications",@"want_retweets",@"follow_request_sent",@"can_dm",@"can_media_tag"])if(perspectives[key]&&perspectives[key]!=NSNull.null)out[key]=perspectives[key];
  NSString *uid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(uid)||![out[@"screen_name"]isKindOfClass:NSString.class]||![out[@"screen_name"]length]||![out[@"name"]isKindOfClass:NSString.class])return nil;out[@"id_str"]=uid;out[@"id"]=@([uid longLongValue]);return out;
 }
+static void TEListApplyNote(id result,NSMutableDictionary *out){
+ NSDictionary *note=[result[@"note_tweet"]isKindOfClass:NSDictionary.class]?result[@"note_tweet"]:nil,*results=[note[@"note_tweet_results"]isKindOfClass:NSDictionary.class]?note[@"note_tweet_results"]:nil,*body=[results[@"result"]isKindOfClass:NSDictionary.class]?results[@"result"]:nil;NSString *text=[body[@"text"]isKindOfClass:NSString.class]?body[@"text"]:nil;if(!text.length)return;
+ out[@"full_text"]=text;out[@"text"]=text;out[@"display_text_range"]=@[@0,@(text.length)];out[@"truncated"]=@NO;
+ NSDictionary *entities=[body[@"entity_set"]isKindOfClass:NSDictionary.class]?body[@"entity_set"]:nil;if(entities){NSMutableDictionary *merged=[out[@"entities"]isKindOfClass:NSDictionary.class]?[out[@"entities"]mutableCopy]:[NSMutableDictionary new];for(NSString *key in @[@"urls",@"hashtags",@"symbols",@"user_mentions"])if([entities[key]isKindOfClass:NSArray.class])merged[key]=entities[key];out[@"entities"]=merged;}
+ static NSUInteger remaining=16;pthread_mutex_lock(&LogLock);BOOL emit=remaining>0;if(emit)remaining--;pthread_mutex_unlock(&LogLock);if(emit)Log(@"list-compat note full_text=1 entities_preserved=1");
+}
 static NSDictionary *TEListLegacyTweet(id result){
  if(![result isKindOfClass:NSDictionary.class])return nil;
  if([result[@"tweet"]isKindOfClass:NSDictionary.class])result=result[@"tweet"];
  NSDictionary *legacy=result[@"legacy"];NSMutableDictionary *out=[NSMutableDictionary dictionary];if([legacy isKindOfClass:NSDictionary.class])[out addEntriesFromDictionary:legacy];
  for(NSString *key in @[@"full_text",@"created_at",@"lang",@"entities",@"extended_entities",@"display_text_range",@"favorite_count",@"retweet_count",@"reply_count",@"quote_count",@"favorited",@"retweeted",@"conversation_id_str",@"in_reply_to_status_id_str",@"in_reply_to_user_id_str",@"in_reply_to_screen_name",@"is_quote_status",@"source",@"retweeted_status_result",@"quoted_status_id_str"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
+ for(NSString *key in @[@"possibly_sensitive",@"possibly_sensitive_editable",@"withheld_in_countries",@"withheld_scope",@"truncated"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
+ TEListApplyNote(result,out);
  NSString *tid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(tid)||![out[@"full_text"]isKindOfClass:NSString.class])return nil;
  NSDictionary *core=[result[@"core"]isKindOfClass:NSDictionary.class]?result[@"core"]:nil,*userResults=[core[@"user_results"]isKindOfClass:NSDictionary.class]?core[@"user_results"]:nil;
  out[@"id_str"]=tid;out[@"id"]=@([tid longLongValue]);NSDictionary *user=TEListLegacyUser(userResults[@"result"]);if(!user)return nil;out[@"user"]=user;
@@ -80,18 +88,18 @@ static void TEListFindInstructions(id obj,NSMutableArray *found,NSUInteger depth
 }
 static void TEListReadItem(id content,BOOL members,NSMutableArray *items,NSMutableSet *seen,NSUInteger depth){
  if(depth>5||![content isKindOfClass:NSDictionary.class])return;
- id result=members?content[@"user_results"][@"result"]:content[@"tweet_results"][@"result"];
+ id results=content[members?@"user_results":@"tweet_results"];id result=[results isKindOfClass:NSDictionary.class]?results[@"result"]:nil;
  NSDictionary *legacy=members?TEListLegacyUser(result):TEListLegacyTweet(result);
  if(legacy&&! [seen containsObject:legacy[@"id_str"]]){[seen addObject:legacy[@"id_str"]];[items addObject:legacy];}
  for(NSString *key in @[@"itemContent",@"item"])if(content[key])TEListReadItem(content[key],members,items,seen,depth+1);
  if([content[@"items"]isKindOfClass:NSArray.class])for(id item in content[@"items"])TEListReadItem(item,members,items,seen,depth+1);
 }
 static id TEListResponse(id obj,NSURLRequest *original){
- if(![obj isKindOfClass:NSDictionary.class]||[obj[@"errors"]count])return nil;
- id list=obj[@"data"][@"list"];if(![list isKindOfClass:NSDictionary.class])return nil;
+ if(![obj isKindOfClass:NSDictionary.class])return nil;id errors=obj[@"errors"];if(([errors isKindOfClass:NSArray.class]||[errors isKindOfClass:NSDictionary.class])&&[errors count])return nil;
+ id data=obj[@"data"];id list=[data isKindOfClass:NSDictionary.class]?data[@"list"]:nil;if(![list isKindOfClass:NSDictionary.class])return nil;
  NSMutableArray *instructions=[NSMutableArray array];TEListFindInstructions(list,instructions,0);if(!instructions.count)return nil;
  BOOL members=[TEListKind(original)isEqual:@"LegacyListMembers"];NSMutableArray *items=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];NSString *bottom=nil;
- for(NSDictionary *instruction in instructions){NSMutableArray *entries=[NSMutableArray array];if([instruction[@"entries"]isKindOfClass:NSArray.class])[entries addObjectsFromArray:instruction[@"entries"]];if([instruction[@"entry"]isKindOfClass:NSDictionary.class])[entries addObject:instruction[@"entry"]];for(NSDictionary *entry in entries){NSDictionary *content=entry[@"content"];if(![content isKindOfClass:NSDictionary.class])continue;if([content[@"cursorType"]isEqual:@"Bottom"])bottom=content[@"value"];TEListReadItem(content,members,items,seen,0);}}
+ for(id instruction in instructions){if(![instruction isKindOfClass:NSDictionary.class])continue;NSMutableArray *entries=[NSMutableArray array];if([instruction[@"entries"]isKindOfClass:NSArray.class])[entries addObjectsFromArray:instruction[@"entries"]];if([instruction[@"entry"]isKindOfClass:NSDictionary.class])[entries addObject:instruction[@"entry"]];for(id entry in entries){if(![entry isKindOfClass:NSDictionary.class])continue;NSDictionary *content=entry[@"content"];if(![content isKindOfClass:NSDictionary.class])continue;if([content[@"cursorType"]isEqual:@"Bottom"])bottom=content[@"value"];TEListReadItem(content,members,items,seen,0);}}
  if(members){NSString *next=TEListSaveCursor(original,bottom,nil);return @{@"users":items,@"next_cursor":@([next longLongValue]),@"next_cursor_str":next,@"previous_cursor":@0,@"previous_cursor_str":@"0"};}
  NSDictionary *p=TEListParameters(original);NSMutableArray *filtered=[NSMutableArray array];for(NSDictionary *tweet in items){unsigned long long tid=[tweet[@"id_str"]longLongValue];if(p[@"since_id"]&&tid<=[p[@"since_id"]longLongValue])continue;if([p[@"include_rts"]isEqual:@"false"]&&tweet[@"retweeted_status"])continue;[filtered addObject:tweet];}
  NSString *last=[items lastObject][@"id_str"];if(last&&bottom){TEListSaveCursor(original,bottom,last);unsigned long long number=[last longLongValue];if(number)TEListSaveCursor(original,bottom,[NSString stringWithFormat:@"%llu",number-1]);}return filtered;
