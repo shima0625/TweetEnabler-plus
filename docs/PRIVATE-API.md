@@ -105,11 +105,13 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 
 実機では旧翻訳経路が404/空bodyでした。.53は[現行Web実装の参考コード](https://greasyfork.org/en/scripts/535799-%E9%A1%B5%E5%86%85%E5%BC%B9%E7%AA%97%E6%89%93%E5%BC%80%E6%96%B0%E5%B8%96/code)にある`/i/api/1.1/strato/column/None/tweetId=<ID>,destinationLanguage=None,translationSource=Some(Google),feature=None,timeout=None,onlyCached=None/translation/service/translateTweet`へ置き換え、翻訳先は元destを`x-twitter-client-language`へ渡します。旧APIへの自動再試行や複数経路の同時実行はしません。
 
-旧ビルダーはTFNTwitterStatusを作るため、Stratoのtranslation文字列を、直前のTweetDetailで実際に取得した同じ投稿・authorの旧辞書と組み合わせます。元投稿のcacheはaccount tokenのSHA256と投稿IDで区別し、プロセス内だけ・最大16件・10分です。認証情報や本文をファイルへ保存しません。別accountのcacheやFailed応答は使わず、元本文を翻訳文として返しません。翻訳文の古いentity offsetを流用しません。アプリから外部翻訳APIへ本文を直接送る処理はありません。実機の翻訳表示は確認待ちです。
+旧ビルダーはTFNTwitterStatusを作るため、Stratoのtranslation文字列を、直前のTweetDetailで実際に取得した同じ投稿・authorの旧辞書と組み合わせます。元投稿のcacheはaccount tokenのSHA256と投稿IDで区別し、プロセス内だけ・最大16件・10分です。認証情報や本文をファイルへ保存しません。別accountのcacheやFailed応答は使わず、元本文を翻訳文として返しません。翻訳文の古いentity offsetを流用しません。アプリから外部翻訳APIへ本文を直接送る処理はありません。実機で翻訳表示を利用者が確認しました。
 
-.52の試験でnative引用リツイートは詳細画面にも出ると利用者確認があり、別投稿URLの埋め込みとは区別しました。.53はentities等のURLメタデータで、正確なx.com系hostと数値status IDの投稿URLだけを旧twitter.com形式へ補正します。本文や外部サイトURLはそのままです。URLだけが変わる場合もcompletionへ反映する試験を追加しました。埋め込み復旧は確認待ちです。
+.52の試験でnative引用リツイートは詳細画面にも出ると利用者確認があり、別投稿URLの埋め込みとは区別しました。.53はentities等のURLメタデータで、正確なx.com系hostと数値status IDの投稿URLだけを旧twitter.com形式へ補正します。本文や外部サイトURLはそのままです。URLだけが変わる場合もcompletionへ反映する試験を追加しました。投稿URLの埋め込みはhost補正後も表示されず、未修復です。
 
-引用がタイムラインで見え、詳細で消えるという報告を受け、TweetDetailでlegacy=nullのTweet/Userを旧辞書へ補います。既存legacyがある結果はそのままにし、TweetWithVisibilityResultsの構造や利用不能状態を変更しません。引用元IDや本文をログに出さず、focal postの引用データ有無、native quoteモデル有無、詳細optionsの引用フラグを観測します。923件の実機mock試験通過、UI確認は進行中です。
+引用がタイムラインで見え、詳細で消えるという報告を受け、TweetDetailでlegacy=nullのTweet/Userを旧辞書へ補います。既存legacyがある結果はそのままにし、TweetWithVisibilityResultsの構造や利用不能状態を変更しません。引用元IDや本文をログに出さず、focal postの引用データ有無、native quoteモデル有無、詳細optionsの引用フラグを観測します。native引用リツイートの詳細表示は利用者確認済みです。別投稿URLの埋め込みは別件として切り分けます。
+
+.53の翻訳は2回ともHTTP200/API errors 0、旧モデル変換成功（217ms/326ms）、利用者も画面表示を確認しました。別投稿URLの埋め込みは未復旧で、同じ公開投稿での再現を次の切り分けにします。
 
 ## 動画再生回数
 
