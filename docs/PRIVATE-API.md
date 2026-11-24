@@ -39,6 +39,12 @@ Host: api.x.com
 
 この構造は元TweetEnablerの通常投稿変換と[twikit Tweet.full_text](https://github.com/d60/twikit/blob/main/twikit/tweet.py)でも確認しました。.50ではdata/entries/tweet_results/user_resultsがnullの場合を型確認し、利用不能な行は飛ばして残りを変換します。flat形式に実際に含まれるpossibly_sensitive/withheld属性も旧モデルへ保持します。913件の実機mock試験を通過しましたが、リスト内の実際の長文の表示は利用者確認待ちです。
 
+## リストの画像がpic.x.com文字列になる問題
+
+元TweetEnablerの通常投稿変換はentities/extended_entitiesに対し、内部helper（arm64の0x1eb04）でpic.x.comをpic.twitter.comへ補正しています。独自のリスト変換にはこの補正がなく、利用者は通常タイムラインと詳細画面では画像が出る一方、リストの行ではpic.x.com文字列だけになると報告しました。
+
+.51はリストのentities/extended_entities内のdisplay_url/expanded_url/urlだけを、正確なpic.x.comホストに限り旧ドメインへ変換します。本文・pbs.twimg.com画像配信URL・media indices・video_infoは保持し、未知のホストや似たドメインは変えません。引用・リツイートも同じ再帰変換を通ります。元helperのアドレスを直接呼び出す実装ではありません。917件の実機mock試験通過、リスト画面での画像復旧は確認待ちです。
+
 ## アンケートの作成・投票
 
 送信先は`https://caps.x.com/v2/cards/create.json`と`https://caps.x.com/v2/capi/passthrough/1`。旧caps.twitter.comからホストを補正します。投票の`twitter:string:card_uri`、`twitter:long:original_tweet_id`、`twitter:string:response_card_name`、`twitter:string:cards_platform`、`twitter:string:selected_choice`は旧アプリの解析と現行twikit実装で一致します。本文・選択値は変更しません。

@@ -60,6 +60,15 @@ static NSDictionary *TEListLegacyUser(id result){
  NSDictionary *perspectives=[result[@"relationship_perspectives"]isKindOfClass:NSDictionary.class]?result[@"relationship_perspectives"]:nil;for(NSString *key in @[@"following",@"followed_by",@"blocking",@"blocked_by",@"muting",@"notifications",@"want_retweets",@"follow_request_sent",@"can_dm",@"can_media_tag"])if(perspectives[key]&&perspectives[key]!=NSNull.null)out[key]=perspectives[key];
  NSString *uid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(uid)||![out[@"screen_name"]isKindOfClass:NSString.class]||![out[@"screen_name"]length]||![out[@"name"]isKindOfClass:NSString.class])return nil;out[@"id_str"]=uid;out[@"id"]=@([uid longLongValue]);return out;
 }
+static NSString *TEListLegacyMediaURL(NSString *value){
+ if(![value isKindOfClass:NSString.class])return value;NSString *lower=value.lowercaseString;if([lower isEqual:@"pic.x.com"]||[lower hasPrefix:@"pic.x.com/"])return [@"pic.twitter.com" stringByAppendingString:[value substringFromIndex:@"pic.x.com".length]];
+ if(![lower hasPrefix:@"https://pic.x.com/"]&&![lower hasPrefix:@"http://pic.x.com/"])return value;NSURLComponents *url=[NSURLComponents componentsWithString:value];if(![url.host.lowercaseString isEqual:@"pic.x.com"])return value;url.host=@"pic.twitter.com";return url.string?:value;
+}
+static id TEListLegacyMediaEntities(id value,NSUInteger depth){
+ if(depth>16)return value;
+ if([value isKindOfClass:NSDictionary.class]){NSMutableDictionary *copy=nil;for(id key in value){id item=value[key];id next=([@[@"display_url",@"expanded_url",@"url"]containsObject:key]&&[item isKindOfClass:NSString.class])?TEListLegacyMediaURL(item):TEListLegacyMediaEntities(item,depth+1);if(next!=item){if(!copy)copy=[value mutableCopy];copy[key]=next;}}return copy?:value;}
+ if([value isKindOfClass:NSArray.class]){NSMutableArray *copy=nil;NSUInteger index=0;for(id item in value){id next=TEListLegacyMediaEntities(item,depth+1);if(next!=item){if(!copy)copy=[value mutableCopy];copy[index]=next;}index++;}return copy?:value;}return value;
+}
 static void TEListApplyNote(id result,NSMutableDictionary *out){
  NSDictionary *note=[result[@"note_tweet"]isKindOfClass:NSDictionary.class]?result[@"note_tweet"]:nil,*results=[note[@"note_tweet_results"]isKindOfClass:NSDictionary.class]?note[@"note_tweet_results"]:nil,*body=[results[@"result"]isKindOfClass:NSDictionary.class]?results[@"result"]:nil;NSString *text=[body[@"text"]isKindOfClass:NSString.class]?body[@"text"]:nil;if(!text.length)return;
  out[@"full_text"]=text;out[@"text"]=text;out[@"display_text_range"]=@[@0,@(text.length)];out[@"truncated"]=@NO;
@@ -73,6 +82,7 @@ static NSDictionary *TEListLegacyTweet(id result){
  for(NSString *key in @[@"full_text",@"created_at",@"lang",@"entities",@"extended_entities",@"display_text_range",@"favorite_count",@"retweet_count",@"reply_count",@"quote_count",@"favorited",@"retweeted",@"conversation_id_str",@"in_reply_to_status_id_str",@"in_reply_to_user_id_str",@"in_reply_to_screen_name",@"is_quote_status",@"source",@"retweeted_status_result",@"quoted_status_id_str"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
  for(NSString *key in @[@"possibly_sensitive",@"possibly_sensitive_editable",@"withheld_in_countries",@"withheld_scope",@"truncated"])if(result[key]&&result[key]!=NSNull.null)out[key]=result[key];
  TEListApplyNote(result,out);
+ for(NSString *key in @[@"entities",@"extended_entities"])if([out[key]isKindOfClass:NSDictionary.class])out[key]=TEListLegacyMediaEntities(out[key],0);
  NSString *tid=result[@"rest_id"]?:out[@"id_str"];if(!TEListNumeric(tid)||![out[@"full_text"]isKindOfClass:NSString.class])return nil;
  NSDictionary *core=[result[@"core"]isKindOfClass:NSDictionary.class]?result[@"core"]:nil,*userResults=[core[@"user_results"]isKindOfClass:NSDictionary.class]?core[@"user_results"]:nil;
  out[@"id_str"]=tid;out[@"id"]=@([tid longLongValue]);NSDictionary *user=TEListLegacyUser(userResults[@"result"]);if(!user)return nil;out[@"user"]=user;
