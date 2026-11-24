@@ -97,6 +97,9 @@ static NSString *Operation(NSURLRequest *r,NSString *kind){
 static NSURLRequest *NativeRequest(NSURLRequest *source,NSString **operation){
  if(operation)*operation=nil;
  NSString *kind=RouteKind(source);if(!kind)return source;
+ if([kind isEqual:@"graphql"]&&[source.HTTPMethod isEqual:@"GET"]&&[source.URL.host isEqual:@"x.com"]&&[source.URL.path hasPrefix:@"/i/api/graphql/"]&&[@[@"HomeTimeline",@"HomeLatestTimeline"]containsObject:source.URL.path.lastPathComponent]){
+  NSMutableURLRequest *web=[source mutableCopy];[web setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:web];if(operation)*operation=[source.URL.path.lastPathComponent stringByAppendingString:@"Web"];return web;
+ }
  NSURLRequest *listRequest=TEListRequest(source,operation);if(listRequest)return listRequest;
  BOOL profileWeb=[kind isEqual:@"rest1"]&&[@[@"/i/api/1.1/account/update_profile.json",@"/1.1/account/update_profile.json"]containsObject:source.URL.path];
  BOOL settingsWeb=[kind isEqual:@"rest1"]&&[source.URL.path isEqual:@"/i/api/1.1/account/settings.json"];
@@ -151,9 +154,11 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "MediaStatsDiagnostics.h"
 #import "VideoPlayCounts.h"
 #import "VideoV2Metrics.h"
+#import "CurrentMediaRead.h"
 #import "RESTReadAudit.h"
 #import "NativeUIFix.h"
 #import "AccountDiagnostics.h"
+#import "TimelineTiming.h"
 #ifndef TE_TEST_BUILD
 static pthread_mutex_t TEHeaderValidationLock=PTHREAD_MUTEX_INITIALIZER;
 static NSURLRequest *TEHeaderValidationSource;
@@ -214,6 +219,9 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   }
   NSTimeInterval adapted=NSProcessInfo.processInfo.systemUptime;
   if(completion)completion(data,response,error);
+#ifndef TE_TEST_BUILD
+  if([op hasPrefix:@"Home"]){dispatch_async(dispatch_get_main_queue(),^{Log([NSString stringWithFormat:@"ui-queue op=%@ after_response_ms=%.0f",op,(NSProcessInfo.processInfo.systemUptime-arrived)*1000]);});}
+#endif
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
  };
 }
@@ -251,6 +259,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.32 current flat list models; single JSON parse and reduced diagnostic work");
+ Log(@"loaded 0.3.7+shima.35 original web home restored; comparisons stopped; UI queue timing");
 });}}
 #endif

@@ -11,6 +11,7 @@
 |[twscrape api.py](https://github.com/vladkens/twscrape/blob/main/twscrape/api.py)|ListLatestTweetsTimeline、ListMembersのqueryId、variables、Boolean features|
 |[twscrape utils.py](https://github.com/vladkens/twscrape/blob/main/twscrape/utils.py)|現行Tweet/Userのlegacy=null、top-level/core/avatar等へのfield移動|
 |[twscrape models.py](https://github.com/vladkens/twscrape/blob/main/twscrape/models.py)|動画mediaStats.viewCountと投稿viewCountの区別|
+|[XClientTransaction](https://github.com/iSarabjitDhiman/XClientTransaction)|公開client headerのメソッド/パス・時刻・公開素材・SHA256による構成の比較。作者MIT licenseを同梱|
 |[X API data dictionary](https://docs.x.com/x-api/fundamentals/data-dictionary)|media.public_metricsと動画view_countの定義|
 |[X Get Post by ID](https://docs.x.com/x-api/posts/get-post-by-id)|media expansion/field指定の公式仕様|
 

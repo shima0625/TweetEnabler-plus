@@ -2,6 +2,8 @@
 
 Twitter for iPhone 7.29.1 / TweetEnabler 0.3.7向けの通信・応答互換モジュールです。検証端末はiPhone 5s / iOS 10.3.3。armv7・arm64をビルドしていますが、iOS 9実機は未検証です。
 
+現在のソースは`0.3.7+shima.35`。リスト表示の復旧とJSON解析の軽量化を含み、ホームの体感遅延を調査するため元web経路を保持しています。
+
 **開発途中です。全APIの復活を達成した版ではありません。** 268 requestクラスを解析し、209パスパターン・219メソッド/パスの組に通信経路を設定しています。これは全機能の実機成功件数ではありません。
 
 元TweetEnablerの作者はhimais0giiiinです。このリポジトリは独立した修正モジュールのソースであり、Twitter/XのIPA、復号済みバイナリ、元TweetEnablerのバイナリ、アカウント情報を含みません。元モジュールの実装を完全に置き換えるものではありません。
@@ -19,7 +21,7 @@ Twitter for iPhone 7.29.1 / TweetEnabler 0.3.7向けの通信・応答互換モ�
 |トレンド|旧ガイドUIとweb経路を保持、表示確認済み|
 |保存検索|一覧GET成功。追加・削除はユーザーによる暫定確認|
 |リスト作成・メンバー追加・削除等|一部POST 200、ユーザーによる暫定確認|
-|リスト内投稿・メンバー表示|GraphQL取得200。現行flat応答の変換を修正中|
+|リスト内投稿・メンバー表示|.32で96〜101投稿・20メンバーを変換し、ユーザー表示確認済み|
 |動画の再生回数|未解決。投稿の表示回数を流用しない|
 |その他のAPI|[全クラス台帳](docs/API-INVENTORY.md)を参照。多くは個別実機確認待ち|
 
@@ -34,9 +36,15 @@ bash build.sh
 
 必要に応じて`TC`、`SDK`を設定できます。出力は`TETransportFix.dylib`です。インストール先は`/Library/Application Support/TweetEnabler/TETransportFix.dylib`。`HeaderRuntime`も同じディレクトリに置く必要があります。
 
-ローカル検証パッケージは、元TweetEnablerにこのモジュールを読む`LC_LOAD_DYLIB`を追加して署名する方式です。元のarmv7/arm64の`__text`は変更前後を照合しています。配布元のバイナリをこのリポジトリに含めていないため、このソース単体のビルドで完全なTweetEnablerのdebにはなりません。
+ローカル検証パッケージは、元TweetEnablerにこのモジュールを読む`LC_LOAD_DYLIB`を追加して署名する方式です。元のarmv7/arm64の`__text`は変更前後を照合しています。元debを自分で用意し、Linux/WSL上で次のように生成できます。Pythonの`lief`、`dpkg-deb`、PATH上の`ldid`が必要です。解析対象0.3.7のSHA256を照合し、未知のバイナリは受け付けません。
 
-`THEOS=/path/to/theos bash build-tests.sh`でarm64向けの`native-tests`をビルドできます。`native-tests.m`は偽のNSURLSessionタスクを使った互換処理の回帰テストです。外部API成功を証明するテストではありません。iOS実機ではflat形式を含む837項目が通過しています。
+```sh
+python3 package.py --original-deb /path/to/tweetenabler-0.3.7.deb --output-dir build
+```
+
+出力先に既存のpackageディレクトリがある場合は削除せず停止します。再作成は別の出力ディレクトリを指定してください。
+
+`THEOS=/path/to/theos bash build-tests.sh`でarm64向けの`native-tests`をビルドできます。`native-tests.m`は偽のNSURLSessionタスクを使った互換処理の回帰テストです。外部API成功を証明するテストではありません。iOS実機ではflat形式・動画metricの区別を含む840項目が通過しています。
 
 ## 資料
 
@@ -44,6 +52,7 @@ bash build.sh
 - [解析した全requestクラス](docs/API-INVENTORY.md)
 - [遅延の計測方法と結果](docs/PERFORMANCE.md)
 - [参考プロジェクトと出典](docs/REFERENCES.md)
+- [未完了の項目と検証条件](docs/REMAINING.md)
 - [機械可読な通信契約](docs/rest-contract-coverage.json)
 
 この追加モジュールはMITです。第三者ランタイムのライセンスは`HeaderRuntime/manifest.json`および各LICENSE/NOTICEを参照してください。元TweetEnablerのライセンス表記は配布元説明にMITとありますが、このリポジトリのMIT表記は元バイナリやApple/Xの資産への権利を追加するものではありません。

@@ -9,6 +9,7 @@
 |リクエスト|変換先/扱い|
 |---|---|
 |`/i/api/graphql/<queryId>/<operation>`|`https://api.x.com/graphql/<queryId>/<operation>`、既存のnative-client公開Bearer|
+|HomeTimeline / HomeLatestTimeline|.35では元`x.com/i/api/graphql/...`とweb Bearerを保持。体感の遅延を調査中|
 |解析対象REST v1.1|`https://api.x.com/1.1/<path>`、元web Bearer、同じセッション、通常のメソッド/パス別client header|
 |メディアアップロード|`https://upload.x.com/1.1/media/...`。元の段階・本文を保持|
 |ガイド/トレンド|成功した元`https://x.com/i/api/2/guide.json`とweb Bearerを保持|
@@ -49,6 +50,8 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 旧モデルが読むのは`ext.mediaStats.r.ok.viewCount`です。現在取得できたGraphQLではこの値がなく、旧`statuses/show`のquery形式・path形式はともに404でした。公式匿名embedは200ですが、調査した動画の`video.viewCount`は0しか返さず、真の再生回数として採用していません。
 
 文書化された`GET /2/tweets/<id>?expansions=attachments.media_keys&tweet.fields=attachments&media.fields=media_key,type,preview_image_url,public_metrics`も調べましたが、現アプリのセッションでは403でした。この失敗経路の自動診断は停止しています。`media.public_metrics.view_count`と投稿の`impression_count`は別です。後者を再生回数として表示しません。
+
+.33では現行`dQDdKtt882nl-Km98FJGSQ/TweetDetail`と現行flagsでも1回だけ読み取り、200/API errorsなし、video mediaStatsの実数値なしを確認しました。この追加診断も.34以降は自動実行を停止しています。動画countの表示は未修復です。
 
 ## 台帳の読み方
 

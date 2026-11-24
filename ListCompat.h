@@ -14,7 +14,7 @@ static pthread_mutex_t TEListLock=PTHREAD_MUTEX_INITIALIZER;
 static NSMutableDictionary *TEListCursors;
 static unsigned long long TEListSequence=4000000000000000000ULL;
 // Session/list scope remains in process memory, never included in diagnostics.
-static NSString *TEListScope(NSURLRequest *r){NSDictionary *p=TEListParameters(r);return [NSString stringWithFormat:@"%@|%@|%@",[r valueForHTTPHeaderField:@"Cookie"],p[@"list_id"],TEListKind(r)];}
+static NSString *TEListScope(NSURLRequest *r){NSDictionary *p=TEListParameters(r);NSString *token=@"";for(NSString *piece in [[r valueForHTTPHeaderField:@"Cookie"]componentsSeparatedByString:@";"]){NSString *part=[piece stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];if([part hasPrefix:@"auth_token="])token=[part substringFromIndex:11];}NSData *bytes=[token dataUsingEncoding:NSUTF8StringEncoding];unsigned char digest[CC_SHA256_DIGEST_LENGTH];CC_SHA256(bytes.bytes,(CC_LONG)bytes.length,digest);NSMutableString *hash=[NSMutableString string];for(NSUInteger i=0;i<sizeof(digest);i++)[hash appendFormat:@"%02x",digest[i]];return [NSString stringWithFormat:@"%@|%@|%@",hash,p[@"list_id"],TEListKind(r)];}
 static NSString *TEListCursor(NSURLRequest *r,NSString *token){
  pthread_mutex_lock(&TEListLock);NSDictionary *entry=TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]];NSString *value=[entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970?entry[@"cursor"]:nil;pthread_mutex_unlock(&TEListLock);return value;
 }

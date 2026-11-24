@@ -38,7 +38,7 @@ static NSURLSessionDataTask *fakeData(NSURLSession *s,SEL sel,NSURLRequest *r,TE
 static NSURLSessionUploadTask *fakeUploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *data,TECompletion done){calls++;seen=r;seenData=data;return (NSURLSessionUploadTask *)sentinel;}
 static NSURLSessionUploadTask *fakeUploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){calls++;seen=r;seenFile=file;return (NSURLSessionUploadTask *)sentinel;}
 int main(void){@autoreleasepool{
- NSArray *ops=@[@"SearchTimeline",@"HomeTimeline",@"HomeLatestTimeline",@"NotificationsTimeline",@"UserTweets",@"UserTweetsAndReplies",@"UserMedia",@"Likes",@"Bookmarks",@"TweetDetail",@"FavoriteTweet",@"UnfavoriteTweet",@"CreateBookmark",@"DeleteBookmark",@"CreateRetweet",@"DeleteRetweet",@"CreateTweet",@"CreateNoteTweet",@"DeleteTweet"];
+ NSArray *ops=@[@"SearchTimeline",@"NotificationsTimeline",@"UserTweets",@"UserTweetsAndReplies",@"UserMedia",@"Likes",@"Bookmarks",@"TweetDetail",@"FavoriteTweet",@"UnfavoriteTweet",@"CreateBookmark",@"DeleteBookmark",@"CreateRetweet",@"DeleteRetweet",@"CreateTweet",@"CreateNoteTweet",@"DeleteTweet"];
  for(NSString *op in ops){
   NSMutableURLRequest *r=req([@"https://x.com/i/api/graphql/test-id/" stringByAppendingString:op]);
   NSString *name=nil;NSURLRequest *a=NativeRequest(r,&name);
@@ -292,5 +292,11 @@ int main(void){@autoreleasepool{
  check([TEListLegacyUser(flatUser)[@"followers_count"]integerValue]==12&&[TEListLegacyUser(flatUser)[@"id_str"]isEqual:@"43"],"flat current user profile is normalized without requiring legacy");
  NSDictionary *flatTweet=@{@"__typename":@"Tweet",@"rest_id":@"101",@"legacy":NSNull.null,@"full_text":@"fixture",@"core":@{@"user_results":@{@"result":flatUser}}};
  check([TEListLegacyTweet(flatTweet)[@"user"][@"screen_name"]isEqual:@"fixture"]&&!TEListLegacyUser(@{@"rest_id":@"43"})&&!TEListLegacyTweet(@{@"rest_id":@"101"}),"flat tweets normalize but reference-only objects are rejected");
+ r=req(@"https://x.com/i/api/graphql/old/TweetDetail?variables=private-test");NSURLRequest *currentMedia=TECurrentMediaRequest(r,@"123");check([currentMedia.URL.path hasSuffix:@"/TweetDetail"]&&![currentMedia.URL.query containsString:@"private-test"]&&[currentMedia.HTTPMethod isEqual:@"GET"]&&!currentMedia.HTTPBody,"current video investigation is a bounded read without original query content");
+ check(TECurrentMediaCounts(@{@"type":@"video",@"media_url_https":poster,@"mediaStats":@{@"viewCount":@700}},0)==1&&[TECachedVideoCount(poster)integerValue]==700,"current genuine media stats populate the poster-bound cache");
+ check(!TECurrentMediaCounts(@{@"type":@"video",@"media_url_https":poster,@"views":@{@"count":@99999}},0),"current post views never become video play counts");
+ r=req(@"https://x.com/i/api/graphql/id/HomeTimeline?variables=%7B%7D");NSURLRequest *webHome=TEOriginalTimelineRead(r);check([webHome.URL isEqual:r.URL]&&[[webHome valueForHTTPHeaderField:@"Authorization"]isEqual:[r valueForHTTPHeaderField:@"Authorization"]]&&[[webHome valueForHTTPHeaderField:@"Cookie"]isEqual:[r valueForHTTPHeaderField:@"Cookie"]],"timeline comparison preserves the original web read and existing session");
+ r.HTTPMethod=@"POST";check(!TEOriginalTimelineRead(r),"timeline comparison never replays a mutation");
+ for(NSString *home in @[@"HomeTimeline",@"HomeLatestTimeline"]){r=req([@"https://x.com/i/api/graphql/id/" stringByAppendingString:home]);NSString *homeOp=nil;a=NativeRequest(r,&homeOp);check([a.URL isEqual:r.URL]&&[[a valueForHTTPHeaderField:@"Authorization"]isEqual:[r valueForHTTPHeaderField:@"Authorization"]]&&[homeOp isEqual:[home stringByAppendingString:@"Web"]],"home preserves the verified original web read and bearer");}
  printf("PASS %u native transport checks; no network, upload payload read, or Keychain access\n",checks);return 0;
 }}
