@@ -282,6 +282,7 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  TEInstallVideoCountHook();
  TEInstallPollNativeDiagnostics();
  TEInstallQuoteDiagnostics();
+ TEInstallBookmarkBuilderProbe();
  TEInstallPollRegistryCompat();
  TEInstallNativePipelineDiagnostics();
  TEInstallPollPostBridge();
@@ -294,6 +295,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.59 bookmark pagination diagnostics");
+ Log(@"loaded 0.3.7+shima.60 bookmark native cursor diagnostics");
 });}}
 #endif

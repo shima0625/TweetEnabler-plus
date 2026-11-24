@@ -129,6 +129,10 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 
 旧アプリでは8月9日以前が表示されず、同じaccountの現行X/Webでは表示されると利用者確認があります。日付上限という仕様とは扱いません。直近5回のBookmarksはHTTP200/API errors 0でしたが、これだけではページ送りの終端を判定できません。.59は既存応答のinstructions/entries件数、利用可能Tweet件数、Bottom cursorの有無、入力cursorから進んだかだけを記録します。投稿本文・ID・cursor値を記録せず、追加の比較通信もしません。949項目のmock試験通過。修正版ではなく、停止箇所を絞る診断です。
 
+.59の利用者再現では、最初の4ページは20投稿、最後は19投稿＋取得不能1件でした。全ページに入力から進んだBottom cursorがあり、最後もHTTP200/API errors 0です。その後の取得要求は出ていません。取得不能1件が直接の原因とは未確定です。
+
+.60はT1TwitterCS2URTTimelineResponseBuilderのmodelObjectWithJSONData:headerFields:error:を型と引数数の確認後に観測し、Bookmarks応答後5秒以内の読み取りについて変換後JSONのcursor件数・bottom件数・stopOnEmptyResponse件数だけを記録します。近接した別の読み取りが混ざる可能性があるため、nearby_readとして記録し、この観測だけでBookmarksとの対応を断定しません。引数・戻り値・エラーを変更せず、投稿内容・ID・cursor値は記録しません。951項目のmock試験通過。表示の修正はまだ行っていません。
+
 ## プロフィール画像・ヘッダーの確認（.58）
 
 利用者が自分で選択した画像をそれぞれ保存し、開き直したプロフィールへの反映を確認しました。update_profile_image.json / update_profile_banner.jsonはそれぞれPOST HTTP200/API errors 0です。既存のnative経路を保持し、今回の確認に伴う経路変更・自動保存・自動再送は行っていません。画像形式やサイズの全条件を検証したという意味ではありません。
