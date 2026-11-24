@@ -99,11 +99,15 @@ blocks/list、blocks/ids、mutes/users/list、mutes/users/ids、friends/list、f
 
 旧タブの`result_filter`を優先し、People/Photos/Videosへ変換します。Top/Latestは元の対応を維持します。Newsは`filter:links`、Liveは放送URLでの検索に近似しています。現在の専用ニュース/ライブの意味と一致する保証はありません。
 
-## リストのフィルター後のページ送り（.56）
+## リストのページ送り（.56/.58）
 
-旧アプリは返された一覧の末尾ID（またはID−1）をmax_idとして次ページを要求します。.53までの変換はGraphQL応答の末尾だけにcursorを対応付けていたため、include_rts=falseで末尾のリツイートを除外すると、画面に返した末尾から次ページを解決できませんでした。.56は未除外の末尾に加え、実際に返した一覧の末尾IDとID−1にも同じBottom cursorを対応付けます。ID・投稿内容・取得順序は変えず、追加通信や自動再送もしません。アカウント・リストの分離と有効期限は従来どおりです。
+初期の変換はGraphQL応答の末尾だけにcursorを対応付けていました。.56はinclude_rts=falseで末尾を除外する場合に対応しましたが、利用者の実画面では続きが表示されず、.57のログでも最初の106件は200、その後は旧lists/statuses.jsonに戻って404/code34でした。この修正だけでは不十分でした。
 
-修正前にこの条件のmock失敗を確認し、修正後は932項目が通りました。フィルターを使った実画面の複数ページ取得は未確認です。
+Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe81a9c）はoldestStatusIDをmaxIDへ渡します。TFNTwitterConcreteStatusesStream oldestStatus（0xe3ebbc）はfilteredStatusesからdummy/promoted/popularを除外し、date比較で最古を選びます。したがってJSON配列の末尾と一致するとは限りません。
+
+.58はページ内で実際に返したroot投稿IDとID−1を、そのページのBottom cursorへ対応付けます。未取得のIDにはcursorを推測しません。本文・ID・取得順序・追加通信・自動再送は変更しません。キャッシュは256件・1時間・アカウント/リスト/種類の分離を維持し、容量超過で全消去せず古い1件ずつを除外します。ページ単位でまとめて保存します。診断はcursor一致の有無と件数だけを記録し、ID・cursor値はログに出しません。
+
+.56のフィルター条件は修正前のmock失敗を確認済み。.58では配列末尾と最古投稿が異なるページ・容量超過も含め945項目が通りました。.58の実画面の複数ページ取得は未確認です。
 
 ## 翻訳・詳細表示の引用
 

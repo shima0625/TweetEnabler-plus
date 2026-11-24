@@ -1,5 +1,6 @@
 // Legacy list reads use current GraphQL; only completion-handler GETs opt in.
 #import "ListCompatSpec.h"
+#include <float.h>
 static NSString *const TEListAdapterKey=@"TEShimaListAdapter";
 static NSString *TEListKind(NSURLRequest *r){
  if(![r.HTTPMethod isEqual:@"GET"])return nil;
@@ -34,16 +35,25 @@ static NSString *TEListScope(NSURLRequest *r){NSDictionary *p=TEListParameters(r
 static NSString *TEListCursor(NSURLRequest *r,NSString *token){
  pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();NSDictionary *entry=TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]];NSString *value=[entry[@"expires"]doubleValue]>NSDate.date.timeIntervalSince1970?entry[@"cursor"]:nil;pthread_mutex_unlock(&TEListLock);return value;
 }
+static NSString *TEListSaveCursorLocked(NSString *scope,NSString *cursor,NSString *token){
+ if(!token)token=[NSString stringWithFormat:@"%llu",++TEListSequence];NSString *key=[scope stringByAppendingFormat:@"|%@",token];
+ if(TEListCursors.count>=256&&!TEListCursors[key]){NSString *oldest=nil;double expiry=DBL_MAX;for(NSString *candidate in TEListCursors){double stamp=[TEListCursors[candidate][@"expires"]doubleValue];if(stamp<expiry){oldest=candidate;expiry=stamp;}}if(oldest)[TEListCursors removeObjectForKey:oldest];}
+ TEListCursors[key]=@{@"cursor":cursor,@"expires":@(NSDate.date.timeIntervalSince1970+3600)};return token;
+}
 static NSString *TEListSaveCursor(NSURLRequest *r,NSString *cursor,NSString *token){
  if(![cursor isKindOfClass:NSString.class]||!cursor.length||cursor.length>4096)return @"0";
- pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();if(TEListCursors.count>=256)[TEListCursors removeAllObjects];if(!token)token=[NSString stringWithFormat:@"%llu",++TEListSequence];TEListCursors[[TEListScope(r) stringByAppendingFormat:@"|%@",token]]=@{@"cursor":cursor,@"expires":@(NSDate.date.timeIntervalSince1970+3600)};TEListPersistCacheLocked();pthread_mutex_unlock(&TEListLock);return token;
+ NSString *scope=TEListScope(r);pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();NSString *saved=TEListSaveCursorLocked(scope,cursor,token);TEListPersistCacheLocked();pthread_mutex_unlock(&TEListLock);return saved;
+}
+static void TEListSavePageCursors(NSURLRequest *r,NSString *cursor,NSSet *boundaries){
+ if(![cursor isKindOfClass:NSString.class]||!cursor.length||cursor.length>4096)return;
+ NSString *scope=TEListScope(r);pthread_mutex_lock(&TEListLock);TEListLoadCacheLocked();for(NSString *last in boundaries){TEListSaveCursorLocked(scope,cursor,last);unsigned long long number=[last longLongValue];if(number)TEListSaveCursorLocked(scope,cursor,[NSString stringWithFormat:@"%llu",number-1]);}TEListPersistCacheLocked();pthread_mutex_unlock(&TEListLock);
 }
 static NSURLRequest *TEListRequest(NSURLRequest *r,NSString **op){
  NSString *kind=TEListKind(r);if(!kind||![NSURLProtocol propertyForKey:TEListAdapterKey inRequest:r])return nil;
  NSDictionary *p=TEListParameters(r);if(!TEListNumeric(p[@"list_id"]))return nil;
  NSMutableDictionary *vars=[@{@"listId":p[@"list_id"],@"count":@(MAX(1,MIN(100,p[@"count"]?[p[@"count"]integerValue]:20)))} mutableCopy];
  NSString *token=[kind isEqual:@"LegacyListMembers"]?p[@"cursor"]:p[@"max_id"];
- if(token.length&&![token isEqual:@"-1"]&&![token isEqual:@"0"]){NSString *cursor=TEListCursor(r,token);if(!cursor)return nil;vars[@"cursor"]=cursor;}
+ if(token.length&&![token isEqual:@"-1"]&&![token isEqual:@"0"]){NSString *cursor=TEListCursor(r,token);Log([NSString stringWithFormat:@"list-compat page_request=1 cursor_match=%d",cursor!=nil]);if(!cursor)return nil;vars[@"cursor"]=cursor;}
  NSString *query=[kind isEqual:@"LegacyListMembers"]?TEListMembersOperation:TEListTimelineOperation;
  NSURLComponents *u=[NSURLComponents componentsWithString:[@"https://api.x.com/graphql/" stringByAppendingString:query]];
  NSMutableArray *items=[NSMutableArray array];for(NSString *key in @[@"variables",@"features",@"fieldToggles"]){id obj=[key isEqual:@"variables"]?vars:[key isEqual:@"features"]?TEListDefaultFeatures():@{@"withArticleRichContentState":@NO};NSData *data=[NSJSONSerialization dataWithJSONObject:obj options:0 error:NULL];[items addObject:[NSURLQueryItem queryItemWithName:key value:[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding]]];}u.queryItems=items;
@@ -112,8 +122,10 @@ static id TEListResponse(id obj,NSURLRequest *original){
  for(id instruction in instructions){if(![instruction isKindOfClass:NSDictionary.class])continue;NSMutableArray *entries=[NSMutableArray array];if([instruction[@"entries"]isKindOfClass:NSArray.class])[entries addObjectsFromArray:instruction[@"entries"]];if([instruction[@"entry"]isKindOfClass:NSDictionary.class])[entries addObject:instruction[@"entry"]];for(id entry in entries){if(![entry isKindOfClass:NSDictionary.class])continue;NSDictionary *content=entry[@"content"];if(![content isKindOfClass:NSDictionary.class])continue;if([content[@"cursorType"]isEqual:@"Bottom"])bottom=content[@"value"];TEListReadItem(content,members,items,seen,0);}}
  if(members){NSString *next=TEListSaveCursor(original,bottom,nil);return @{@"users":items,@"next_cursor":@([next longLongValue]),@"next_cursor_str":next,@"previous_cursor":@0,@"previous_cursor_str":@"0"};}
  NSDictionary *p=TEListParameters(original);NSMutableArray *filtered=[NSMutableArray array];for(NSDictionary *tweet in items){unsigned long long tid=[tweet[@"id_str"]longLongValue];if(p[@"since_id"]&&tid<=[p[@"since_id"]longLongValue])continue;if([p[@"include_rts"]isEqual:@"false"]&&tweet[@"retweeted_status"])continue;[filtered addObject:tweet];}
- // The caller pages from the last returned tweet, which may precede excluded RTs.
- // Retain the raw boundary too for existing callers/cache entries.
+ // Native oldestStatus selects by date after its own filtering, not JSON order.
+ // Any root post already delivered in this page can identify its Bottom cursor.
  NSMutableSet *boundaries=[NSMutableSet new];for(NSArray *page in @[items,filtered]){NSString *last=[page lastObject][@"id_str"];if(last)[boundaries addObject:last];}
- for(NSString *last in boundaries)if(bottom){TEListSaveCursor(original,bottom,last);unsigned long long number=[last longLongValue];if(number)TEListSaveCursor(original,bottom,[NSString stringWithFormat:@"%llu",number-1]);}return filtered;
+ for(NSDictionary *tweet in filtered)if(tweet[@"id_str"])[boundaries addObject:tweet[@"id_str"]];
+ Log([NSString stringWithFormat:@"list-compat page_response=1 bottom=%d boundaries=%lu",[bottom isKindOfClass:NSString.class]&&bottom.length>0,(unsigned long)boundaries.count]);
+ TEListSavePageCursors(original,bottom,boundaries);return filtered;
 }
