@@ -1,0 +1,14 @@
+{
+  "project": "vladkens/twscrape",
+  "commit": "840a475944e19d3bfccff1d4a5ec0e3a723b0c61",
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/vladkens/twscrape/840a475944e19d3bfccff1d4a5ec0e3a723b0c61/twscrape/api.py",
+      "sha256": "096acf2fcb5bb013754cdda14d4070c5d72c451482054a123b9f518b026dd90a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vladkens/twscrape/840a475944e19d3bfccff1d4a5ec0e3a723b0c61/LICENSE",
+      "sha256": "6dd3687e100b410364f96b27f6710d506f4e09ec79d7b724d879d80d84f453db"
+    }
+  ]
+}

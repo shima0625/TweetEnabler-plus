@@ -247,7 +247,10 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   }
   if([op isEqual:@"TranslationStratoWeb"]&&[s[@"status"]integerValue]==200&&!error){NSDictionary *legacy=TELegacyTranslation(parsed,request,original);if(legacy){data=[NSJSONSerialization dataWithJSONObject:legacy options:0 error:NULL];Log(@"translation response_text=1 legacy_model=1");}else{Log(@"translation legacy_model=0");error=[NSError errorWithDomain:@"TETranslationCompatibility" code:1 userInfo:@{NSLocalizedDescriptionKey:@"翻訳結果を表示できません。投稿を開き直してからもう一度お試しください。"}];}}
   NSTimeInterval adapted=NSProcessInfo.processInfo.systemUptime;
-  if(completion)completion(data,response,error);
+  NSDictionary *bookmarkOrder=([op isEqual:@"Bookmarks"]&&[s[@"status"]integerValue]==200&&![s[@"errors"]integerValue]&&!error)?TEBookmarkOrderContext(parsed):nil;
+  if(bookmarkOrder){NSMutableDictionary *context=[bookmarkOrder mutableCopy];id cursor=RequestVariables(request)[@"cursor"];context[@"fresh"]=@(![cursor isKindOfClass:NSString.class]||![cursor length]);bookmarkOrder=context;}
+  if([op isEqual:@"Bookmarks"])Log([NSString stringWithFormat:@"bookmark-order context_ready=%d",bookmarkOrder!=nil]);
+  TEBookmarkWithOrderContext(bookmarkOrder,^{if(completion)completion(data,response,error);});
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
  };
 }
@@ -283,6 +286,7 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  TEInstallPollNativeDiagnostics();
  TEInstallQuoteDiagnostics();
  TEInstallBookmarkBuilderProbe();
+ TEInstallBookmarkOrderHook();
  TEInstallPollRegistryCompat();
  TEInstallNativePipelineDiagnostics();
  TEInstallPollPostBridge();
@@ -295,6 +299,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.64 stable bookmark cursor row identity");
+ Log(@"loaded 0.3.7+shima.65 preserve bookmark source order");
 });}}
 #endif

@@ -11,6 +11,7 @@ static id TEBookmarkStableCursorIDs(id value){
  }
  if(!instructions)return value;NSMutableDictionary *out=[value mutableCopy],*newTimeline=[timeline mutableCopy];newTimeline[@"instructions"]=instructions;out[@"timeline"]=newTimeline;return out;
 }
+#import "BookmarkOrderCompat.h"
 static NSDictionary *TEBookmarkPageSummary(id response,NSURLRequest *request){
  NSDictionary *vars=RequestVariables(request);id input=vars[@"cursor"];
  NSMutableArray *instructions=[NSMutableArray new];id data=[response isKindOfClass:NSDictionary.class]?response[@"data"]:nil;TEListFindInstructions(data,instructions,0);
@@ -42,7 +43,6 @@ static NSDictionary *TEBookmarkLegacySummary(id value){
 static id (*TEBookmarkOrigJSON)(id,SEL,NSData *,NSJSONReadingOptions,NSError **);
 static id TEBookmarkJSON(id self,SEL cmd,NSData *data,NSJSONReadingOptions options,NSError **error){
  id value=TEBookmarkOrigJSON(self,cmd,data,options,error);
- id normalized=TEBookmarkStableCursorIDs(value);if(normalized!=value){value=normalized;Log(@"bookmark-native stable_bottom_id=1");}
  pthread_mutex_lock(&LogLock);BOOL inspect=NSDate.date.timeIntervalSince1970<TEBookmarkProbeUntil;pthread_mutex_unlock(&LogLock);
  if(inspect&&[data isKindOfClass:NSData.class]&&data.length<4*1024*1024&&[value isKindOfClass:NSDictionary.class]&&value[@"timeline"]){NSDictionary *s=TEBookmarkLegacySummary(value);id statuses=value[@"globalObjects"];statuses=[statuses isKindOfClass:NSDictionary.class]?statuses[@"tweets"]:nil;Log([NSString stringWithFormat:@"bookmark-native nearby_read=1 legacy_json=1 bookmarks=%@ cursors=%@ bottom=%@ stop_empty=%@ budget_left=%@ entries=%@ bottom_entries=%@ tweets=%lu",s[@"bookmarks"],s[@"cursors"],s[@"bottom"],s[@"stop_empty"],s[@"budget_left"],s[@"entries"],s[@"bottom_entries"],(unsigned long)([statuses isKindOfClass:NSDictionary.class]?[statuses count]:0)]);}
  return value;

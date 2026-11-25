@@ -160,3 +160,15 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 .63は利用者が変化なしと確認。応答は40/40/39投稿で停止したため、20件未満による停止という仮説では説明できません。取得件数変更は.64で撤去しました。元tweakのentry converter 0x1acc8内、0x1b3d0から0x1b3e4では生成済み行数をcursor-%@-%luへ入れ、カーソル行IDを作っています。取得不能項目があると投稿行数が減り、このIDも変わります。
 
 .64は共通JSON受け口に届く旧形式のうち、globalObjectsが辞書、timeline.idがBookmarks、addEntries内のoperation.cursorがBottomかつ実valueが非空、entryIdがcursor-bottom-系という条件だけで、entryIdをcursor-bottom-0へ一定化します。cursor.value、sortIndex、投稿・globalObjects・停止ポリシーには触れません。他タイムライン・不明形式はそのままです。実JSONフック経由の補正と保持を含め961項目のmock試験通過。行ID変動が今回の停止原因という点は画面確認待ちです。
+
+## ブックマークの順序と重複（.65）
+
+利用者は.64で古い項目が出る一方、順序変化と同じ投稿の繰り返しを確認しました。元の0x199e8変換は0x19b48付近で毎ページ同じ初期値から表示用sortIndexを作り、0x1b440以降で行ごとに減算しています。行IDだけではページ間の順序契約を直せませんでした。
+
+.65はtwscrape API._gql_entries/_get_cursorをMIT表示付きで移植し、元の項目順と実Bottom cursorを基準にします。元応答の各投稿・カーソルのsortIndexを保持し、同じ読み取りcompletionの実行中だけスレッド内コンテキストへ渡します。元tweakが旧形式JSONをエンコードする際、Bookmarksの投稿ID集合とcursor.valueが一致する場合だけ本来のsortIndexを引き継ぎます。投稿・認証情報はログや別ファイルへ保存せず、別スレッド・別応答へ状態を持ち越しません。未知・不一致の形は変えません。
+
+JSON読み込み時に無条件で行IDだけを変える.64の処理は撤去しました。対応する応答のエンコード時だけ下方向行IDも安定させます。初回ページでは、7.29.1にも存在するURTTimelineClearCacheInstructionに対応するclearCache命令を先頭に置き、旧い誤った並びが残らないようにします。サーバー上の保存データや投稿を削除する処理ではありません。
+
+976項目の実機mock試験で、参照実装の項目除外、取得不能項目、ページ間の実sortIndex、別応答の拒否、スレッド内スコープ、実際のJSONエンコード経路、初回更新の命令を確認しました。実画面の順序・重複の解消は別途確認が必要です。
+
+.65導入後の実通信でも、初回と続き3回の計4ページでcontext_ready=1 / encoded=1 / source_order=1を確認しました。新しいクラッシュ記録はありません。これは処理の実経路への適用確認であり、UIの順序・重複解消確認ではありません。

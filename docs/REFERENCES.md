@@ -21,6 +21,8 @@
 
 リスト定数の取得元URL・取得内容SHA256は[list-spec-provenance.json](list-spec-provenance.json)に保存しています。mainへのリンクは変更され得るため、SHA256と実機結果を併記します。API成功は参考実装の存在だけでは判断せず、端末上のstatus/API errors/shape/UIで確認します。
 
+ブックマークは[twscrape API._gql_entries/_get_cursor](https://github.com/vladkens/twscrape/blob/840a475944e19d3bfccff1d4a5ec0e3a723b0c61/twscrape/api.py)をObjective-Cへ移植しています。MITの著作権表示・許諾文は[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)、コミットと取得内容のSHA256は[bookmark-reference-provenance.json](bookmark-reference-provenance.json)に保持しています。[twikit get_bookmarks](https://github.com/d60/twikit/blob/main/twikit/client/client.py)でも、返された順に投稿を追加し、取得不能項目を飛ばしつつ実際のnext cursorを使う点を照合しました。旧URT画面向けのsortIndex引き継ぎ部分はこのモジュールの互換処理であり、twikitのUIを丸ごと移植したものではありません。
+
 Twitter 7.29.1、Twitter 9.67、X 12.46は利用者が提供したローカルのアプリから、requestクラス、HTTP method、baseURL、endpoint文字列、モデルの読むfieldを比較しました。IPAや復号済み実行ファイルは配布しません。
 
 HeaderRuntimeにはBabel、core-js、regenerator-runtime、js-sha256、web-animations-js等を同梱しています。バージョン、SHA256、ライセンス一覧は[manifest.json](../HeaderRuntime/manifest.json)を参照してください。公開client headerに関する第三者資料のライセンスも同ディレクトリに保持しています。
