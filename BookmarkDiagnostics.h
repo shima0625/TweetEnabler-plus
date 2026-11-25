@@ -1,4 +1,12 @@
 // Shape-only diagnostics for the caller's own Bookmarks read. No extra request.
+// Reserve entries for unavailable saves: the legacy caller expects a 20-item page.
+static NSURLRequest *TEBookmarkReadWithReserve(NSURLRequest *source){
+ if(![source.HTTPMethod isEqual:@"GET"]||![source.URL.scheme isEqual:@"https"]||![@[@"x.com",@"api.x.com"]containsObject:source.URL.host]||![source.URL.path.lastPathComponent isEqual:@"Bookmarks"]||![[source valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]||!SessionCookie(source))return source;
+ NSDictionary *vars=RequestVariables(source);id count=vars[@"count"];if(![count isKindOfClass:NSNumber.class]||[count doubleValue]!=20)return source;
+ NSMutableDictionary *expanded=[vars mutableCopy];expanded[@"count"]=@40;NSData *data=[NSJSONSerialization dataWithJSONObject:expanded options:0 error:NULL];if(!data)return source;
+ NSURLComponents *url=[NSURLComponents componentsWithURL:source.URL resolvingAgainstBaseURL:NO];NSMutableArray *items=[NSMutableArray new];BOOL changed=NO;for(NSURLQueryItem *item in url.queryItems){if([item.name isEqual:@"variables"]){[items addObject:[NSURLQueryItem queryItemWithName:@"variables" value:[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding]]];changed=YES;}else [items addObject:item];}if(!changed)return source;url.queryItems=items;if(!url.URL)return source;
+ NSMutableURLRequest *out=[source mutableCopy];out.URL=url.URL;Log(@"bookmark-read requested_count=20 reserve_count=40");return out;
+}
 static NSDictionary *TEBookmarkPageSummary(id response,NSURLRequest *request){
  NSDictionary *vars=RequestVariables(request);id input=vars[@"cursor"];
  NSMutableArray *instructions=[NSMutableArray new];id data=[response isKindOfClass:NSDictionary.class]?response[@"data"]:nil;TEListFindInstructions(data,instructions,0);
