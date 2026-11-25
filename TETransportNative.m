@@ -259,7 +259,6 @@ static NSURLRequest *PrepareBody(NSURLRequest *r,NSString **op,NSString *api,NSD
  TECaptureCardSession(r);
  if([api isEqual:@"data-completion"]&&TEListKind(r)){NSMutableURLRequest *marked=[r mutableCopy];[NSURLProtocol setProperty:@YES forKey:TEListAdapterKey inRequest:marked];r=marked;}
  NSURLRequest *out=NativeRequest(r,op);
- if([*op isEqual:@"Bookmarks"])out=TEBookmarkReadWithReserve(out);
  if([out.URL.path hasSuffix:@"/guide.json"]){
   NSMutableDictionary *modes=[NSMutableDictionary dictionary];for(NSURLQueryItem *item in [NSURLComponents componentsWithURL:out.URL resolvingAgainstBaseURL:NO].queryItems)if([@[@"initial_tab_id",@"candidate_source",@"tab_category"]containsObject:item.name]){
    modes[item.name]=[@[@"trending",@"trends",@"for-you",@"news_unified",@"sports_unified",@"entertainment_unified",@"fun",@"trends_tab",@"events_tab",@"sc_category"]containsObject:item.value]?item.value:@"other";
@@ -296,6 +295,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.63 bookmark unavailable-entry page reserve");
+ Log(@"loaded 0.3.7+shima.64 stable bookmark cursor row identity");
 });}}
 #endif

@@ -1,11 +1,15 @@
 // Shape-only diagnostics for the caller's own Bookmarks read. No extra request.
-// Reserve entries for unavailable saves: the legacy caller expects a 20-item page.
-static NSURLRequest *TEBookmarkReadWithReserve(NSURLRequest *source){
- if(![source.HTTPMethod isEqual:@"GET"]||![source.URL.scheme isEqual:@"https"]||![@[@"x.com",@"api.x.com"]containsObject:source.URL.host]||![source.URL.path.lastPathComponent isEqual:@"Bookmarks"]||![[source valueForHTTPHeaderField:@"X-TweetEnabler-Internal"]isEqual:@"1"]||!SessionCookie(source))return source;
- NSDictionary *vars=RequestVariables(source);id count=vars[@"count"];if(![count isKindOfClass:NSNumber.class]||[count doubleValue]!=20)return source;
- NSMutableDictionary *expanded=[vars mutableCopy];expanded[@"count"]=@40;NSData *data=[NSJSONSerialization dataWithJSONObject:expanded options:0 error:NULL];if(!data)return source;
- NSURLComponents *url=[NSURLComponents componentsWithURL:source.URL resolvingAgainstBaseURL:NO];NSMutableArray *items=[NSMutableArray new];BOOL changed=NO;for(NSURLQueryItem *item in url.queryItems){if([item.name isEqual:@"variables"]){[items addObject:[NSURLQueryItem queryItemWithName:@"variables" value:[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding]]];changed=YES;}else [items addObject:item];}if(!changed)return source;url.queryItems=items;if(!url.URL)return source;
- NSMutableURLRequest *out=[source mutableCopy];out.URL=url.URL;Log(@"bookmark-read requested_count=20 reserve_count=40");return out;
+static id TEBookmarkStableCursorIDs(id value){
+ if(![value isKindOfClass:NSDictionary.class]||![value[@"globalObjects"]isKindOfClass:NSDictionary.class])return value;
+ id timeline=value[@"timeline"];if(![timeline isKindOfClass:NSDictionary.class]||![timeline[@"id"]isEqual:@"Bookmarks"]||![timeline[@"instructions"]isKindOfClass:NSArray.class])return value;
+ NSMutableArray *instructions=nil;NSUInteger index=0;
+ for(id instruction in timeline[@"instructions"]){id add=[instruction isKindOfClass:NSDictionary.class]?instruction[@"addEntries"]:nil;id page=[add isKindOfClass:NSDictionary.class]?add[@"entries"]:nil;NSMutableArray *entries=nil;NSUInteger row=0;
+  if([page isKindOfClass:NSArray.class])for(id entry in page){id content=[entry isKindOfClass:NSDictionary.class]?entry[@"content"]:nil;id operation=[content isKindOfClass:NSDictionary.class]?content[@"operation"]:nil;id cursor=[operation isKindOfClass:NSDictionary.class]?operation[@"cursor"]:nil;id ident=[entry isKindOfClass:NSDictionary.class]?entry[@"entryId"]:nil;
+   if([cursor isKindOfClass:NSDictionary.class]&&[cursor[@"cursorType"]isEqual:@"Bottom"]&&[cursor[@"value"]isKindOfClass:NSString.class]&&[cursor[@"value"]length]&&[ident isKindOfClass:NSString.class]&&[ident hasPrefix:@"cursor-bottom-"]&&![ident isEqual:@"cursor-bottom-0"]){if(!entries)entries=[page mutableCopy];NSMutableDictionary *copy=[entry mutableCopy];copy[@"entryId"]=@"cursor-bottom-0";entries[row]=copy;}row++;
+  }
+  if(entries){if(!instructions)instructions=[timeline[@"instructions"]mutableCopy];NSMutableDictionary *newAdd=[add mutableCopy],*newInstruction=[instruction mutableCopy];newAdd[@"entries"]=entries;newInstruction[@"addEntries"]=newAdd;instructions[index]=newInstruction;}index++;
+ }
+ if(!instructions)return value;NSMutableDictionary *out=[value mutableCopy],*newTimeline=[timeline mutableCopy];newTimeline[@"instructions"]=instructions;out[@"timeline"]=newTimeline;return out;
 }
 static NSDictionary *TEBookmarkPageSummary(id response,NSURLRequest *request){
  NSDictionary *vars=RequestVariables(request);id input=vars[@"cursor"];
@@ -38,6 +42,7 @@ static NSDictionary *TEBookmarkLegacySummary(id value){
 static id (*TEBookmarkOrigJSON)(id,SEL,NSData *,NSJSONReadingOptions,NSError **);
 static id TEBookmarkJSON(id self,SEL cmd,NSData *data,NSJSONReadingOptions options,NSError **error){
  id value=TEBookmarkOrigJSON(self,cmd,data,options,error);
+ id normalized=TEBookmarkStableCursorIDs(value);if(normalized!=value){value=normalized;Log(@"bookmark-native stable_bottom_id=1");}
  pthread_mutex_lock(&LogLock);BOOL inspect=NSDate.date.timeIntervalSince1970<TEBookmarkProbeUntil;pthread_mutex_unlock(&LogLock);
  if(inspect&&[data isKindOfClass:NSData.class]&&data.length<4*1024*1024&&[value isKindOfClass:NSDictionary.class]&&value[@"timeline"]){NSDictionary *s=TEBookmarkLegacySummary(value);id statuses=value[@"globalObjects"];statuses=[statuses isKindOfClass:NSDictionary.class]?statuses[@"tweets"]:nil;Log([NSString stringWithFormat:@"bookmark-native nearby_read=1 legacy_json=1 bookmarks=%@ cursors=%@ bottom=%@ stop_empty=%@ budget_left=%@ entries=%@ bottom_entries=%@ tweets=%lu",s[@"bookmarks"],s[@"cursors"],s[@"bottom"],s[@"stop_empty"],s[@"budget_left"],s[@"entries"],s[@"bottom_entries"],(unsigned long)([statuses isKindOfClass:NSDictionary.class]?[statuses count]:0)]);}
  return value;
