@@ -48,10 +48,11 @@ after=lief.MachO.parse(str(patched))
 assert len(after)==len(before)==2
 for index,binary in enumerate(after):assert bytes(binary.get_section('__text').content)==before[index]
 subprocess.run(['ldid','-S',str(patched)],check=True)
+assert all(binary.has_code_signature for binary in lief.MachO.parse(str(patched))), 'Patched tweak must be signed before packaging'
 (target/'TweetEnabler.plist').write_bytes(files[prefix+'TweetEnabler.plist'])
 private=root/'Library/Application Support/TweetEnabler';private.mkdir(parents=True)
 shutil.copy2(base/'TETransportFix.dylib',private/'TETransportFix.dylib');shutil.copytree(base/'HeaderRuntime',private/'HeaderRuntime')
-for source in list(base.glob('*.h'))+[base/'TETransportNative.m',base/'LICENSE',base/'README.md',base/'VERSION']:shutil.copy2(source,private/source.name)
+for source in list(base.glob('*.h'))+[base/'TETransportNative.m',base/'LICENSE',base/'THIRD_PARTY_NOTICES.md',base/'README.md',base/'VERSION']:shutil.copy2(source,private/source.name)
 version=(base/'VERSION').read_text().strip();lines=[]
 for line in ctl.splitlines():
     if line.startswith('Installed-Size:'):continue

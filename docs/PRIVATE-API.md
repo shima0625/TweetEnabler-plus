@@ -1,6 +1,6 @@
 # 非公開APIの互換処理
 
-2026-11-24の解析記録です。公開の安定API仕様ではありません。以下は既にアプリ内で認証された自分のセッションの通常リクエストを変換する形式です。認証情報は端末のアプリ内に保持します。
+2026-11-26時点の解析記録です。過去の版の記述も残しています。現在の対応状況は[残る問題と検証条件](REMAINING.md)を参照してください。公開の安定API仕様ではありません。以下は既にアプリ内で認証された自分のセッションの通常リクエストを変換する形式です。認証情報は端末のアプリ内に保持します。
 
 ## 共通の経路
 
@@ -9,7 +9,7 @@
 |リクエスト|変換先/扱い|
 |---|---|
 |`/i/api/graphql/<queryId>/<operation>`|`https://api.x.com/graphql/<queryId>/<operation>`、既存のnative-client公開Bearer|
-|HomeTimeline / HomeLatestTimeline|.35では元`x.com/i/api/graphql/...`とweb Bearerを保持。速度調査は利用者の指示で停止中|
+|HomeTimeline / HomeLatestTimeline|.35では元`x.com/i/api/graphql/...`とweb Bearerを保持。通信経路を維持。.67のスクロール対策は[計測記録](PERFORMANCE.md)を参照|
 |解析対象REST v1.1|`https://api.x.com/1.1/<path>`、元web Bearer、同じセッション、通常のメソッド/パス別client header|
 |メディアアップロード|`https://upload.x.com/1.1/media/...`。元の段階・本文を保持|
 |ガイド/トレンド|成功した元`https://x.com/i/api/2/guide.json`とweb Bearerを保持|
@@ -71,11 +71,11 @@ Host: api.x.com
 
 投票後の取得ログには約15秒間隔のCAPI GETがあります。利用者はアプリ内とWebの両方で約13秒の反映遅延を報告しています。今回の投票POSTは328ms、同じ秒にvote-response通知とモデル更新処理が完了しました。次のGETは6秒後で、13秒をそのまま周期取得の待ち時間とは断定できません。モデル更新のchanged=0は変更検出なしを示し、保存失敗という意味ではありません。
 
-.48はsetVoteIndexの入口と完了、投票POSTのNSURLSession入口、互換処理完了を記録します。これにより送信開始までの待ち時間と送信後の反映を分けます。選んだ番号・文面は記録しません。再取得間隔変更・追加投票・自動再送は行いません。
+.48はsetVoteIndexの呼び出し時と完了時、投票POSTのNSURLSessionタスク作成時、互換処理完了を記録します。これにより送信開始までの待ち時間と送信後の反映を分けます。選んだ番号・文面は記録しません。再取得間隔変更・追加投票・自動再送は行いません。
 
-.48の次の手動試験では、選択処理19ms、送信準備4ms、POST応答412msでした。選択と送信は同じ秒に始まり、応答直後にvote-responseを受信し、応答selected_choiceも送信値と一致しました。利用者も今回は速くなったと報告しています。約13秒の遅延はこの試験では再現せず、.48は計測のみなので恒久的に直ったとは扱いません。
+.48の次の手動試験では選択処理19ms、送信準備4ms、POST応答412msでした。選択と送信は同じ秒に始まり、応答直後にvote-responseを受信し、応答selected_choiceも送信値と一致しました。利用者も今回は速くなったと報告しています。約13秒の遅延はこの試験では再現せず、.48は計測のみなので恒久的に直ったとは扱いません。
 
-.37のアンケート表示補正は、GraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
+.37のアンケート表示補正はGraphQLの`card.legacy`を投稿の`legacy.card`へ移し、`binding_values`のkey/value配列を旧モデルの辞書に変換します。`TFNTwitterCanonicalStatus`が`card`を読むこと、`TFNTwitterCardData`がname/url/binding_valuesを読むことは提供アプリの逆解析で確認しました。実際の応答では2件を変換しましたが、利用者の選択肢表示は改善していないため、.38でfocal postと引用/返信元を区別し、nativeモデルの受理を診断しています。
 
 ## アンケート投稿
 
@@ -145,7 +145,7 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 
 .33では現行`dQDdKtt882nl-Km98FJGSQ/TweetDetail`と現行flagsでも1回だけ読み取り、200/API errorsなし、video mediaStatsの実数値なしを確認しました。この追加診断も.34以降は自動実行を停止しています。動画countの表示は未修復です。
 
-## 台帳の読み方
+## クラス一覧の読み方
 
 [API-INVENTORY.md](API-INVENTORY.md)は270 requestクラス候補の静的解析結果です。abstract基底、動的パス、OAuth/CAPI/CDN等の別baseも含みます。`base_url_enum`の根拠は[api-base-urls.json](api-base-urls.json)。通常RESTだけのtableは[rest-contract-coverage.json](rest-contract-coverage.json)。未解決パスや廃止サーバー機能を単なるホスト置換で復旧済みと扱いません。
 
@@ -159,7 +159,7 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 
 .63は利用者が変化なしと確認。応答は40/40/39投稿で停止したため、20件未満による停止という仮説では説明できません。取得件数変更は.64で撤去しました。元tweakのentry converter 0x1acc8内、0x1b3d0から0x1b3e4では生成済み行数をcursor-%@-%luへ入れ、カーソル行IDを作っています。取得不能項目があると投稿行数が減り、このIDも変わります。
 
-.64は共通JSON受け口に届く旧形式のうち、globalObjectsが辞書、timeline.idがBookmarks、addEntries内のoperation.cursorがBottomかつ実valueが非空、entryIdがcursor-bottom-系という条件だけで、entryIdをcursor-bottom-0へ一定化します。cursor.value、sortIndex、投稿・globalObjects・停止ポリシーには触れません。他タイムライン・不明形式はそのままです。実JSONフック経由の補正と保持を含め961項目のmock試験通過。行ID変動が今回の停止原因という点は画面確認待ちです。
+.64は共通のJSON読み取り処理に届く旧形式のうち、globalObjectsが辞書、timeline.idがBookmarks、addEntries内のoperation.cursorがBottomかつ実valueが非空、entryIdがcursor-bottom-系という条件だけで、entryIdをcursor-bottom-0へ一定化します。cursor.value、sortIndex、投稿・globalObjects・停止ポリシーには触れません。他タイムライン・不明形式はそのままです。実JSONフック経由の補正と保持を含め961項目のmock試験通過。行ID変動が今回の停止原因という点は画面確認待ちです。
 
 ## ブックマークの順序と重複（.65）
 
@@ -167,7 +167,7 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 
 .65はtwscrape API._gql_entries/_get_cursorをMIT表示付きで移植し、元の項目順と実Bottom cursorを基準にします。元応答の各投稿・カーソルのsortIndexを保持し、同じ読み取りcompletionの実行中だけスレッド内コンテキストへ渡します。元tweakが旧形式JSONをエンコードする際、Bookmarksの投稿ID集合とcursor.valueが一致する場合だけ本来のsortIndexを引き継ぎます。投稿・認証情報はログや別ファイルへ保存せず、別スレッド・別応答へ状態を持ち越しません。未知・不一致の形は変えません。
 
-JSON読み込み時に無条件で行IDだけを変える.64の処理は撤去しました。対応する応答のエンコード時だけ下方向行IDも安定させます。初回ページでは、7.29.1にも存在するURTTimelineClearCacheInstructionに対応するclearCache命令を先頭に置き、旧い誤った並びが残らないようにします。サーバー上の保存データや投稿を削除する処理ではありません。
+JSON読み込み時に無条件で行IDだけを変える.64の処理は撤去しました。対応する応答のエンコード時だけ下方向行IDも安定させます。初回ページでは7.29.1にも存在するURTTimelineClearCacheInstructionに対応するclearCache命令を先頭に置き、旧い誤った並びが残らないようにします。サーバー上の保存データや投稿を削除する処理ではありません。
 
 976項目の実機mock試験で、参照実装の項目除外、取得不能項目、ページ間の実sortIndex、別応答の拒否、スレッド内スコープ、実際のJSONエンコード経路、初回更新の命令を確認しました。実画面の順序・重複の解消は別途確認が必要です。
 

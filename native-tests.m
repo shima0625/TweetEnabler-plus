@@ -3,6 +3,10 @@
 #import "NativeHeaderTestFixture.h"
 #include <stdlib.h>
 static unsigned checks,calls,callbacks;
+static dispatch_semaphore_t TELogTestStarted,TELogTestGate;
+static NSUInteger TELogTestCalls;
+static BOOL TELogTestMainThread,TELogTestSawDrop;
+static void TEFakeLogWriter(NSString *path,NSString *message){TELogTestCalls++;if(NSThread.isMainThread)TELogTestMainThread=YES;if([message hasPrefix:@"native-log dropped="])TELogTestSawDrop=YES;if(TELogTestCalls==1){dispatch_semaphore_signal(TELogTestStarted);dispatch_semaphore_wait(TELogTestGate,DISPATCH_TIME_FOREVER);}}
 static unsigned resumes;
 @interface TEFakeTransportTask : NSObject
 - (void)resume;
@@ -112,6 +116,7 @@ int main(void){@autoreleasepool{
  LogPath=[NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"te-test-%@.log",NSUUID.UUID.UUIDString]];
  NSMutableData *large=[NSMutableData dataWithLength:600*1024];[large writeToFile:LogPath atomically:YES];
  Log(@"rotation-test");
+ TEFlushLogs();
  NSDictionary *attrs=[[NSFileManager defaultManager]attributesOfItemAtPath:LogPath error:NULL];
  check([attrs fileSize]<140*1024,"oversized diagnostic log rotated");
  check(([attrs filePosixPermissions]&0777)==0600,"diagnostic log private permissions");
@@ -433,5 +438,9 @@ int main(void){@autoreleasepool{
   check([routeTranslation[@"id_str"]isEqual:freshTranslationID]&&[routeTranslation[@"user"][@"id_str"]isEqual:@"43"]&&[routeTranslation[@"full_text"]isEqual:@"翻訳fixture"]&&calls==translationRouteCalls,"latest-home and bookmark reads provide their own actual translation base before detail fetch without extra transport");
   NSMutableURLRequest *routeOtherAccount=[translationRouteRequest mutableCopy];[routeOtherAccount setValue:@"auth_token=another-fixture-account" forHTTPHeaderField:@"Cookie"];check(!TELegacyTranslation(@{@"translation":@"fixture"},routeOtherAccount,translationRouteOriginal),"newly covered translation routes cannot borrow another account's post cache");
  }
+ TELogTestStarted=dispatch_semaphore_create(0);TELogTestGate=dispatch_semaphore_create(0);TELogTestSink=TEFakeLogWriter;LogPath=@"/tmp/not-written-by-log-test";Log(@"first drawing diagnostic");dispatch_semaphore_wait(TELogTestStarted,DISPATCH_TIME_FOREVER);
+ for(NSUInteger i=0;i<200;i++)Log(@"drawing diagnostic fixture");pthread_mutex_lock(&TELogQueueLock);NSUInteger pendingLogCount=TELogPending,droppedLogCount=TELogDropped;pthread_mutex_unlock(&TELogQueueLock);
+ check(pendingLogCount==128&&droppedLogCount>0,"drawing callers keep returning while the disk writer is blocked, with a bounded diagnostic queue");dispatch_semaphore_signal(TELogTestGate);TEFlushLogs();
+ check(!TELogTestMainThread&&TELogTestCalls>=128,"all log sink work executes off the main thread and queued entries drain in order");check(TELogTestSawDrop&&TELogPending==0,"overload is reported as an aggregate count and does not retain an unbounded queue");LogPath=nil;TELogTestSink=NULL;
  printf("PASS %u native transport checks; no network, media payload read, or Keychain access\n",checks);return 0;
 }}

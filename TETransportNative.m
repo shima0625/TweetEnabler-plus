@@ -7,6 +7,9 @@
 #include <sys/stat.h>
 #include <pthread.h>
 #include <stdlib.h>
+#ifndef TE_DIAGNOSTIC_PROBES
+#define TE_DIAGNOSTIC_PROBES 0
+#endif
 static NSString *const NativeBearer=@"Bearer AAAAAAAAAAAAAAAAAAAAAAj4AQAAAAAAPraK64zCZ9CSzdLesbE7LB%2Bw4uE%3DVJQREvQNCZJNiz3rHO7lOXlkVOQkzzdsgu6wWgcazdMUaGoUGm";
 static NSString *const AppliedKey=@"TETransportFixApplied";
 static NSString *LogPath;
@@ -19,27 +22,7 @@ static NSURLSessionUploadTask *(*OrigUploadFileCompletion)(NSURLSession *,SEL,NS
 static NSURLSessionUploadTask *(*OrigUploadData)(NSURLSession *,SEL,NSURLRequest *,NSData *);
 static NSURLSessionUploadTask *(*OrigUploadFile)(NSURLSession *,SEL,NSURLRequest *,NSURL *);
 
-static void Log(NSString *message){
- if(!LogPath)return;
- pthread_mutex_lock(&LogLock);
- {
-  int old=open(LogPath.fileSystemRepresentation,O_RDWR);struct stat st;
-  if(old>=0){
-   if(fstat(old,&st)==0&&st.st_size>512*1024){
-    char *tail=malloc(128*1024);
-    if(tail){ssize_t n=pread(old,tail,128*1024,st.st_size-128*1024);
-     if(n>0&&ftruncate(old,0)==0){lseek(old,0,SEEK_SET);write(old,tail,(size_t)n);}
-     free(tail);
-    }
-   }
-   fchmod(old,0600);close(old);
-  }
-  NSData *line=[[NSString stringWithFormat:@"%@ %@\n",[NSDate date],message] dataUsingEncoding:NSUTF8StringEncoding];
-  int fd=open(LogPath.fileSystemRepresentation,O_WRONLY|O_CREAT|O_APPEND,0600);
-  if(fd>=0){write(fd,line.bytes,line.length);close(fd);}
- }
- pthread_mutex_unlock(&LogLock);
-}
+#import "AsyncLog.h"
 #import "RESTReadPolicy.h"
 #import "RESTContracts.h"
 #import "SearchDiagnostics.h"
@@ -204,7 +187,7 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
   if([op isEqual:@"TweetDetail"]&&[s[@"status"]integerValue]==200&&parsed){NSUInteger flatUsers=0,flatTweets=0;id normalized=TEFlatDetailResults(parsed,0,&flatUsers,&flatTweets);if(normalized!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:normalized options:0 error:NULL];if(encoded){parsed=normalized;data=encoded;}}Log([NSString stringWithFormat:@"detail-flat users=%lu tweets=%lu",(unsigned long)flatUsers,(unsigned long)flatTweets]);}
   if([s[@"status"]integerValue]==200&&parsed){NSUInteger found=0,patched=0;id adapted=TEInjectPollCards(parsed,0,&found,&patched);if(adapted!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:adapted options:0 error:NULL];if(encoded){parsed=adapted;data=encoded;}}if(found||[op isEqual:@"TweetDetail"]||[op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"poll-cards op=%@ found=%lu patched=%lu",op,(unsigned long)found,(unsigned long)patched]);}
   if([op isEqual:@"TweetDetail"]){NSDictionary *vars=RequestVariables(request),*quote=TEFocalQuoteSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0),*focal=TEFocalPollSummary(parsed,vars[@"focalTweetId"]?:vars[@"tweetId"],0);Log([NSString stringWithFormat:@"quote-response present=%d is_quote=%d quote_id=%d nested=%d type=%@",[quote[@"present"]boolValue],[quote[@"is_quote"]boolValue],[quote[@"quote_id"]boolValue],[quote[@"nested"]boolValue],quote[@"type"]?:@"absent"]);Log([NSString stringWithFormat:@"poll-focal present=%d card=%d legacy=%d type=%@",[focal[@"present"]boolValue],[focal[@"card"]boolValue],[focal[@"legacy"]boolValue],focal[@"type"]?:@"absent"]);
-#ifndef TE_TEST_BUILD
+#if !defined(TE_TEST_BUILD) && TE_DIAGNOSTIC_PROBES
    if([(vars[@"focalTweetId"]?:vars[@"tweetId"])isEqual:@"1604617643973124097"]&&[focal[@"card"]boolValue])TEProbePublicPollUI();
 #endif
   }
@@ -283,9 +266,11 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
  InstallNativeUIFixes();
  TEInstallVideoCountHook();
+#if TE_DIAGNOSTIC_PROBES
  TEInstallPollNativeDiagnostics();
  TEInstallQuoteDiagnostics();
  TEInstallBookmarkBuilderProbe();
+#endif
  TEInstallBookmarkOrderHook();
  TEInstallPollRegistryCompat();
  TEInstallNativePipelineDiagnostics();
@@ -299,6 +284,6 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.66 complete translation timeline coverage");
+ Log(@"loaded 0.3.7+shima.67 asynchronous logging and reduced drawing probes");
 });}}
 #endif
