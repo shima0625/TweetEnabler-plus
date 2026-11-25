@@ -149,4 +149,8 @@ Twitter 7.29.1本体のTFNTwitterListStream protected_loadOlderWithSource:（0xe
 
 [API-INVENTORY.md](API-INVENTORY.md)は270 requestクラス候補の静的解析結果です。abstract基底、動的パス、OAuth/CAPI/CDN等の別baseも含みます。`base_url_enum`の根拠は[api-base-urls.json](api-base-urls.json)。通常RESTだけのtableは[rest-contract-coverage.json](rest-contract-coverage.json)。未解決パスや廃止サーバー機能を単なるホスト置換で復旧済みと扱いません。
 
+## ブックマーク診断の続報
+
 .60では対象ビルダーの観測が実際のブックマーク経路で発生せず、変換後カーソルの有無を判定できませんでした。.61はNSJSONSerializationの共通読み取り口で、Bookmarks応答後5秒以内かつ旧timeline/globalObjects構造の結果だけを観測します。結果やNSErrorはそのまま返します。別の近接読み取りが混ざる可能性は残るためnearby_readとして記録します。実フックを動かし結果保持・非再帰・解析エラー保持を確認した953項目の実機mock試験が通過しました。修復済みとは扱いません。
+
+.61は変換済みJSONを記録できましたが全ページcursor 0と計数しました。投稿globalObjectsまで走査する実装のため、タイムラインへ到達する前に4096要素の上限へ達する可能性があり、カーソル消失の根拠にはしません。.62はtimelineだけを対象にし、走査残量と旧形式のbottom行数も記録します。5000要素の投稿データがあってもBottom cursorを検出する回帰試験を含め955項目が通過しました。古いブックマークの表示は未修復です。
