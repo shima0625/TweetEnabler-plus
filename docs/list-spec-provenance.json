@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/vladkens/twscrape/main/twscrape/api.py",
+  "sha256": "096acf2fcb5bb013754cdda14d4070c5d72c451482054a123b9f518b026dd90a",
+  "operations": [
+    "UMc_lPEeKz_WiKSY8ZT7yw/ListLatestTweetsTimeline",
+    "vgA6FHTOKJQ1rJ7iiHc0xw/ListMembers"
+  ],
+  "feature_count": 39,
+  "status": "Both operations returned HTTP200; shima.32 converted 96-101 tweets and 20 members; user confirmed both displays"
+}

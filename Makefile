@@ -1,32 +1,35 @@
-# iPod5,1 / iOS 9.3.5 is 32-bit only -> armv7. arm64 kept for other 64-bit iOS9 devices.
-TARGET := iphone:clang:10.3:9.0
-ARCHS := armv7 arm64
+ARCHS = armv7 arm64
+TARGET = iphone:clang:9.3:9.0
+DEBUG = 0
+FINALPACKAGE = 1
+PACKAGE_VERSION = $(shell cat VERSION)
+THEOS_PLATFORM_DEB_COMPRESSION_TYPE = gzip
+PYTHON ?= python3
+# Use public SDK frameworks rather than the private WebKit stub in old SDKs.
+TARGET_PRIVATE_FRAMEWORK_INCLUDE_PATH = $(ISYSROOT)/System/Library/Frameworks
+TARGET_PRIVATE_FRAMEWORK_PATH = $(SYSROOT)/System/Library/Frameworks
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = TweetEnabler
-TweetEnabler_FILES = Tweak.xm ProfileLink.x
-TweetEnabler_CFLAGS = -fobjc-arc -Wall
-TweetEnabler_FRAMEWORKS = Foundation Security UIKit
-TweetEnabler_LDFLAGS = -lc++abi -Wl,-U,__Unwind_Resume -Wl,-U,___gxx_personality_v0
+TWEAK_NAME = TweetEnablerPlus
+TweetEnablerPlus_FILES = src/TETransportNative.m
+TweetEnablerPlus_CFLAGS = -fobjc-arc -O0 -g0 -Wno-unused-function -Wno-unused-variable -DTE_INDEPENDENT_BUILD=1 -DTE_BUILD_VERSION=\"$(PACKAGE_VERSION)\"
+TweetEnablerPlus_FRAMEWORKS = Foundation Security CFNetwork UIKit WebKit QuartzCore CoreGraphics CoreText
+TweetEnablerPlus_LIBRARIES = substrate
+TweetEnablerPlus_INSTALL_PATH = /Library/MobileSubstrate/DynamicLibraries
 
-ifeq ($(TE_LOGIN_DIAG),1)
-TweetEnabler_FILES += LoginDiagnostics.xm
-TweetEnabler_CFLAGS += -DTE_LOGIN_DIAG=1
-endif
+include $(THEOS_MAKE_PATH)/tweak.mk
 
-# Investigation build: adds request backtraces, session-creation logging and
-# NSURLConnection tracing (hot paths - do not ship).
-#   make package TE_DIAG=1
-ifeq ($(TE_DIAG),1)
-TweetEnabler_FILES += Diagnostics.xm
-TweetEnabler_CFLAGS += -DTE_DIAG=1
-endif
+before-all::
+	$(PYTHON) scripts/build-stamp.py begin build/standalone
 
-include $(THEOS)/makefiles/tweak.mk
+after-all::
+	mkdir -p build/standalone
+	cp "$(THEOS_OBJ_DIR)/TweetEnablerPlus.dylib" build/standalone/TETransportFix.dylib
+	$(PYTHON) scripts/build-stamp.py finish build/standalone
 
-after-install::
-	install.exec "killall -9 Twitter || true"
+before-package::
+	$(FAKEROOT) $(PYTHON) scripts/theos-package.py stage "$(THEOS_STAGING_DIR)"
 
-# Release build (optimized, stripped, no "+debug" suffix on the .deb):
-#   make clean package FINALPACKAGE=1
+after-package::
+	$(PYTHON) scripts/theos-package.py manifest "$(__THEOS_LAST_PACKAGE_FILENAME)"

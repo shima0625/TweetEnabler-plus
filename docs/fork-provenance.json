@@ -1,0 +1,31 @@
+{
+  "upstream_repository": "https://github.com/himais0giiiin/TweetEnabler",
+  "upstream_commit": "6dce55ae4b1f15b1a2708e417f6094ac3f418881",
+  "upstream_version": "0.3.7",
+  "compatibility_history_commit": "9e431fa",
+  "history": "Merge both existing histories so attribution, prior fixes and upstream ancestry are retained.",
+  "published_source_used": "TEConfig.h operation IDs and feature dictionaries are compiled directly.",
+  "request_lifecycle": "The existing request-local source implementation is retained, including cancellation, exact-account storage, error handling and upload behavior.",
+  "removed_components": [
+    "ProfileLink.x share activities",
+    "ReplyRelay server and client configuration",
+    "unused diagnostics and PreferenceLoader panel",
+    "related-tweet recommendation entries in tweet detail"
+  ],
+  "preserved_native_features": [
+    "Twitter share sheet and bookmark activity",
+    "real reply threads and continuation cursors"
+  ],
+  "release_version": "0.3.7+shima.97",
+  "verification": {
+    "input_and_conversion_device_checks": 606,
+    "protocol_device_checks": 246,
+    "compatibility_device_checks": 1019,
+    "build_targets": [
+      "armv7",
+      "arm64"
+    ],
+    "device": "iPhone 5s / iOS 10.3.3",
+    "interactive_app_testing": "Not repeated for the fork migration build."
+  }
+}

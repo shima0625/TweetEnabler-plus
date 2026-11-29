@@ -1,0 +1,97 @@
+{
+  "0": {
+    "url": "https://api.twitter.com/",
+    "branch": "0x8af8",
+    "getter": "0x8ac0"
+  },
+  "1": {
+    "url": "https://api.twitter.com/1.1/",
+    "branch": "0x8b0c",
+    "getter": "0x8ac0"
+  },
+  "2": {
+    "url": "https://api.twitter.com/1/",
+    "branch": "0x8b18",
+    "getter": "0x8ac0"
+  },
+  "3": {
+    "url": "https://api.twitter.com/i/",
+    "branch": "0x8b24",
+    "getter": "0x8ac0"
+  },
+  "4": {
+    "url": "https://twitter.com/i/",
+    "branch": "0x8b30",
+    "getter": "0x8ac0"
+  },
+  "5": {
+    "url": "https://upload.twitter.com/1.1/",
+    "branch": "0x8b3c",
+    "getter": "0x8ac0"
+  },
+  "6": {
+    "url": "https://ton.twitter.com/1.1/",
+    "branch": "0x8b48",
+    "getter": "0x8ac0"
+  },
+  "7": {
+    "url": "https://caps.twitter.com/v2/capi/",
+    "branch": "0x8b54",
+    "getter": "0x8ac0"
+  },
+  "8": {
+    "url": "https://cards.twitter.com/",
+    "branch": "0x8b60",
+    "getter": "0x8ac0"
+  },
+  "9": {
+    "url": "https://caps.twitter.com/v2/",
+    "branch": "0x8b6c",
+    "getter": "0x8ac0"
+  },
+  "10": {
+    "url": "https://concon.twitter.com/1.0/",
+    "branch": "0x8b78",
+    "getter": "0x8ac0"
+  },
+  "11": {
+    "url": "https://analytics.twitter.com/",
+    "branch": "0x8b84",
+    "getter": "0x8ac0"
+  },
+  "12": {
+    "url": "https://studio.twitter.com/1/",
+    "branch": "0x8b90",
+    "getter": "0x8ac0"
+  },
+  "13": {
+    "url": "https://studio.twitter.com/1.1/",
+    "branch": "0x8b9c",
+    "getter": "0x8ac0"
+  },
+  "14": {
+    "url": "https://api.twitter.com/oauth/",
+    "branch": "0x8ba8",
+    "getter": "0x8ac0"
+  },
+  "15": {
+    "url": "https://api.twitter.com/auth/1/",
+    "branch": "0x8bb4",
+    "getter": "0x8ac0"
+  },
+  "16": {
+    "url": "https://api.twitter.com/oauth2/",
+    "branch": "0x8bc0",
+    "getter": "0x8ac0"
+  },
+  "17": {
+    "url": "https://strato.twitter.biz/",
+    "branch": "0x8bcc",
+    "getter": "0x8ac0"
+  },
+  "18": {
+    "url": "https://ton.twimg.com/",
+    "branch": "0x8bd8",
+    "getter": "0x8ac0"
+  }
+}

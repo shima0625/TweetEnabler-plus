@@ -1,0 +1,4 @@
+* text=auto eol=lf
+HeaderRuntime/*.js -text
+HeaderRuntime/*LICENSE* -text
+HeaderRuntime/*NOTICE* -text

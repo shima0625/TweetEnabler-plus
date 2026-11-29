@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 himais0giiiin
+Copyright (c) 2026 Local TweetEnabler transport modification contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+This license covers the local correction source only. The upstream deb declares
+MIT and credits himais0giiiin. Its declared metadata is retained; the unavailable
+upstream LICENSE/source cannot be reconstructed from that declaration alone.

@@ -1,20 +1,6 @@
-// TEConfig.h - Latest GraphQL operation IDs, feature flags, and Web session storage.
-
+#pragma once
+// TweetEnabler 0.3.7 defaults; himais0giiiin, MIT.
 #import <Foundation/Foundation.h>
-#import <Security/Security.h>
-
-// Legacy "Twitter for iPhone" OAuth 1.0a consumer pair.
-static NSString *const kConsumerKey    = @"IQKbtAYlXLripLGPWd0HUA";
-static NSString *const kConsumerSecret = @"GgDYlkSvaPxGxC4X8liwpUoqKwwr3lCADbz8A7ADU";
-
-// Public X Web Client Bearer token (used with auth_token + ct0 Web sessions).
-static NSString *const kTEWebBearerToken =
-    @"AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA";
-
-// Marker suffix placed on synthetic oauth_token returned for Web-session logins.
-static NSString *const kTEWebSessionTokenSuffix = @"-TEWEBSESSION";
-static NSString *const kTEWebSessionDummySecret = @"TEWEBSESSIONSECRET";
-static NSString *const kTEWebSessionService     = @"com.himais0giiiin.twenabler.web-session";
 
 // Latest GraphQL queryIds extracted from x.com web client bundles (2026-11).
 static NSString *const kQueryIdCreateTweet          = @"l4hk8uVGvR-a8kzQ4nOhPA";
@@ -111,80 +97,3 @@ static NSString *const kTEFullFieldTogglesJSON =
     @"\"withPayments\":false,"
     @"\"withDmBlocks\":false,"
     @"\"withAuxiliaryUserLabels\":true}";
-
-static inline NSString *TEQueryIdForKey(NSDictionary *prefs, NSString *prefsKey, NSString *fallback) {
-    if (prefsKey.length) {
-        id override = prefs[prefsKey];
-        if ([override isKindOfClass:[NSString class]] && [override length]) {
-            return override;
-        }
-    }
-    return fallback;
-}
-
-static inline BOOL TEIsWebSessionToken(NSString *oauthToken) {
-    return [oauthToken isKindOfClass:[NSString class]]
-        && [oauthToken hasSuffix:kTEWebSessionTokenSuffix];
-}
-
-static inline NSString *TEAccountIDFromToken(NSString *oauthToken) {
-    if (![oauthToken isKindOfClass:[NSString class]] || !oauthToken.length) return nil;
-    NSRange dash = [oauthToken rangeOfString:@"-"];
-    if (dash.location == NSNotFound || dash.location == 0) return nil;
-    return [oauthToken substringToIndex:dash.location];
-}
-
-// Checks whether a string looks like an X `auth_token` cookie (typically 40 hex chars).
-static inline BOOL TELooksLikeAuthToken(NSString *value) {
-    if (![value isKindOfClass:[NSString class]]) return NO;
-    NSString *trimmed = [value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (trimmed.length < 32 || trimmed.length > 64) return NO;
-    NSCharacterSet *hex = [NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"];
-    return [trimmed rangeOfCharacterFromSet:hex.invertedSet].location == NSNotFound;
-}
-
-static inline NSDictionary *TEWebSessionKeychainQuery(NSString *accountID) {
-    return @{
-        (__bridge id)kSecClass:       (__bridge id)kSecClassGenericPassword,
-        (__bridge id)kSecAttrService: kTEWebSessionService,
-        (__bridge id)kSecAttrAccount: accountID.length ? accountID : @"default",
-    };
-}
-
-static inline NSDictionary *TEReadWebSession(NSString *accountID) {
-    NSArray *candidates = accountID.length ? @[accountID, @"default"] : @[@"default"];
-    for (NSString *acct in candidates) {
-        NSMutableDictionary *q = [TEWebSessionKeychainQuery(acct) mutableCopy];
-        q[(__bridge id)kSecReturnData] = @YES;
-        q[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
-        CFTypeRef res = NULL;
-        if (SecItemCopyMatching((__bridge CFDictionaryRef)q, &res) != errSecSuccess || !res) continue;
-        NSData *data = (__bridge_transfer NSData *)res;
-        id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
-        if ([obj isKindOfClass:[NSDictionary class]] &&
-            [obj[@"auth_token"] isKindOfClass:[NSString class]] &&
-            [obj[@"auth_token"] length] > 0) {
-            return obj;
-        }
-    }
-    return nil;
-}
-
-static inline BOOL TESaveWebSession(NSString *accountID, NSString *authToken, NSString *ct0) {
-    NSDictionary *q = TEWebSessionKeychainQuery(accountID);
-    if (!authToken.length) {
-        OSStatus st = SecItemDelete((__bridge CFDictionaryRef)q);
-        return st == errSecSuccess || st == errSecItemNotFound;
-    }
-    NSMutableDictionary *payload = [@{ @"auth_token": authToken } mutableCopy];
-    if (ct0.length) payload[@"ct0"] = ct0;
-    NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:0 error:NULL];
-    if (!data) return NO;
-    NSDictionary *upd = @{ (__bridge id)kSecValueData: data };
-    OSStatus st = SecItemUpdate((__bridge CFDictionaryRef)q, (__bridge CFDictionaryRef)upd);
-    if (st != errSecItemNotFound) return st == errSecSuccess;
-    NSMutableDictionary *item = [q mutableCopy];
-    [item addEntriesFromDictionary:upd];
-    item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
-    return SecItemAdd((__bridge CFDictionaryRef)item, NULL) == errSecSuccess;
-}

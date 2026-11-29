@@ -1,87 +1,93 @@
-# TweetEnabler
+# TweetEnabler+
 
-iOS 9 の Twitter for iPhone 7.29.1 を、もう一度使えるようにするTweakです。
+> [!CAUTION]
+> **TweetEnabler+は、生成AIとの対話を通じたバイブコーディングで開発しています。**
+> 追加した互換処理とドキュメントにはAI生成のコード・文章が含まれます。導入前にソースと対応環境を確認してください。
 
-TweetEnabler はアプリの通信を横取りし、現行のGraphQL APIや生きているREST APIに載せ替えます。
+Twitter for iPhone 7.29.1を現在のXへ接続するTweakです。[TweetEnabler 0.3.7](https://github.com/himais0giiiin/TweetEnabler)の公開ソースと、これまでに検証した通信処理・互換修正をまとめたForkです。通信先とデータ形式を補正し、旧Twitterの画面で投稿や検索などの機能を使えるようにします。
 
-[English](README.en.md)
+## 機能
 
-> **注意:** 本リポジトリのコードおよびドキュメントの作成には AI を使用しています。
+- ホーム、通知、プロフィールの表示
+- ツイート、返信、リツイート、画像付き投稿
+- プロフィールの自己紹介・アイコン・ヘッダー画像の変更
+- 話題・最新・ユーザー・画像・動画の検索、トレンドの表示
+- リストの投稿・メンバー表示とページ送り
+- ブックマークの表示とページ送り
+- DMの一覧、履歴、送受信
+- アンケートの作成・表示・投票
+- リンクカード、翻訳、引用リツイート、動画の再生回数表示
 
-## 保証動作環境
+ニュース検索はリンク付き投稿、ライブ放送検索は放送URLを含む投稿を取得します。ブックマークの追加は共有メニューから行えます。機能ごとの条件は[互換性と動作環境](docs/REMAINING.md)にまとめています。
 
-- 脱獄済み iOS 9（armv7 / arm64。iPod touch 5G / iOS 9.3.5 で確認）
-- Twitter for iPhone 7.29.1（他バージョンは未検証）
+追加の共有メニューと投稿詳細のおすすめは取り除いています。Twitter標準の共有メニューと、投稿に対する返信は引き続き使えます。
 
-## 新規ログイン
+## 動作環境
 
-Web 版の Cookie（`auth_token`）でログインできます。
+|項目|内容|
+|---|---|
+|Twitter|7.29.1|
+|ベース|TweetEnabler 0.3.7|
+|必要な環境|脱獄済みiOS 9以降、Cydia Substrate|
+|実機テスト環境|iPhone 5s / iOS 10.3.3|
+|ビルド対象|armv7 / arm64|
+|公開版|`0.3.7+shima.97`|
 
-1. PC か別端末のブラウザで `https://x.com` にログインする
-2. 開発者ツール（Application の Cookies から `https://x.com`）で `auth_token` の値（40 文字の英数字）をコピーする
-3. iPod / iPhone の Twitter 7.29.1 でログイン画面を開く
-4. ユーザー名欄に適当な文字（自分の `@ユーザー名` `cookie` でも可）を入れ、パスワード欄に `auth_token` を貼ってログインを押す
+iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み込みに時間がかかったり、スクロール中に引っかかったりする場合があります。
 
-## 使える機能
+## インストール
 
-iPod touch 5G / iOS 9.3.5で確認した範囲です。
+[Releases](https://github.com/shima0625/TweetEnabler-plus/releases)からdebをダウンロードして端末へ転送し、端末のターミナルでインストールします。
 
-- ログインと複数アカウントの追加
-- ホームタイムライン（おすすめ、最新どちらもOK）
-- 通知タブ
-- ツイート投稿（テキスト、画像付き、引用ツイート）
-- 長文ツイートの全文表示
-- ツイートの削除
-- いいねと取り消し
-- ツイート詳細と会話一覧
-- プロフィール表示
-- プロフィールの各タブ（ツイート、ツイートと返信、メディア、いいね）
-- ブックマークの一覧表示
-- DM
-- `pic.x.com` を `pic.twitter.com` に書き換えて画像を表示する修正
-- 共有メニューへの項目追加（投稿者のプロフィール URL コピー）
-
-## 制限がある機能
-
-X 側の仕様やボット対策により、通らない操作があります。
-
-リツイート（`CreateRetweet`）は X 側で確率的に HTTP 404 が返るため、失敗したときは 1〜2 回押し直す必要があります。
-(ほとんど使えないと思っていただいてOK)
-
-引用ツイートは基本できます。
-
-検索もX側がほぼ404で弾くため、404になったときはアカウント候補だけ出すようにしています。キーワードやハッシュタグのツイート検索は空になります。
-
-リプライ（返信）の送信は、自動アクセス判定で X に止められます。
-
-## ビルド方法
-
-Theos と iOS 9 ターゲット対応の SDK（`iPhoneOS10.3.sdk` など、`TARGET := iphone:clang:10.3:9.0`）が必要です。標準で `armv7` / `arm64` のユニバーサルバイナリを生成し、`packages/` 配下に `.deb` パッケージ（`TweetEnabler.dylib` と `TweetEnabler.plist`）を出力します。
-
-```bash
-export THEOS=~/theos
-make clean package FINALPACKAGE=1
+```sh
+dpkg -i /path/to/generated.deb
 ```
 
-Windows の WSL（Ubuntu 等）でビルドする場合、`/mnt/c` 配下ではパーミッションが `0777` になり `dpkg-deb` がエラーになります。一度 Linux 側のディレクトリにコピーしてパーミッションを修正してからビルドしてください。
+`/path/to/generated.deb`を実際のパスへ置き換え、インストール後にTwitterを開き直してください。更新前のdebも保管しておくと、以前の版へ戻せます。
 
-```bash
-cp -r TweetEnabler ~/te-build
-chmod -R u+rwX,go+rX,go-w ~/te-build
-cd ~/te-build
-THEOS=~/theos FINALPACKAGE=1 make clean package
+## ソースからビルドする
+
+`src/`からTweak全体をビルドします。ビルドに必要な実装はすべてリポジトリに含まれています。生成されるパッケージには、ソースから作った`TweetEnablerPlus.dylib`が入ります。
+
+LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。パッケージの検査にはPython 3.9以降と`requirements-build.txt`のライブラリ、生成にはTheosのdeb作成ツールを使います。
+
+```sh
+export THEOS=/path/to/theos
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-build.txt
+make package
 ```
 
-ファイル構成や内部構造、エンドポイント対応表は [BUILDING.md](BUILDING.md) を参照してください。
+Theos標準のMakefileでコンパイル、署名、deb生成まで実行します。debと`*.manifest.json`は`packages/`に出力されます。`make`だけを実行すると、コンパイルと署名まで行います。
 
-## うまく動かない場合
+生成処理ではarmv7・arm64の構成、署名、版番号、対応するiOSの最低バージョンを検査します。ビルド時のソースと現在のソースを照合し、変更があれば再ビルドを求めます。manifestにはdebとソースのSHA-256を記録します。
 
-XがGraphQL APIのqueryIdやfeaturesを予告なく変えることがあります。突然特定の操作だけ動かなくなった場合は、Issueで報告してください。
+## ファイル構成
 
-## 免責
+|場所|内容|
+|---|---|
+|`Makefile`・`control`・`TweetEnablerPlus.plist`|Theosのビルド設定、パッケージ情報、適用するアプリ|
+|`TEConfig.h`|TweetEnablerの公開ソースから引き継いだAPI定数|
+|`src/`|Tweak本体と互換処理のObjective-C実装|
+|`src/standalone/`|通信・認証・データ変換の実装|
+|`tests/`|互換処理の回帰テスト|
+|`scripts/`|ソース照合、パッケージ検査、テスト用ビルド|
+|`docs/`|APIの仕様、互換性、性能、参考資料|
+|`HeaderRuntime/`|client header生成に使うランタイムとライセンス|
 
-このソフトウェアは非公式であり、X Corp.（旧 Twitter）とは関係ありません。公式に用意されていない方法でアプリの通信を書き換えるため、利用は自己責任でお願いします。
+## 開発資料
 
-## ライセンス
+APIの接続先、パラメーター、旧形式への変換方法は[API互換処理](docs/PRIVATE-API.md)に記載しています。
 
-MIT
+- [互換性と動作環境](docs/REMAINING.md)
+- [テスト方法](docs/LIVE-STATUS.md)
+- [性能の計測](docs/PERFORMANCE.md)
+- [解析したrequestクラス](docs/API-INVENTORY.md)
+- [参考実装と出典](docs/REFERENCES.md)
+
+## 作者・ライセンス
+
+TweetEnablerの作者はhimais0giiiinです。TweetEnabler+では公開されたAPI定数を使い、検証済みの通信処理と独自の互換修正を組み合わせています。
+
+本リポジトリのソースはMITライセンスです。TweetEnablerの公開ソースもMITライセンスです。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)を参照してください。各コードにはそれぞれのライセンスが適用されます。
