@@ -1,0 +1,69 @@
+{
+  "upstream_version": "0.3.7",
+  "upstream_author": "himais0giiiin",
+  "original_dylib_sha256": "d4e595c335d3ef32ed79ad23265436b88b6263f00095d3250179f292ec519dc1",
+  "source_directory": "src/standalone",
+  "method": "Objective-C reconstruction from ARM64 disassembly and Ghidra decompilation; executable behavior tested on iOS 10.3.3.",
+  "review_scope": "Request context lifetime, saved sessions, login, response conversion and NSURLSession upload hooks.",
+  "findings": [
+    {
+      "issue": "recommendations_rendered_as_one_reply_thread",
+      "evidence": [
+        "0x0b9b8 TimelineTimelineModule branch calls 0x1f228 without checking displayType",
+        "0x1f228 creates conversationThread/conversationComponents"
+      ],
+      "change": "Standalone conversion groups only conversationthread-* or VerticalConversation modules. Related tweets become separate rows.",
+      "validation": "Helper tests cover independent related rows, including related modules marked VerticalConversation; tested on iOS10.3.3."
+    },
+    {
+      "issue": "fallback_to_default_account_session",
+      "evidence": [
+        "0x14120 queries requested account then default"
+      ],
+      "change": "Standalone store queries only requested account; default used only when no account supplied.",
+      "validation": "Pure query/schema tests; actual migration remains to test."
+    },
+    {
+      "issue": "login_schema_error_reported_as_expired_token",
+      "evidence": [
+        "0x1628c maps missing Viewer identity on HTTP200 to401"
+      ],
+      "change": "Standalone protocol reports malformed successful response as502.",
+      "validation": "Protocol fixture test for malformed login200 passes."
+    },
+    {
+      "issue": "login_success_despite_failed_keychain_save",
+      "evidence": [
+        "0x07788 ignores SecItemUpdate/SecItemAdd outcome",
+        "0x1628c emits login success after calling save"
+      ],
+      "change": "Standalone save returns OSStatus; login requires successful account save.",
+      "validation": "Protocol fixture save-failure test passes, no real keychain access in tests."
+    },
+    {
+      "issue": "optional_plaintext_credentials_dump",
+      "evidence": [
+        "0x13878 dump_keychain branch writes accessible keychain item data to /var/mobile/te_keychain_dump.txt"
+      ],
+      "change": "Omitted from reconstruction; added share menu activities also omitted by user instruction.",
+      "validation": "Standalone package inspection confirms removed activities and keychain dump path absent from the dylib."
+    },
+    {
+      "issue": "pending_request_contexts_evicted_as_one_batch",
+      "evidence": [
+        "0x2aedc clears the entire shared context dictionary when its count exceeds24, before inserting the next request",
+        "0x58b8 resolves request-local header UUID through that dictionary at protocol start"
+      ],
+      "change": "Standalone protocol computes and owns its own request plan; no shared pending-context table.",
+      "validation": "30 protocol instances completed in reverse order; each response retains its own request identity. Device lifecycle tests pass."
+    },
+    {
+      "issue": "optional_timeline_payload_dump",
+      "evidence": [
+        "0x9028 writes converted UserTweets JSON to /var/mobile/te_last_timeline.json when gTEDebug is enabled"
+      ],
+      "change": "Reconstruction logs operation/status/counts only; response contents are not written to a diagnostic dump.",
+      "validation": "Source review of the standalone transport and binary/package inspection."
+    }
+  ]
+}

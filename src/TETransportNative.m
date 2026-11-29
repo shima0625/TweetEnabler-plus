@@ -1,5 +1,8 @@
-// Local modification of TweetEnabler 0.3.7. See README.md and LICENSE.
+// TweetEnabler+ source reconstruction and compatibility module. See LICENSE.
 #import <Foundation/Foundation.h>
+#ifndef TE_BUILD_VERSION
+#define TE_BUILD_VERSION "0.4.0+dev.3"
+#endif
 #import <objc/runtime.h>
 #import <substrate.h>
 #include <fcntl.h>
@@ -167,6 +170,10 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "StreamingRelay.h"
 #import "AccountDiagnostics.h"
 #import "TimelineTiming.h"
+#if defined(TE_INDEPENDENT_BUILD) && !defined(TE_TEST_BUILD)
+#import "standalone/LegacyProtocol.h"
+#import "standalone/FeatureOverrides.h"
+#endif
 #ifndef TE_TEST_BUILD
 static pthread_mutex_t TEHeaderValidationLock=PTHREAD_MUTEX_INITIALIZER;
 static NSURLRequest *TEHeaderValidationSource;
@@ -246,6 +253,9 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
  };
 }
 static NSURLRequest *PrepareBody(NSURLRequest *r,NSString **op,NSString *api,NSData *bodyHint){
+#ifdef TE_INDEPENDENT_BUILD
+ NSData *sourceBody=bodyHint?:r.HTTPBody;if(sourceBody){NSMutableURLRequest *copy=[r mutableCopy];if(!copy.HTTPBody&&!copy.HTTPBodyStream)copy.HTTPBody=sourceBody;[NSURLProtocol setProperty:sourceBody forKey:TEStandaloneOriginalBodyKey inRequest:copy];r=copy;}
+#endif
  ProfileRequestDiagnostic(r);
  LegacySearchDiagnostic(r);
  r=TEMarkLegacyPoll(r,bodyHint);
@@ -266,16 +276,28 @@ static NSURLRequest *Prepare(NSURLRequest *r,NSString **op,NSString *api){return
 static NSURLSessionDataTask *DataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,TECompletion done){BOOL pollWrite=[r.HTTPMethod isEqual:@"POST"]&&[@[@"caps.x.com",@"caps.twitter.com"]containsObject:r.URL.host.lowercaseString]&&[r.URL.path isEqual:@"/v2/capi/passthrough/1"];NSTimeInterval start=pollWrite?NSProcessInfo.processInfo.systemUptime:0;if(pollWrite)Log(@"poll-ui-update event=transport-enter");NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"data-completion");if(pollWrite)Log([NSString stringWithFormat:@"poll-ui-update event=transport-prepared elapsed_ms=%.0f",(NSProcessInfo.processInfo.systemUptime-start)*1000]);NSURLSessionDataTask *stream=TEPipelineRelayTask(s,out);if(stream)return stream;return OrigDataCompletion(s,sel,out,op?Observed(op,out,r,done):done);}
 static NSURLSessionDataTask *Data(NSURLSession *s,SEL sel,NSURLRequest *r){NSString *op=nil;return OrigData(s,sel,Prepare(r,&op,@"data-delegate"));}
 static NSURLSessionUploadTask *UploadDataCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body,TECompletion done){NSString *op=nil;NSURLRequest *out=PrepareBody(r,&op,@"upload-data-completion",body);return OrigUploadDataCompletion(s,sel,out,body,op?Observed(op,out,r,done):done);}
-static NSURLSessionUploadTask *UploadFileCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){NSString *op=nil;NSURLRequest *out=Prepare(r,&op,@"upload-file-completion");return OrigUploadFileCompletion(s,sel,out,file,op?Observed(op,out,r,done):done);}
+static NSURLSessionUploadTask *UploadFileCompletion(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file,TECompletion done){NSString *op=nil;
+#ifdef TE_INDEPENDENT_BUILD
+ r=TEStandaloneMarkFile(r,file);
+#endif
+ NSURLRequest *out=Prepare(r,&op,@"upload-file-completion");return OrigUploadFileCompletion(s,sel,out,file,op?Observed(op,out,r,done):done);}
 static NSURLSessionUploadTask *UploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body){NSString *op=nil;return OrigUploadData(s,sel,PrepareBody(r,&op,@"upload-data-delegate",body),body);}
-static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file){NSString *op=nil;return OrigUploadFile(s,sel,Prepare(r,&op,@"upload-file-delegate"),file);}
+static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file){NSString *op=nil;
+#if TE_INDEPENDENT_BUILD
+ r=TEStandaloneMarkFile(r,file);
+#endif
+ return OrigUploadFile(s,sel,Prepare(r,&op,@"upload-file-delegate"),file);}
 #ifndef TE_TEST_BUILD
 #import "AutoplayCompat.h"
 #import "TextMeasureCompat.h"
 #ifdef TE_SCROLL_FRAME_PROBE
 #import "ScrollFrameProbe.h"
 #endif
-__attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch_async(dispatch_get_main_queue(),^{
+__attribute__((constructor)) static void Install(void){@autoreleasepool{
+#ifdef TE_INDEPENDENT_BUILD
+ TEStandaloneInstallProtocol();TEStandaloneInstallFeatures();
+#endif
+ dispatch_async(dispatch_get_main_queue(),^{
  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
  InstallNativeUIFixes();
 #ifdef TE_HOME_CACHE_EXPERIMENT
@@ -301,7 +323,10 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.95 settings startup readiness");
+ Log(@"loaded " TE_BUILD_VERSION " source reconstruction");
+#ifdef TE_INDEPENDENT_BUILD
+ Log(@"standalone source protocol active");
+#endif
 #ifdef TE_SCROLL_FRAME_PROBE
  TEInstallScrollProbeControl();
 #endif

@@ -4,7 +4,7 @@
 > **TweetEnabler+は、生成AIとの対話を通じたバイブコーディングで開発しています。**
 > 追加した互換処理とドキュメントにはAI生成のコード・文章が含まれます。導入前にソースと対応環境を確認してください。
 
-Twitter for iPhone 7.29.1を現在のXへ接続する、TweetEnabler 0.3.7向けの拡張です。通信先とデータ形式を補正し、旧Twitterの画面で投稿や検索などの機能を使えるようにします。
+Twitter for iPhone 7.29.1を現在のXへ接続するTweakです。TweetEnabler 0.3.7の解析をもとに通信処理をObjective-Cで復元し、これまでの互換修正とまとめています。通信先とデータ形式を補正し、旧Twitterの画面で投稿や検索などの機能を使えるようにします。
 
 ## 機能
 
@@ -25,11 +25,11 @@ Twitter for iPhone 7.29.1を現在のXへ接続する、TweetEnabler 0.3.7向け
 |項目|内容|
 |---|---|
 |Twitter|7.29.1|
-|元tweak|TweetEnabler 0.3.7|
+|復元元|TweetEnabler 0.3.7|
 |必要な環境|脱獄済みiOS 9以降、Cydia Substrate|
 |実機テスト環境|iPhone 5s / iOS 10.3.3|
 |ビルド対象|armv7 / arm64|
-|互換モジュールの版|`0.3.7+shima.95`|
+|単体版の検証ビルド|`0.4.0+dev.3`|
 
 iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み込みに時間がかかったり、スクロール中に引っかかったりする場合があります。
 
@@ -41,11 +41,11 @@ iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み�
 dpkg -i /path/to/generated.deb
 ```
 
-`/path/to/generated.deb`を実際のパスへ置き換え、インストール後にTwitterを開き直してください。元のdebは戻す際に使うため保管しておきます。
+`/path/to/generated.deb`を実際のパスへ置き換え、インストール後にTwitterを開き直してください。更新前のdebは元の版へ戻す際に使うため保管しておきます。
 
 ## ソースからビルドする
 
-現在は追加の互換モジュールをソースからビルドし、元TweetEnablerのdylibと組み合わせてdebを作成します。元の処理はそのdylibが担当するため、パッケージの生成には元TweetEnabler 0.3.7のdebが必要です。
+`src/`からTweak全体をビルドします。元TweetEnablerのdebを用意する必要はありません。生成されるパッケージには、ソースから作った`TweetEnablerPlus.dylib`が入ります。
 
 LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。
 
@@ -54,24 +54,25 @@ export THEOS=/path/to/theos
 bash scripts/build.sh
 ```
 
-`TC`でツールチェーン、`SDK`でSDKの場所を指定できます。ビルド結果は`TETransportFix.dylib`です。
+`TC`でツールチェーン、`SDK`でSDKの場所を指定できます。ビルド結果は`build/standalone/TETransportFix.dylib`です。
 
-debの生成にはPython 3.9以降、`dpkg-deb`、PATH上の`ldid`を使います。
+debの生成にはPython 3.9以降と`dpkg-deb`を使います。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-build.txt
-python scripts/package.py --original-deb /path/to/tweetenabler-0.3.7.deb --output-dir build
+python scripts/package.py --output-dir build/package-output
 ```
 
-生成処理では元debのSHA-256を照合し、元dylibへ互換モジュールの読み込み先を追加して署名します。両アーキテクチャの元の実行コード、梱包するdylibの署名、版番号も検査します。debとソースのSHA-256は出力先の`*.manifest.json`に保存されます。出力先に`package`ディレクトリがある場合は、別の出力先を指定してください。
+生成処理ではarmv7・arm64の構成、署名、版番号、対応するiOSの最低バージョンを検査します。ビルド時のソースと現在のソースを照合し、変更があれば再ビルドを求めます。debとソースのSHA-256は出力先の`*.manifest.json`に保存されます。
 
 ## ファイル構成
 
 |場所|内容|
 |---|---|
-|`src/`|互換モジュールのObjective-C実装|
+|`src/`|Tweak本体と互換処理のObjective-C実装|
+|`src/standalone/`|元Tweakの解析から復元した通信・認証・データ変換|
 |`tests/`|互換処理の回帰テスト|
 |`scripts/`|ビルド・テスト用ビルド・deb生成|
 |`docs/`|APIの仕様、互換性、性能、参考資料|
@@ -89,6 +90,6 @@ APIの接続先、パラメーター、旧形式への変換方法は[API互換�
 
 ## 作者・ライセンス
 
-元TweetEnablerの作者はhimais0giiiinです。TweetEnabler+では、その0.3.7に独自の互換モジュールを追加しています。
+元TweetEnablerの作者はhimais0giiiinです。TweetEnabler+ではその0.3.7から復元した通信処理と独自の互換修正を組み合わせています。
 
-追加モジュールのソースはMITライセンスです。元TweetEnablerの配布説明にもMITの記載があります。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)を参照してください。各コードにはそれぞれのライセンスが適用されます。
+本リポジトリのソースはMITライセンスです。元TweetEnablerの配布説明にもMITの記載があります。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)を参照してください。各コードにはそれぞれのライセンスが適用されます。

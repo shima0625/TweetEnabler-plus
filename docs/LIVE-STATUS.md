@@ -12,6 +12,17 @@ THEOS=/path/to/theos bash scripts/build-tests.sh
 
 生成したファイルをiOS端末へ転送し、実行権限を付けて起動します。直近の実機実行では1019項目が通過しました。テストは通信応答を模したデータを使い、旧モデルへの変換、アカウントの分離、キャッシュの容量と期限、キャンセル処理などを検査します。
 
+## 復元した通信処理のテスト
+
+```sh
+THEOS=/path/to/theos bash scripts/build-standalone-tests.sh
+THEOS=/path/to/theos bash scripts/build-independent-tests.sh
+```
+
+出力は`build/session-input-tests`と`build/standalone-protocol-tests`です。どちらもarm64向けで、iOS端末へ転送して実行します。
+
+直近の実機実行では、それぞれ478項目と94項目が通過しました。トークン入力、28種類のGraphQL操作の組み立て、本文・アップロードファイルの引き継ぎ、返信とおすすめの分離、返信の追加読み込みを検査します。通信の終了処理ではキャンセル、二重応答、保存失敗、30件の応答順の入れ替わり、ユーザー名からIDを取得する処理を確認します。認証情報の保存と通信にはテスト用の代替処理を使います。
+
 ## 実機で確認する項目
 
 |項目|確認内容|
