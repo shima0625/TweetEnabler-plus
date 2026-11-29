@@ -46,11 +46,13 @@ static NSURLSessionDataTask *TEPipelineRelayTask(NSURLSession *sourceSession,NSU
 }
 static void (*TEOriginalProtocolStart)(id,SEL);
 static void (*TEOriginalProtocolStop)(id,SEL);
-static void TEStreamProtocolStart(id self,SEL command){
+static void TEStreamProtocolStartBody(id self,SEL command){
  NSMutableDictionary *thread=NSThread.currentThread.threadDictionary;id previous=thread[TEStreamOwnerScope];if(TEIsLiveEventURL([(NSURLProtocol *)self request].URL))thread[TEStreamOwnerScope]=self;else [thread removeObjectForKey:TEStreamOwnerScope];
  TEOriginalProtocolStart(self,command);if(previous)thread[TEStreamOwnerScope]=previous;else [thread removeObjectForKey:TEStreamOwnerScope];
 }
-static void TEStreamProtocolStop(id self,SEL command){objc_setAssociatedObject(self,&TEStreamStoppedKey,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);TEShimaPipelineStream *bridge=objc_getAssociatedObject(self,&TEStreamBridgeKey);[bridge stop];TEOriginalProtocolStop(self,command);objc_setAssociatedObject(self,&TEStreamBridgeKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);}
+static void TEStreamProtocolStopBody(id self,SEL command){objc_setAssociatedObject(self,&TEStreamStoppedKey,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);TEShimaPipelineStream *bridge=objc_getAssociatedObject(self,&TEStreamBridgeKey);[bridge stop];TEOriginalProtocolStop(self,command);objc_setAssociatedObject(self,&TEStreamBridgeKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);}
+static void TEStreamProtocolStart(id self,SEL command){if(TEWaitForSettingsHeader(self,TEStreamProtocolStartBody))return;TEStreamProtocolStartBody(self,command);}
+static void TEStreamProtocolStop(id self,SEL command){if(TEStopWaitingSettingsHeader(self,command,TEStreamProtocolStopBody))return;TEStreamProtocolStopBody(self,command);}
 #ifndef TE_TEST_BUILD
 static void TEInstallStreamingRelay(void){Class protocol=objc_lookUpClass("TETweetProtocol");for(NSString *name in @[@"startLoading",@"stopLoading"]){SEL selector=NSSelectorFromString(name);Method method=protocol?class_getInstanceMethod(protocol,selector):NULL;char type[8]={0};if(method)method_getReturnType(method,type,sizeof(type));if(method&&type[0]=='v'&&method_getNumberOfArguments(method)==2){if([name isEqual:@"startLoading"])MSHookMessageEx(protocol,selector,(IMP)TEStreamProtocolStart,(IMP *)&TEOriginalProtocolStart);else MSHookMessageEx(protocol,selector,(IMP)TEStreamProtocolStop,(IMP *)&TEOriginalProtocolStop);}}}
 #endif

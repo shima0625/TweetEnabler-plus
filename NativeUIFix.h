@@ -3,9 +3,9 @@
 // The existing guide container adds its native Trending tab when this is true.
 static BOOL NativeGuideTabs(id account,SEL command){return YES;}
 static BOOL (*TEOriginalCardsRegistryEnabled)(id,SEL);
-static BOOL NativeCardsRegistryEnabled(id account,SEL command){BOOL original=TEOriginalCardsRegistryEnabled(account,command);return original||(objc_lookUpClass("T1CardRegistry")&&objc_lookUpClass("T1PollingCardView"));}
+static BOOL NativeCardsRegistryEnabled(id account,SEL command){if(objc_lookUpClass("T1CardRegistry")&&objc_lookUpClass("T1PollingCardView"))return YES;return TEOriginalCardsRegistryEnabled(account,command);}
 static BOOL (*TEOriginalCardsForwardEnabled)(id,SEL);
-static BOOL NativeCardsForwardEnabled(id account,SEL command){BOOL original=TEOriginalCardsForwardEnabled(account,command);return original||(objc_lookUpClass("T1WebCardView")&&objc_lookUpClass("T1CardRegistry"));}
+static BOOL NativeCardsForwardEnabled(id account,SEL command){if(objc_lookUpClass("T1WebCardView")&&objc_lookUpClass("T1CardRegistry"))return YES;return TEOriginalCardsForwardEnabled(account,command);}
 #ifndef TE_TEST_BUILD
 static void (*TEOriginalProfileSubmit)(id,SEL);
 static void NativeProfileSubmit(id controller,SEL command){

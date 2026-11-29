@@ -148,14 +148,22 @@ static NSDictionary *ResponseSummary(NSData *data,NSURLResponse *response,NSErro
 #import "FeatureDiagnostics.h"
 #import "MediaStatsDiagnostics.h"
 #import "VideoPlayCounts.h"
+#import "VideoConfigCore.h"
+#ifndef TE_TEST_BUILD
+#import "VideoConfigCompat.h"
+#endif
 #import "VideoV2Metrics.h"
 #import "CurrentMediaRead.h"
 #import "RESTReadAudit.h"
 #import "NativeUIFix.h"
+#if defined(TE_HOME_CACHE_EXPERIMENT) && !defined(TE_TEST_BUILD)
+#import "HomeCacheCompat.h"
+#endif
 #import "PollNativeDiagnostics.h"
 #import "PollRegistryCompat.h"
 #import "PollVisualProbe.h"
 #import "LivePipelineNative.h"
+#import "HeaderWaitCompat.h"
 #import "StreamingRelay.h"
 #import "AccountDiagnostics.h"
 #import "TimelineTiming.h"
@@ -262,10 +270,19 @@ static NSURLSessionUploadTask *UploadFileCompletion(NSURLSession *s,SEL sel,NSUR
 static NSURLSessionUploadTask *UploadData(NSURLSession *s,SEL sel,NSURLRequest *r,NSData *body){NSString *op=nil;return OrigUploadData(s,sel,PrepareBody(r,&op,@"upload-data-delegate",body),body);}
 static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *r,NSURL *file){NSString *op=nil;return OrigUploadFile(s,sel,Prepare(r,&op,@"upload-file-delegate"),file);}
 #ifndef TE_TEST_BUILD
+#import "AutoplayCompat.h"
+#import "TextMeasureCompat.h"
+#ifdef TE_SCROLL_FRAME_PROBE
+#import "ScrollFrameProbe.h"
+#endif
 __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch_async(dispatch_get_main_queue(),^{
  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
  InstallNativeUIFixes();
+#ifdef TE_HOME_CACHE_EXPERIMENT
+ TEInstallHomeCacheCompat();
+#endif
  TEInstallVideoCountHook();
+ TEInstallVideoConfigCompat();TEInstallAutoplayCompat();TEInstallTextMeasureCompat();
 #if TE_DIAGNOSTIC_PROBES
  TEInstallPollNativeDiagnostics();
  TEInstallQuoteDiagnostics();
@@ -284,6 +301,9 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{dispatch
  MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
- Log(@"loaded 0.3.7+shima.67 asynchronous logging and reduced drawing probes");
+ Log(@"loaded 0.3.7+shima.95 settings startup readiness");
+#ifdef TE_SCROLL_FRAME_PROBE
+ TEInstallScrollProbeControl();
+#endif
 });}}
 #endif

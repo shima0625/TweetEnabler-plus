@@ -6,3 +6,5 @@
 build/
 package/
 native-tests
+.venv/
+__pycache__/

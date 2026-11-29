@@ -1,4 +1,4 @@
-# Twitter 7.29.1 API解析台帳
+# Twitter 7.29.1 APIリクエストクラス一覧
 
 270 requestクラス候補の静的解析結果（abstract/helperを含む）。経路対応と実機動作確認は別。空欄のパスは未解決。
 

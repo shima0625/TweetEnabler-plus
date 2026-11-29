@@ -84,6 +84,7 @@ static void TEAbsorbNativeVideoStats(id value,NSUInteger depth){
 static unsigned long long (*TEOriginalVideoCount)(id,SEL);
 static unsigned long long TENativeVideoCount(id media,SEL command){
  unsigned long long original=TEOriginalVideoCount(media,command);if(original)return original;
+ pthread_mutex_lock(&TEVideoLock);BOOL available=TEVideoCounts.count>0;pthread_mutex_unlock(&TEVideoLock);if(!available)return original;
  id poster=((id(*)(id,SEL))objc_msgSend)(media,sel_registerName("mediaURL"));
  NSNumber *count=TECachedVideoCount(poster);return count?count.unsignedLongLongValue:original;
 }
