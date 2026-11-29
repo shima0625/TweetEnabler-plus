@@ -2,15 +2,26 @@
 // Request construction reconstructed from upstream 0x12598 and 0x2025c.
 // Original author: himais0giiiin (MIT).
 #import <Foundation/Foundation.h>
+#import <Security/Security.h>
 #import "OperationData.h"
 #import "RequestMetadata.h"
 #import "WebSessionInput.h"
 static NSString *const TEStandaloneWebBearer=@"Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA";
 static NSString *TEStandaloneEncode(NSString *value){return [value stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet characterSetWithCharactersInString:@"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"]];}
-static BOOL TEStandaloneSafeHeaderValue(id value){return [value isKindOfClass:NSString.class]&&[value length]&&[value length]<=4096&&[value rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@";\r\n"]].location==NSNotFound;}
+static BOOL TEStandaloneSafeHeaderValue(id value){
+ if(![value isKindOfClass:NSString.class]||![value length]||[value length]>4096)return NO;
+ for(NSUInteger i=0;i<[value length];i++){unichar c=[value characterAtIndex:i];if(c<0x21||c>0x7e||c==34||c==44||c==59||c==92)return NO;}return YES;
+}
+
 static BOOL TEStandaloneApplyWebSession(NSMutableURLRequest *request,NSDictionary *session){
  NSString *token=session[@"auth_token"],*csrf=session[@"ct0"];
- if(!TEWebAuthTokenShape(token)||!TEStandaloneSafeHeaderValue(csrf))return NO;
+ if(!TEWebAuthTokenShape(token))return NO;
+ // Upstream 0x12598 supplies a per-request nonce for older records without ct0.
+ if(!csrf||([csrf isKindOfClass:NSString.class]&&!csrf.length)){
+  unsigned char bytes[16];if(SecRandomCopyBytes(kSecRandomDefault,sizeof(bytes),bytes)!=errSecSuccess)return NO;
+  NSMutableString *nonce=[NSMutableString new];for(NSUInteger i=0;i<sizeof(bytes);i++)[nonce appendFormat:@"%02x",bytes[i]];csrf=nonce;
+ }
+ if(!TEStandaloneSafeHeaderValue(csrf))return NO;
  request.HTTPShouldHandleCookies=NO;
  [request setValue:TEStandaloneWebBearer forHTTPHeaderField:@"Authorization"];
  [request setValue:[NSString stringWithFormat:@"auth_token=%@; ct0=%@",token,csrf]forHTTPHeaderField:@"Cookie"];
@@ -35,7 +46,9 @@ static NSMutableURLRequest *TEStandaloneGraphQLRequest(NSURLRequest *original,NS
  NSCharacterSet *allowed=[NSCharacterSet characterSetWithCharactersInString:@"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"];
  if([queryId length]>128||[queryId rangeOfCharacterFromSet:allowed.invertedSet].location!=NSNotFound)return nil;
  NSString *url=[NSString stringWithFormat:@"https://x.com/i/api/graphql/%@/%@",queryId,operation];
- NSMutableDictionary *payload=[@{@"variables":variables,@"features":TEUpstreamFeatures(preferences),@"fieldToggles":TEUpstreamFieldToggles()}mutableCopy];
+ NSDictionary *features=TEUpstreamFeatures(preferences);
+ if([operation isEqual:@"TweetResultByRestId"]&&[preferences[@"show_features"]isKindOfClass:NSString.class]){id override=[NSJSONSerialization JSONObjectWithData:[preferences[@"show_features"]dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];if([override isKindOfClass:NSDictionary.class])features=override;}
+ NSMutableDictionary *payload=[@{@"variables":variables,@"features":features,@"fieldToggles":TEUpstreamFieldToggles()}mutableCopy];
  NSMutableURLRequest *request=original?[original mutableCopy]:[NSMutableURLRequest new];request.HTTPBodyStream=nil;request.HTTPBody=nil;[NSURLProtocol removePropertyForKey:TEStandaloneOriginalBodyKey inRequest:request];[NSURLProtocol removePropertyForKey:TEStandaloneOriginalFileKey inRequest:request];
  [request setValue:nil forHTTPHeaderField:@"Content-Length"];[request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
  if(mutation){payload[@"queryId"]=queryId;request.HTTPMethod=@"POST";request.HTTPBody=[NSJSONSerialization dataWithJSONObject:payload options:0 error:NULL];if(!request.HTTPBody)return nil;[request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];}

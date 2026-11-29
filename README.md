@@ -25,27 +25,27 @@ Twitter for iPhone 7.29.1を現在のXへ接続するTweakです。TweetEnabler 
 |項目|内容|
 |---|---|
 |Twitter|7.29.1|
-|復元元|TweetEnabler 0.3.7|
+|ベース|TweetEnabler 0.3.7|
 |必要な環境|脱獄済みiOS 9以降、Cydia Substrate|
 |実機テスト環境|iPhone 5s / iOS 10.3.3|
 |ビルド対象|armv7 / arm64|
-|単体版の検証ビルド|`0.4.0+dev.3`|
+|公開版|`0.3.7+shima.96`|
 
 iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み込みに時間がかかったり、スクロール中に引っかかったりする場合があります。
 
 ## インストール
 
-下記の手順で作成したdebを端末へ転送し、端末のターミナルでインストールします。
+[Releases](https://github.com/shima0625/TweetEnabler-plus/releases)からdebをダウンロードして端末へ転送し、端末のターミナルでインストールします。
 
 ```sh
 dpkg -i /path/to/generated.deb
 ```
 
-`/path/to/generated.deb`を実際のパスへ置き換え、インストール後にTwitterを開き直してください。更新前のdebは元の版へ戻す際に使うため保管しておきます。
+`/path/to/generated.deb`を実際のパスへ置き換え、インストール後にTwitterを開き直してください。更新前のdebも保管しておくと、以前の版へ戻せます。
 
 ## ソースからビルドする
 
-`src/`からTweak全体をビルドします。元TweetEnablerのdebを用意する必要はありません。生成されるパッケージには、ソースから作った`TweetEnablerPlus.dylib`が入ります。
+`src/`からTweak全体をビルドします。ビルドに必要な実装はすべてリポジトリに含まれています。生成されるパッケージには、ソースから作った`TweetEnablerPlus.dylib`が入ります。
 
 LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。
 
@@ -72,7 +72,7 @@ python scripts/package.py --output-dir build/package-output
 |場所|内容|
 |---|---|
 |`src/`|Tweak本体と互換処理のObjective-C実装|
-|`src/standalone/`|元Tweakの解析から復元した通信・認証・データ変換|
+|`src/standalone/`|通信・認証・データ変換の実装|
 |`tests/`|互換処理の回帰テスト|
 |`scripts/`|ビルド・テスト用ビルド・deb生成|
 |`docs/`|APIの仕様、互換性、性能、参考資料|
@@ -90,6 +90,6 @@ APIの接続先、パラメーター、旧形式への変換方法は[API互換�
 
 ## 作者・ライセンス
 
-元TweetEnablerの作者はhimais0giiiinです。TweetEnabler+ではその0.3.7から復元した通信処理と独自の互換修正を組み合わせています。
+TweetEnablerの作者はhimais0giiiinです。TweetEnabler+ではその0.3.7から復元した通信処理と独自の互換修正を組み合わせています。
 
-本リポジトリのソースはMITライセンスです。元TweetEnablerの配布説明にもMITの記載があります。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)を参照してください。各コードにはそれぞれのライセンスが適用されます。
+本リポジトリのソースはMITライセンスです。TweetEnablerの配布説明にもMITの記載があります。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)を参照してください。各コードにはそれぞれのライセンスが適用されます。

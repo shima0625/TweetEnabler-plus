@@ -1,0 +1,34 @@
+#pragma once
+// Independently transcribed from upstream ARM64 0x21968 and 0x1337c.
+// Query IDs must stay paired with their operation and preference key.
+// This fixture is not generated from the reconstructed implementation.
+static NSArray *TEUpstreamContractFixtures(void){return @[
+ @[@"Viewer",@"viewer_query_id",@"TpQxQtWMTMnIAMPlMGMqNw"],
+ @[@"HomeTimeline",@"home_query_id",@"KmJCeZ__ef1fNos7tKN_fg"],
+ @[@"HomeLatestTimeline",@"home_latest_query_id",@"IVA5BUbeYPTrpYekQH7jiA"],
+ @[@"TweetResultByRestId",@"show_query_id",@"U8lc5aomF5krJzZ9vJ9wxg"],
+ @[@"TweetDetail",@"tweet_detail_query_id",@"dQDdKtt882nl-Km98FJGSQ"],
+ @[@"UserByRestId",@"user_rest_query_id",@"mxaYWwt52eAb6OAzYHMVzg"],
+ @[@"UserByScreenName",@"user_screen_query_id",@"AMIBMjtxEEATh4z8V9GtRg"],
+ @[@"UsersByRestIds",@"users_rest_query_id",@"ubfbnAM4qTlMTOYleYhXSg"],
+ @[@"UsersByScreenNames",@"users_screen_query_id",@"cACg_kWQkzNQ74lcK5rksQ"],
+ @[@"UserTweets",@"user_tweets_query_id",@"D6z-FJI2pKuwEeYYxVIGbg"],
+ @[@"UserTweetsAndReplies",@"user_replies_query_id",@"FmuxExUC21Xn_C2NwtX5sQ"],
+ @[@"UserRepliesTimeline",@"user_replies_web_query_id",@"fpl-c0_APDI3nZ1CeeBMbg"],
+ @[@"UserMedia",@"user_media_query_id",@"iTSlWbsmD00dAE7Sk9xvIw"],
+ @[@"Likes",@"likes_query_id",@"ZjyvI1V9gajq5eclHCObzA"],
+ @[@"SearchTimeline",@"search_query_id",@"vLHjqbDv7TPFMBkIIO1nOA"],
+ @[@"Bookmarks",@"bookmarks_query_id",@"fjf5b5Lu82lYMSBRhppK2g"],
+ @[@"NotificationsTimeline",@"notifications_query_id",@"XANkUc-HLIcCl8q85rGC2A"],
+ @[@"CreateTweet",@"query_id",@"l4hk8uVGvR-a8kzQ4nOhPA"],
+ @[@"CreateNoteTweet",@"note_tweet_query_id",@"seOZkIS8AysCGfPo6yYPVA"],
+ @[@"DeleteTweet",@"delete_query_id",@"nxpZCY2K-I6QoFHAHeojFQ"],
+ @[@"FavoriteTweet",@"favorite_query_id",@"lI07N6Otwv1PhnEgXILM7A"],
+ @[@"UnfavoriteTweet",@"unfavorite_query_id",@"ZYKSe-w7KEslx3JhSIk5LA"],
+ @[@"CreateRetweet",@"retweet_query_id",@"mbRO74GrOvSfRcJnlMapnQ"],
+ @[@"DeleteRetweet",@"unretweet_query_id",@"ZyZigVsNiFO6v1dEks1eWg"],
+ @[@"CreateBookmark",@"bookmark_add_query_id",@"aoDbu3RHznuiSkQ9aNM67Q"],
+ @[@"DeleteBookmark",@"bookmark_remove_query_id",@"Wlmlj2-xzyS1GN3a6cj-mQ"],
+ @[@"PinTweet",@"pin_query_id",@"VIHsNu89pK-kW35JpHq7Xw"],
+ @[@"UnpinTweet",@"unpin_query_id",@"BhKei844ypCyLYCg0nwigw"],
+];}

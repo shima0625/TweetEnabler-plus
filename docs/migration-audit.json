@@ -1,0 +1,252 @@
+{
+  "source_version": "0.3.7+shima.96",
+  "review_scope": "Reconstructed core transport and packaging; this is not an assertion that every external X API has been tested.",
+  "upstream_version": "0.3.7",
+  "decompiled_functions_available": 147,
+  "scopes": {
+    "OperationData.h": "All 28 operation/preference/queryId bindings checked against independent fixtures transcribed from upstream 0x21968/0x1337c.",
+    "LegacyPlan.h": "Route-to-operation branches, profile booleans, pagination requestContext, mutation fields and media/reply attachment fields compared with upstream 0x21968.",
+    "GraphQLRequest.h": "GET/POST encoding, original body/file metadata removal, session headers and per-operation show_features compared with upstream 0x12598/0x1337c/0x2025c.",
+    "LegacyResponse.h": "Response paths compared with upstream 0xb9b8; all 28 operation response fixtures added, including empty/error envelopes and actual legacy user/tweet normalization.",
+    "TimelineResponse.h": "Item/module/cursor forms, sorting, duplicate handling, AddToModule and recommendation exclusion reviewed against upstream 0x199e8/0x1d214/0x1f228.",
+    "LegacyProtocol.h": "Cancellation, duplicate callbacks, account identity, login save errors and response-cookie refresh compared with upstream 0x58b8/0x6c84/0x7788/0x137fc/0x1628c.",
+    "WebSessionInput.h": "Input shapes, whitespace/quotes, cookie field extraction and exact auth token validation compared with upstream 0x16d3c/0x2b4d0/0x2b900.",
+    "WebSessionStore.h": "Service/account queries, no cross-account fallback, save status and stored schema checked against upstream 0x7788/0x14120.",
+    "LoginResponse.h": "Viewer identity and legacy OAuth response fields compared with upstream 0x1628c; cookie header extraction compared with 0x74dc.",
+    "FeatureOverrides.h": "Notification/profile flags and typed runtime hooks compared with upstream 0x2bfdc/0x2c350.",
+    "LegacyRoutes.h": "25 route categories compared with upstream 0x2a218, including body/query identifiers and passthrough domains.",
+    "RequestMetadata.h": "Per-request body/file lifetime replaces upstream global request context table and temporary JSON upload files.",
+    "ValueChecks.h": "Numeric ID boundary and type validation reviewed for old-model conversions."
+  },
+  "operation_bindings": [
+    {
+      "operation": "Viewer",
+      "preference_key": "viewer_query_id",
+      "query_id": "TpQxQtWMTMnIAMPlMGMqNw"
+    },
+    {
+      "operation": "HomeTimeline",
+      "preference_key": "home_query_id",
+      "query_id": "KmJCeZ__ef1fNos7tKN_fg"
+    },
+    {
+      "operation": "HomeLatestTimeline",
+      "preference_key": "home_latest_query_id",
+      "query_id": "IVA5BUbeYPTrpYekQH7jiA"
+    },
+    {
+      "operation": "TweetResultByRestId",
+      "preference_key": "show_query_id",
+      "query_id": "U8lc5aomF5krJzZ9vJ9wxg"
+    },
+    {
+      "operation": "TweetDetail",
+      "preference_key": "tweet_detail_query_id",
+      "query_id": "dQDdKtt882nl-Km98FJGSQ"
+    },
+    {
+      "operation": "UserByRestId",
+      "preference_key": "user_rest_query_id",
+      "query_id": "mxaYWwt52eAb6OAzYHMVzg"
+    },
+    {
+      "operation": "UserByScreenName",
+      "preference_key": "user_screen_query_id",
+      "query_id": "AMIBMjtxEEATh4z8V9GtRg"
+    },
+    {
+      "operation": "UsersByRestIds",
+      "preference_key": "users_rest_query_id",
+      "query_id": "ubfbnAM4qTlMTOYleYhXSg"
+    },
+    {
+      "operation": "UsersByScreenNames",
+      "preference_key": "users_screen_query_id",
+      "query_id": "cACg_kWQkzNQ74lcK5rksQ"
+    },
+    {
+      "operation": "UserTweets",
+      "preference_key": "user_tweets_query_id",
+      "query_id": "D6z-FJI2pKuwEeYYxVIGbg"
+    },
+    {
+      "operation": "UserTweetsAndReplies",
+      "preference_key": "user_replies_query_id",
+      "query_id": "FmuxExUC21Xn_C2NwtX5sQ"
+    },
+    {
+      "operation": "UserRepliesTimeline",
+      "preference_key": "user_replies_web_query_id",
+      "query_id": "fpl-c0_APDI3nZ1CeeBMbg"
+    },
+    {
+      "operation": "UserMedia",
+      "preference_key": "user_media_query_id",
+      "query_id": "iTSlWbsmD00dAE7Sk9xvIw"
+    },
+    {
+      "operation": "Likes",
+      "preference_key": "likes_query_id",
+      "query_id": "ZjyvI1V9gajq5eclHCObzA"
+    },
+    {
+      "operation": "SearchTimeline",
+      "preference_key": "search_query_id",
+      "query_id": "vLHjqbDv7TPFMBkIIO1nOA"
+    },
+    {
+      "operation": "Bookmarks",
+      "preference_key": "bookmarks_query_id",
+      "query_id": "fjf5b5Lu82lYMSBRhppK2g"
+    },
+    {
+      "operation": "NotificationsTimeline",
+      "preference_key": "notifications_query_id",
+      "query_id": "XANkUc-HLIcCl8q85rGC2A"
+    },
+    {
+      "operation": "CreateTweet",
+      "preference_key": "query_id",
+      "query_id": "l4hk8uVGvR-a8kzQ4nOhPA"
+    },
+    {
+      "operation": "CreateNoteTweet",
+      "preference_key": "note_tweet_query_id",
+      "query_id": "seOZkIS8AysCGfPo6yYPVA"
+    },
+    {
+      "operation": "DeleteTweet",
+      "preference_key": "delete_query_id",
+      "query_id": "nxpZCY2K-I6QoFHAHeojFQ"
+    },
+    {
+      "operation": "FavoriteTweet",
+      "preference_key": "favorite_query_id",
+      "query_id": "lI07N6Otwv1PhnEgXILM7A"
+    },
+    {
+      "operation": "UnfavoriteTweet",
+      "preference_key": "unfavorite_query_id",
+      "query_id": "ZYKSe-w7KEslx3JhSIk5LA"
+    },
+    {
+      "operation": "CreateRetweet",
+      "preference_key": "retweet_query_id",
+      "query_id": "mbRO74GrOvSfRcJnlMapnQ"
+    },
+    {
+      "operation": "DeleteRetweet",
+      "preference_key": "unretweet_query_id",
+      "query_id": "ZyZigVsNiFO6v1dEks1eWg"
+    },
+    {
+      "operation": "CreateBookmark",
+      "preference_key": "bookmark_add_query_id",
+      "query_id": "aoDbu3RHznuiSkQ9aNM67Q"
+    },
+    {
+      "operation": "DeleteBookmark",
+      "preference_key": "bookmark_remove_query_id",
+      "query_id": "Wlmlj2-xzyS1GN3a6cj-mQ"
+    },
+    {
+      "operation": "PinTweet",
+      "preference_key": "pin_query_id",
+      "query_id": "VIHsNu89pK-kW35JpHq7Xw"
+    },
+    {
+      "operation": "UnpinTweet",
+      "preference_key": "unpin_query_id",
+      "query_id": "BhKei844ypCyLYCg0nwigw"
+    }
+  ],
+  "findings": [
+    {
+      "id": "profile-contracts",
+      "change": "Corrected three swapped operation queryIds and restored profile withCommunity/QuickPromote variables.",
+      "evidence": "0x21968 cases 0xe/0xf/0x10",
+      "verification": "dev.4: UserTweets200 and UserRepliesTimeline200; screen results confirmed by user."
+    },
+    {
+      "id": "recommendations",
+      "change": "Exclude current related-tweet entries/modules from tweet detail; keep actual replies, ShowMore and pagination.",
+      "evidence": "Known related entry prefixes; user preference for original-client UI.",
+      "verification": "dev.7 exclusion, mixed replies, ShowMore and continuation fixture cases passed; package installed."
+    },
+    {
+      "id": "home-pagination",
+      "change": "Use requestContext ptr when a cursor is present.",
+      "evidence": "0x21968 LAB_00027a30",
+      "verification": "dev.7 input fixtures passed."
+    },
+    {
+      "id": "retweet-cancel",
+      "change": "Restore dark_request=false for DeleteRetweet.",
+      "evidence": "0x21968 mutation branch for enum6/7",
+      "verification": "dev.7 input fixtures passed; no external mutation executed."
+    },
+    {
+      "id": "favorite-ack",
+      "change": "Require string Done before reporting favorite/unfavorite success.",
+      "evidence": "0xb9b8 string type and case-insensitive Done comparison",
+      "verification": "dev.7 invalid acknowledgement fixtures passed."
+    },
+    {
+      "id": "show-features",
+      "change": "Honor valid per-operation show_features JSON.",
+      "evidence": "0x1337c calls 0x1ffe8 with show_features",
+      "verification": "dev.7 input fixtures passed."
+    },
+    {
+      "id": "csrf-refresh",
+      "change": "Persist response ct0 only for the exact current account and matching auth_token; preserve successful operation response if persistence fails.",
+      "evidence": "0x6c84 calls 0x74dc then0x7788; source replacement omitted this path.",
+      "verification": "dev.7 compiled for both architectures; corresponding device fixture cases passed."
+    },
+    {
+      "id": "error-classification",
+      "change": "Invalid request plans return400 with a valid stored session; missing session remains401.",
+      "evidence": "Source replacement previously returned401 for both conditions.",
+      "verification": "dev.7 compiled for both architectures; corresponding device fixture cases passed."
+    },
+    {
+      "id": "input-normalization",
+      "change": "Separate normalized input parsing from exact token validation; reject invalid cookie characters before constructing headers.",
+      "evidence": "Source shape check accepted padded tokens while outgoing headers used the untrimmed value.",
+      "verification": "dev.7 compiled for both architectures; corresponding device fixture cases passed."
+    },
+    {
+      "id": "packaging-source-set",
+      "change": "Reject source files added or removed after compilation, in addition to changed file bytes.",
+      "evidence": "Packaging previously compared only the file names present in the old stamp.",
+      "verification": "Four local Python tests passed."
+    },
+    {
+      "id": "older-session-nonce",
+      "change": "Restore nonce creation when an older valid auth_token record has no ct0; keep Cookie and x-csrf-token identical without mutating the input record.",
+      "evidence": "0x12598 generates16random bytes when supplied ct0 is empty.",
+      "verification": "Missing/empty ct0 and invalid-typed ct0 device fixture cases passed in dev.7."
+    }
+  ],
+  "verified_runtime_build": "0.4.0+dev.7",
+  "last_device_fixture_counts": {
+    "input": 606,
+    "protocol": 246,
+    "existing_compatibility": 1019
+  },
+  "latest_source_runtime_status": "Release 0.3.7+shima.96 retains the installed dev.7 request and response behavior. Only the build version changes. Device logs confirm HomeTimeline, UserTweets, UserRepliesTimeline and Likes HTTP 200 with legacy conversion. The later diagnostic endpoint logging change is excluded.",
+  "test_additions": [
+    "independent bindings for all28operations",
+    "actual legacy normalization for all28response shapes",
+    "response-cookie refresh/account/cancellation cases",
+    "input normalization/cookie boundary cases",
+    "package source-set validation"
+  ],
+  "local_checks": {
+    "operation_bindings": 28,
+    "python_source_set_tests": 4,
+    "python_syntax_files": 5,
+    "objc_lexical_delimiter_files": 16
+  },
+  "installed_build": "0.4.0+dev.7"
+}

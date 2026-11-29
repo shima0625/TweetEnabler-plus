@@ -4,13 +4,14 @@
 #import <Foundation/Foundation.h>
 #import "ValueChecks.h"
 typedef NSDictionary *(*TEStandaloneNormalizer)(id);
+static BOOL TEStandaloneRelatedEntryID(id value){return [value isKindOfClass:NSString.class]&&([value hasPrefix:@"tweetdetailrelatedtweets-"]||[value hasPrefix:@"tweetdetail-related-tweets-"]||[value hasPrefix:@"relatedtweets-"]);}
 static NSDictionary *TEStandaloneDictionary(id value){return [value isKindOfClass:NSDictionary.class]?value:nil;}
 @interface TEStandaloneTimeline : NSObject
 @property(nonatomic,strong) NSMutableDictionary *tweets,*users;
 @property(nonatomic,strong) NSMutableArray *entries,*arrayItems;
 @property(nonatomic,strong) NSMutableSet *seenEntries,*seenItems;
 @property(nonatomic,assign) TEStandaloneNormalizer tweetNormalizer,userNormalizer;
-@property(nonatomic,assign) NSUInteger remaining;
+@property(nonatomic,assign) NSUInteger remaining,modules,relatedModules,independentRows;
 - (NSDictionary *)flattenTweet:(NSDictionary *)tweet depth:(NSUInteger)depth;
 - (NSDictionary *)item:(NSDictionary *)content;
 - (void)entry:(NSDictionary *)entry conversation:(BOOL)conversation;
@@ -56,16 +57,20 @@ static NSDictionary *TEStandaloneDictionary(id value){return [value isKindOfClas
  if(!TEStandaloneDictionary(entry)||!self.remaining)return;
  NSString *ident=entry[@"entryId"],*sort=entry[@"sortIndex"];
  if(![ident isKindOfClass:NSString.class]||[ident hasPrefix:@"promoted-"]||[ident hasPrefix:@"who-to-follow"]||[self.seenEntries containsObject:ident])return;
+ if(conversation&&TEStandaloneRelatedEntryID(ident)){self.relatedModules++;return;}
  NSDictionary *content=TEStandaloneDictionary(entry[@"content"]);if(!content)return;
  NSArray *children=[content[@"items"]isKindOfClass:NSArray.class]?content[@"items"]:nil;
  if(children){
-  BOOL related=[ident hasPrefix:@"tweetdetailrelatedtweets-"]||[ident hasPrefix:@"tweetdetail-related-tweets-"]||[ident hasPrefix:@"relatedtweets-"];
+  BOOL related=TEStandaloneRelatedEntryID(ident);
+  self.modules++;
   BOOL replyThread=conversation&&!related&&([ident hasPrefix:@"conversationthread-"]||[content[@"displayType"]isEqual:@"VerticalConversation"]);
   NSMutableArray *components=[NSMutableArray new];NSDictionary *showMore=nil;NSUInteger ordinal=0;
   for(id row in children){if(!self.remaining)break;NSDictionary *child=TEStandaloneDictionary(row),*wrapper=TEStandaloneDictionary(child[@"item"]),*item=[self item:TEStandaloneDictionary(wrapper[@"itemContent"])];if(!item)continue;
    NSDictionary *cursor=item[@"operation"][@"cursor"];
    if(replyThread){if(cursor){showMore=cursor;continue;}NSDictionary *tweet=item[@"item"][@"content"][@"tweet"];if(tweet)[components addObject:@{@"conversationTweetComponent":@{@"tweet":tweet}}];}
-   else {NSString *childID=[child[@"entryId"]isKindOfClass:NSString.class]?child[@"entryId"]:[ident stringByAppendingFormat:@"-%lu",(unsigned long)ordinal];NSString *childSort=TEStandaloneIdentifier(child[@"sortIndex"])?child[@"sortIndex"]:TEStandaloneIdentifier(sort)?[[[NSDecimalNumber decimalNumberWithString:sort]decimalNumberBySubtracting:[NSDecimalNumber decimalNumberWithMantissa:ordinal exponent:0 isNegative:NO]]stringValue]:@"0";[self.entries addObject:@{@"entryId":childID,@"sortIndex":childSort,@"content":item}];}
+   else {NSString *childID=[child[@"entryId"]isKindOfClass:NSString.class]?child[@"entryId"]:[ident stringByAppendingFormat:@"-%lu",(unsigned long)ordinal];NSString *childSort=TEStandaloneIdentifier(child[@"sortIndex"])?child[@"sortIndex"]:TEStandaloneIdentifier(sort)?[[[NSDecimalNumber decimalNumberWithString:sort]decimalNumberBySubtracting:[NSDecimalNumber decimalNumberWithMantissa:ordinal exponent:0 isNegative:NO]]stringValue]:@"0";NSDictionary *tweet=item[@"item"][@"content"][@"tweet"];
+    if(conversation&&tweet){self.independentRows++;childID=[@"conversationthread-independent-"stringByAppendingString:tweet[@"id"]];item=@{@"item":@{@"content":@{@"conversationThread":@{@"conversationComponents":@[@{@"conversationTweetComponent":@{@"tweet":tweet}}]}}}};}
+    [self.entries addObject:@{@"entryId":childID,@"sortIndex":childSort,@"content":item}];}
    ordinal++;
   }
   if(replyThread&&components.count){NSMutableDictionary *thread=[@{@"conversationComponents":components}mutableCopy];if(showMore)thread[@"showMoreCursor"]=showMore;[self.entries addObject:@{@"entryId":ident,@"sortIndex":sort?:@"0",@"content":@{@"item":@{@"content":@{@"conversationThread":thread}}}}];}

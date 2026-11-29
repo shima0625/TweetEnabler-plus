@@ -14,8 +14,8 @@ stamp_path=module.parent/'build-source.json'
 if not stamp_path.is_file():raise ValueError('Missing source build stamp; run scripts/build.sh')
 build_stamp=json.loads(stamp_path.read_text(encoding='utf8'))
 if build_stamp['module_sha256']!=hashlib.sha256(module.read_bytes()).hexdigest():raise ValueError('Module differs from completed build stamp')
-for name,sha in build_stamp['source_sha256'].items():
- if hashlib.sha256((base/name).read_bytes()).hexdigest()!=sha:raise ValueError('Source changed after build: '+name)
+from build_sources import verify_compiled_sources
+verify_compiled_sources(base,build_stamp['source_sha256'])
 compiled=lief.MachO.parse(str(module))
 if len(compiled)!=2 or {str(b.header.cpu_type) for b in compiled}!={'CPU_TYPE.ARM','CPU_TYPE.ARM64'}:raise ValueError('Expected armv7 and arm64 module')
 for binary in compiled:

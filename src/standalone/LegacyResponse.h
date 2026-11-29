@@ -22,7 +22,7 @@ static id TEStandaloneLegacyResponse(id response,TEStandalonePlan *plan,TEStanda
  if([@[@"FavoriteTweet",@"UnfavoriteTweet"]containsObject:op]){
   BOOL favorite=[op isEqual:@"FavoriteTweet"];id acknowledgement=data[favorite?@"favorite_tweet":@"unfavorite_tweet"];
   if(!acknowledgement||acknowledgement==NSNull.null||!TEStandaloneIdentifier(plan.identifier))return nil;
-  if([acknowledgement isKindOfClass:NSString.class]&&[acknowledgement caseInsensitiveCompare:@"Done"]!=NSOrderedSame)return nil;
+  if(![acknowledgement isKindOfClass:NSString.class]||[acknowledgement caseInsensitiveCompare:@"Done"]!=NSOrderedSame)return nil;
   return @{@"id_str":plan.identifier,@"id":@([plan.identifier longLongValue]),@"favorited":@(favorite)};
  }
  if([op isEqual:@"DeleteTweet"]){if(!data[@"delete_tweet"]||data[@"delete_tweet"]==NSNull.null||!TEStandaloneIdentifier(plan.identifier))return nil;return @{@"id_str":plan.identifier,@"id":@([plan.identifier longLongValue]),@"text":@""};}
@@ -38,6 +38,9 @@ static id TEStandaloneLegacyResponse(id response,TEStandalonePlan *plan,TEStanda
  if(![instructions isKindOfClass:NSArray.class])return nil;
  TEStandaloneTimeline *timeline=[TEStandaloneTimeline new];timeline.userNormalizer=userNormalizer;timeline.tweetNormalizer=tweetNormalizer;
  id result=[timeline convert:instructions timeline:plan.timeline asArray:plan.asArray conversation:conversation];
+#if defined(TE_INDEPENDENT_BUILD)
+ if(conversation)Log([NSString stringWithFormat:@"detail-layout modules=%lu dropped_related=%lu independent=%lu entries=%lu",(unsigned long)timeline.modules,(unsigned long)timeline.relatedModules,(unsigned long)timeline.independentRows,(unsigned long)timeline.entries.count]);
+#endif
  if([op isEqual:@"SearchTimeline"]&&plan.asArray)return @{@"statuses":result?:@[],@"search_metadata":@{@"count":@([result count])}};
  return result;
 }

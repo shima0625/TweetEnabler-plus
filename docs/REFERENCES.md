@@ -4,8 +4,8 @@
 
 |出典|参照箇所・用途|
 |---|---|
-|[元TweetEnablerの配布説明](https://cydia.himais0giiiin.com/depictions/com.himais0giiiin.twenabler.html)|対象バージョン、作者、MIT表記、元GitHubへの案内|
-|[元GitHubの案内先](https://github.com/himais0giiiin/TweetEnabler)|配布説明の参照先。元ソースの公開先として案内されているURL|
+|[TweetEnablerの配布説明](https://cydia.himais0giiiin.com/depictions/com.himais0giiiin.twenabler.html)|対象バージョン、作者、MIT表記、GitHubへの案内|
+|[TweetEnablerのGitHub](https://github.com/himais0giiiin/TweetEnabler)|配布説明の参照先。ソースの公開先として紹介されているURL|
 |[NeoFreeBird WebCreateTweet](https://github.com/NeoFreeBird/app/blob/af737e70cbcb0acec28b169f874ec2cbf13434ca/src/Hooks/WebCreateTweet/WebCreateTweet.m)|公開native-client Bearerとweb認証の組み合わせの調査|
 |[twikit v11 client](https://github.com/d60/twikit/blob/main/twikit/client/v11.py)|guideの現行パラメーター、トレンド候補の調査|
 |[twscrape api.py](https://github.com/vladkens/twscrape/blob/main/twscrape/api.py)|ListLatestTweetsTimeline、ListMembersのqueryId、variables、Boolean features|

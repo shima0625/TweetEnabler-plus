@@ -8,13 +8,13 @@ static NSString *TEWebCookieInputValue(NSString *input,NSString *name){
  NSString *prefix=[name stringByAppendingString:@"="];
  for(NSString *piece in [input componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@";,"]]){
   NSString *part=[piece stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-  if([part hasPrefix:prefix]){NSString *value=[[part substringFromIndex:prefix.length]stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"\"'"]];if(value.length)return value;}
+  if([part hasPrefix:prefix]){NSString *value=[[part substringFromIndex:prefix.length]stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];value=[value stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"\"'"]];value=[value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];if(value.length)return value;}
  }
  return nil;
 }
 static BOOL TEWebAuthTokenShape(id input){
  if(![input isKindOfClass:NSString.class])return NO;
- NSString *token=[input stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+ NSString *token=input;
  return token.length>=32&&token.length<=64&&[token rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"].invertedSet].location==NSNotFound;
 }
 static NSDictionary *TEWebSessionInput(id input){

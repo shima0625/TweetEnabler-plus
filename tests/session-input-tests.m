@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import "UpstreamOperationContracts.h"
 #import "standalone/WebSessionInput.h"
 #import "standalone/LegacyRoutes.h"
 #import "standalone/WebSessionStore.h"
@@ -76,7 +77,7 @@ int main(){@autoreleasepool{
  check(!TEStandaloneGraphQLRequest(original,@"Unknown",@{},@{},session,NO));
  check(!TEStandaloneGraphQLRequest(original,@"Viewer",@{},@{@"viewer_query_id":@"../../bad"},session,NO));
  check(!TEStandaloneGraphQLRequest(original,@"Viewer",@{},@{},@{@"auth_token":valid,@"ct0":@"bad;header"},NO));
- check(!TEStandaloneGraphQLRequest(original,@"Viewer",@{},@{},@{@"auth_token":valid},NO));
+ check(TEStandaloneGraphQLRequest(original,@"Viewer",@{},@{},@{@"auth_token":valid},NO)!=nil);
 
  NSDictionary *author=@{@"id_str":@"22",@"id":@22,@"screen_name":@"fixture"};
  NSDictionary *child=@{@"id_str":@"33",@"full_text":@"quote",@"user":author};
@@ -149,17 +150,17 @@ int main(){@autoreleasepool{
  NSDictionary *second=@{@"id_str":@"77",@"full_text":@"independent",@"user":author};
  NSDictionary *recommendations=@{@"entryId":@"tweetdetailrelatedtweets-fixture",@"sortIndex":@"999",@"content":@{@"displayType":@"Vertical",@"items":@[@{@"entryId":@"related-44",@"item":@{@"itemContent":entry[@"content"][@"itemContent"]}},@{@"entryId":@"related-77",@"item":@{@"itemContent":@{@"tweet_results":@{@"result":second}}}}]}};
  [related convert:@[@{@"entries":@[recommendations]}]timeline:@"Conversation-44" asArray:NO conversation:YES];
- check(related.entries.count==2);for(NSDictionary *row in related.entries){check(row[@"content"][@"item"][@"content"][@"conversationThread"]==nil);check(row[@"content"][@"item"][@"content"][@"tweet"]!=nil);}
+ check(related.entries.count==0&&related.tweets.count==0&&related.users.count==0);check(related.relatedModules==1&&related.independentRows==0);
 
  TEStandaloneTimeline *relatedConversation=[TEStandaloneTimeline new];relatedConversation.tweetNormalizer=normalizeFixture;relatedConversation.userNormalizer=normalizeFixture;
  NSMutableDictionary *relatedContainer=[recommendations[@"content"]mutableCopy];relatedContainer[@"displayType"]=@"VerticalConversation";NSMutableDictionary *relatedEntry=[recommendations mutableCopy];relatedEntry[@"content"]=relatedContainer;
- [relatedConversation convert:@[@{@"entries":@[relatedEntry]}]timeline:@"Conversation-44" asArray:NO conversation:YES];check(relatedConversation.entries.count==2);
+ [relatedConversation convert:@[@{@"entries":@[relatedEntry]}]timeline:@"Conversation-44" asArray:NO conversation:YES];check(relatedConversation.entries.count==0);
  TEStandaloneTimeline *continuation=[TEStandaloneTimeline new];continuation.tweetNormalizer=normalizeFixture;continuation.userNormalizer=normalizeFixture;
  NSDictionary *more=@{@"type":@"TimelineAddToModule",@"moduleEntryId":@"conversationthread-next",@"moduleItems":module[@"content"][@"items"]};
  [continuation convert:@[more]timeline:@"Conversation-44" asArray:NO conversation:YES];check(continuation.entries.count==1);check([continuation.entries[0][@"content"][@"item"][@"content"][@"conversationThread"][@"conversationComponents"]count]==1);check(continuation.tweets.count==2);
  TEStandaloneTimeline *relatedMore=[TEStandaloneTimeline new];relatedMore.tweetNormalizer=normalizeFixture;relatedMore.userNormalizer=normalizeFixture;
  NSMutableDictionary *moreRelated=[more mutableCopy];moreRelated[@"moduleEntryId"]=@"tweetdetailrelatedtweets-next";moreRelated[@"moduleItems"]=recommendations[@"content"][@"items"];
- [relatedMore convert:@[moreRelated]timeline:@"Conversation-44" asArray:NO conversation:YES];check(relatedMore.entries.count==2);check(relatedMore.entries[0][@"content"][@"item"][@"content"][@"conversationThread"]==nil);
+ [relatedMore convert:@[moreRelated]timeline:@"Conversation-44" asArray:NO conversation:YES];check(relatedMore.entries.count==0&&relatedMore.tweets.count==0);
  TEStandaloneTimeline *mergedThread=[TEStandaloneTimeline new];mergedThread.tweetNormalizer=normalizeFixture;mergedThread.userNormalizer=normalizeFixture;
  NSDictionary *nextItem=@{@"entryId":@"next-77",@"item":@{@"itemContent":@{@"tweet_results":@{@"result":second}}}};
  NSDictionary *nextInstruction=@{@"type":@"TimelineAddToModule",@"moduleEntryId":module[@"entryId"],@"moduleItems":@[nextItem,nextItem]};
@@ -173,5 +174,32 @@ int main(){@autoreleasepool{
  NSMutableURLRequest *pollPost=[legacy mutableCopy];pollPost.HTTPBody=[@"status=&card_uri=card%3A%2F%2F333"dataUsingEncoding:NSUTF8StringEncoding];TEStandalonePlan *pollPlan=TEStandaloneBuildPlan(pollPost,@{},session);NSDictionary *pollBody=[NSJSONSerialization JSONObjectWithData:pollPlan.request.HTTPBody options:0 error:NULL];check([pollBody[@"variables"][@"card_uri"]isEqual:@"card://333"]);
  pollPost.HTTPBody=[@"status=&card_uri=invalid"dataUsingEncoding:NSUTF8StringEncoding];check(!TEStandaloneBuildPlan(pollPost,@{},session));
  check([NSURLProtocol propertyForKey:TEStandaloneOriginalBodyKey inRequest:post.request]==nil);check([NSURLProtocol propertyForKey:TEStandaloneOriginalFileKey inRequest:post.request]==nil);
+ // Verified against upstream 0x21968 cases 0xe, 0xf and 0x10.
+ check([TEUpstreamOperations()[@"UserTweets"][1]isEqual:@"D6z-FJI2pKuwEeYYxVIGbg"]);check([TEUpstreamOperations()[@"UserTweetsAndReplies"][1]isEqual:@"FmuxExUC21Xn_C2NwtX5sQ"]);check([TEUpstreamOperations()[@"UserRepliesTimeline"][1]isEqual:@"fpl-c0_APDI3nZ1CeeBMbg"]);
+ for(NSNumber *replies in @[@NO,@YES]){NSMutableURLRequest *profile=[rest mutableCopy];profile.URL=[NSURL URLWithString:[@"https://api.twitter.com/2/timeline/profile/33.json?include_tweet_replies="stringByAppendingString:replies.boolValue?@"true":@"false"]];TEStandalonePlan *profilePlan=TEStandaloneBuildPlan(profile,@{},session);NSDictionary *vars=TELegacyURLParameters(profilePlan.request.URL);NSDictionary *decoded=[NSJSONSerialization JSONObjectWithData:[vars[@"variables"]dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];check([decoded[@"withCommunity"]boolValue]);check([profilePlan.request.URL.path containsString:replies.boolValue?@"fpl-c0_APDI3nZ1CeeBMbg/UserRepliesTimeline":@"D6z-FJI2pKuwEeYYxVIGbg/UserTweets"]);if(!replies.boolValue)check([decoded[@"withQuickPromoteEligibilityTweetFields"]boolValue]);}
+
+ mutation.operation=@"FavoriteTweet";for(id invalidAck in @[@NO,@1,@{},@[],@"Failed",NSNull.null])check(!TEStandaloneLegacyResponse(@{@"data":@{@"favorite_tweet":invalidAck}},mutation,normalizeFixture,normalizeFixture));
+ for(NSString *cursor in @[@"",@"fixture-next"]){NSMutableURLRequest *home=[legacy mutableCopy];home.HTTPMethod=@"GET";home.HTTPBody=nil;home.URL=[NSURL URLWithString:[@"https://api.twitter.com/1.1/timeline/home_latest.json?cursor="stringByAppendingString:cursor]];TEStandalonePlan *plan=TEStandaloneBuildPlan(home,@{},session);NSDictionary *query=TELegacyURLParameters(plan.request.URL);NSDictionary *vars=[NSJSONSerialization JSONObjectWithData:[query[@"variables"]dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];check([vars[@"requestContext"]isEqual:cursor.length?@"ptr":@"launch"]);}
+ NSMutableURLRequest *unretweet=[legacy mutableCopy];unretweet.URL=[NSURL URLWithString:@"https://api.twitter.com/1.1/statuses/unretweet/44.json"];TEStandalonePlan *undoPlan=TEStandaloneBuildPlan(unretweet,@{},session);NSDictionary *undoBody=[NSJSONSerialization JSONObjectWithData:undoPlan.request.HTTPBody options:0 error:NULL];check([undoBody[@"variables"][@"dark_request"]isEqual:@NO]);check([undoBody[@"variables"][@"source_tweet_id"]isEqual:@"44"]);
+ NSDictionary *showOptions=@{@"show_features":@"{\"fixture_show_feature\":true}",@"features":@"{\"fixture_common_feature\":true}"};NSURLRequest *showRequest=TEStandaloneGraphQLRequest(legacy,@"TweetResultByRestId",@{@"tweetId":@"44"},showOptions,session,NO);NSDictionary *showQuery=TELegacyURLParameters(showRequest.URL);NSDictionary *showFeatures=[NSJSONSerialization JSONObjectWithData:[showQuery[@"features"]dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];check([showFeatures[@"fixture_show_feature"]boolValue]);check(!showFeatures[@"fixture_common_feature"]);
+
+ TEStandaloneTimeline *emptyRelated=[TEStandaloneTimeline new];emptyRelated.tweetNormalizer=normalizeFixture;[emptyRelated convert:@[@{@"entries":@[@{@"entryId":@"tweetdetailrelatedtweets-empty",@"content":@{@"items":@[]}}]}]timeline:@"Conversation-44" asArray:NO conversation:YES];check(emptyRelated.entries.count==0);
+ check([NSJSONSerialization isValidJSONObject:related.entries]);
+
+ mutation.operation=@"UsersByRestIds";NSArray *lookup=TEStandaloneLegacyResponse(@{@"data":@{@"users":@[@{@"result":author},author,NSNull.null]}},mutation,normalizeFixture,normalizeFixture);check(lookup.count==2);check([lookup[0][@"id_str"]isEqual:@"22"]);check(!TEStandaloneLegacyResponse(@{@"data":@{@"users":@{}}},mutation,normalizeFixture,normalizeFixture));
+ TEStandaloneTimeline *mixed=[TEStandaloneTimeline new];mixed.tweetNormalizer=normalizeFixture;mixed.userNormalizer=normalizeFixture;
+ NSDictionary *threadCursor=@{@"entryId":@"thread-more",@"item":@{@"itemContent":@{@"itemType":@"TimelineTimelineCursor",@"cursorType":@"ShowMore",@"value":@"fixture-thread-cursor"}}};
+ NSDictionary *replyModule=@{@"entryId":@"conversationthread-real",@"sortIndex":@"998",@"content":@{@"items":@[nextItem,threadCursor]}};
+ [mixed convert:@[@{@"entries":@[recommendations,entry,replyModule,bottom]}]timeline:@"Conversation-44" asArray:NO conversation:YES];check(mixed.entries.count==3&&mixed.relatedModules==1);check([mixed.entries[1][@"content"][@"item"][@"content"][@"conversationThread"][@"conversationComponents"]count]==1);check([mixed.entries[1][@"content"][@"item"][@"content"][@"conversationThread"][@"showMoreCursor"][@"value"]isEqual:@"fixture-thread-cursor"]);
+ for(NSString *prefix in @[@"tweetdetailrelatedtweets-",@"tweetdetail-related-tweets-",@"relatedtweets-"]){TEStandaloneTimeline *hidden=[TEStandaloneTimeline new];hidden.tweetNormalizer=normalizeFixture;NSMutableDictionary *filtered=[entry mutableCopy];filtered[@"entryId"]=[prefix stringByAppendingString:@"fixture"];[hidden convert:@[@{@"entries":@[filtered]}]timeline:@"Conversation-44" asArray:NO conversation:YES];check(hidden.entries.count==0&&hidden.tweets.count==0);}
+
+ check(TEUpstreamContractFixtures().count==TEUpstreamOperations().count);
+ for(NSArray *contract in TEUpstreamContractFixtures()){check([TEUpstreamOperations()[contract[0]][0]isEqual:contract[1]]);check([TEUpstreamOperations()[contract[0]][1]isEqual:contract[2]]);NSURLRequest *request=TEStandaloneGraphQLRequest(nil,contract[0],@{},@{},session,NO);check([request.URL.path isEqual:[NSString stringWithFormat:@"/i/api/graphql/%@/%@",contract[2],contract[0]]]);}
+
+ check(!TEWebAuthTokenShape([@" "stringByAppendingString:valid]));check([TEWebSessionInput([NSString stringWithFormat:@"auth_token=\" %@ \"; ct0=fixture",valid])[@"auth_token"]isEqual:valid]);
+ check(!TEStandaloneSafeHeaderValue(@"bad header"));check(!TEStandaloneSafeHeaderValue(@"bad\theader"));check(!TEStandaloneSafeHeaderValue(@"bad,header"));check(!TEStandaloneSafeHeaderValue(@"bad\"header"));check(TEStandaloneSafeHeaderValue(@"fixture-ASCII_csrf123"));
+
+ for(id oldCSRF in @[NSNull.null,@""]){NSDictionary *oldSession=oldCSRF==NSNull.null?@{@"auth_token":valid}:@{@"auth_token":valid,@"ct0":oldCSRF};NSMutableURLRequest *restored=TEStandaloneGraphQLRequest(nil,@"Viewer",@{},@{},oldSession,NO);check(restored!=nil);NSString *nonce=[restored valueForHTTPHeaderField:@"x-csrf-token"];check(nonce.length==32&&TEWebAuthTokenShape(nonce));check([TEWebCookieInputValue([restored valueForHTTPHeaderField:@"Cookie"],@"ct0")isEqual:nonce]);check(oldSession[@"ct0"]==oldCSRF||(oldCSRF==NSNull.null&&!oldSession[@"ct0"]));}
+ check(!TEStandaloneGraphQLRequest(nil,@"Viewer",@{},@{},@{@"auth_token":valid,@"ct0":@1},NO));
  printf("PASS %u standalone input, route, session-schema, request, timeline and legacy-plan and response checks; no network or credential access\n",checks);
 }}

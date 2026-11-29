@@ -12,8 +12,8 @@
         "0x0b9b8 TimelineTimelineModule branch calls 0x1f228 without checking displayType",
         "0x1f228 creates conversationThread/conversationComponents"
       ],
-      "change": "Standalone conversion groups only conversationthread-* or VerticalConversation modules. Related tweets become separate rows.",
-      "validation": "Helper tests cover independent related rows, including related modules marked VerticalConversation; tested on iOS10.3.3."
+      "change": "Related-tweet entries and modules from the current API are excluded from tweet detail by project preference. Real reply modules and their continuation cursors are preserved.",
+      "validation": "Device fixture checks cover all known related entry prefixes, AddToModule recommendations and a mixed response containing real replies and ShowMore."
     },
     {
       "issue": "fallback_to_default_account_session",

@@ -22,9 +22,12 @@ static NSDictionary *TEStandalonePreferences(void){
 @property(nonatomic,strong) NSURLSessionDataTask *task;
 @property(nonatomic,strong) NSRecursiveLock *delivery;
 @property(nonatomic,strong) TEStandalonePlan *plan;
-@property(nonatomic,strong) NSDictionary *loginSession;
+@property(nonatomic,strong) NSDictionary *loginSession,*activeSession;
 @property(nonatomic,assign) BOOL stopped,finished,started,resolvingName;
 - (void)te_deliverJSON:(id)object status:(NSInteger)status;
+- (NSDictionary *)te_loadSession;
+- (OSStatus)te_saveSession:(NSDictionary *)session account:(NSString *)account;
+- (void)te_refreshSession:(NSURLResponse *)response;
 - (void)te_startPlan:(NSURLRequest *)request session:(NSDictionary *)session;
 - (void)te_send:(NSURLRequest *)request completion:(void (^)(NSData *,NSURLResponse *,NSError *))completion;
 @end
@@ -35,8 +38,18 @@ static NSDictionary *TEStandalonePreferences(void){
  return TELegacyClassify(request,NULL)==TELegacyLogin||TEStandaloneAccount(request)!=nil;
 }
 + (NSURLRequest *)canonicalRequestForRequest:(NSURLRequest *)request{return request;}
+// Upstream 0x6c84 persists a rotated ct0 from passthrough responses.
+- (void)te_refreshSession:(NSURLResponse *)response {
+ NSString *csrf=TEStandaloneResponseCSRF((id)response),*account=TEStandaloneAccount(self.request);
+ if(!csrf||!account||!self.activeSession)return;
+ NSDictionary *current=[self te_loadSession];
+ if(![current[@"auth_token"]isEqual:self.activeSession[@"auth_token"]]||[current[@"ct0"]isEqual:csrf])return;
+ NSMutableDictionary *updated=[current mutableCopy];updated[@"ct0"]=csrf;OSStatus status=[self te_saveSession:updated account:account];
+ if(status==errSecSuccess)self.activeSession=updated;
+ Log([NSString stringWithFormat:@"standalone-session csrf_refresh status=%d",(int)status]);
+}
 - (void)te_finishData:(NSData *)data response:(NSURLResponse *)response error:(NSError *)error {
- [self.delivery lock];if(self.stopped||self.finished){[self.delivery unlock];return;}self.finished=YES;
+ [self.delivery lock];if(self.stopped||self.finished){[self.delivery unlock];return;}self.finished=YES;if(!error)[self te_refreshSession:response];
  Log([NSString stringWithFormat:@"standalone-result op=%@ status=%ld bytes=%lu transport=%ld",self.plan.operation?:@"Login",(long)([response isKindOfClass:NSHTTPURLResponse.class]?[(NSHTTPURLResponse *)response statusCode]:0),(unsigned long)data.length,(long)error.code]);
  if(error)[self.client URLProtocol:self didFailWithError:error];
  else {
@@ -97,10 +110,10 @@ static NSDictionary *TEStandalonePreferences(void){
 - (instancetype)initWithRequest:(NSURLRequest *)request cachedResponse:(NSCachedURLResponse *)cachedResponse client:(id<NSURLProtocolClient>)client {if((self=[super initWithRequest:request cachedResponse:cachedResponse client:client]))_delivery=[NSRecursiveLock new];return self;}
 - (void)startLoading {
  [self.delivery lock];if(self.stopped||self.finished||self.started){[self.delivery unlock];return;}self.started=YES;
- NSURLSessionConfiguration *configuration=[NSURLSessionConfiguration ephemeralSessionConfiguration];configuration.HTTPCookieStorage=nil;configuration.HTTPShouldSetCookies=NO;configuration.HTTPAdditionalHeaders=@{@"X-TweetEnabler-Internal":@"1"};configuration.timeoutIntervalForRequest=self.request.timeoutInterval;
+ NSURLSessionConfiguration *configuration=[NSURLSessionConfiguration ephemeralSessionConfiguration];configuration.HTTPCookieStorage=nil;configuration.URLCredentialStorage=nil;configuration.HTTPShouldSetCookies=NO;configuration.HTTPAdditionalHeaders=@{@"X-TweetEnabler-Internal":@"1"};configuration.timeoutIntervalForRequest=self.request.timeoutInterval;
  self.transport=[NSURLSession sessionWithConfiguration:configuration delegate:self delegateQueue:nil];
  if(TELegacyClassify(self.request,NULL)==TELegacyLogin){[self te_startLogin];[self.delivery unlock];return;}
- NSDictionary *session=[self te_loadSession];NSString *name=TEStandaloneTimelineScreenName(self.request);
+ NSDictionary *session=[self te_loadSession];self.activeSession=[session copy];NSString *name=TEStandaloneTimelineScreenName(self.request);
  if(!name){[self te_startPlan:self.request session:session];[self.delivery unlock];return;}
  NSMutableURLRequest *lookup=TEStandaloneGraphQLRequest(self.request,@"UserByScreenName",@{@"screen_name":name,@"withGrokTranslatedBio":@NO},TEStandalonePreferences(),session,NO);
  if(!lookup){[self te_failStatus:401 message:@"ログイン情報を確認してください。"];[self.delivery unlock];return;}
@@ -109,20 +122,22 @@ static NSDictionary *TEStandalonePreferences(void){
   TETweetProtocol *owner=reference.owner;if(!owner)return;[owner.delivery lock];if(owner.stopped||owner.finished||!owner.resolvingName){[owner.delivery unlock];return;}owner.resolvingName=NO;
   NSInteger status=[response isKindOfClass:NSHTTPURLResponse.class]?[(NSHTTPURLResponse *)response statusCode]:0;
   if(error||status<200||status>=300){[owner te_finishData:data response:response error:error];[owner.delivery unlock];return;}
+  [owner te_refreshSession:response];
   id json=data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;NSDictionary *user=TEListLegacyUser(TEStandaloneFirst(TEStandaloneAt(json,@"data"),@[@"user.result",@"user_results.result"]));NSString *uid=user[@"id_str"];
   if(!TEStandaloneIdentifier(uid)){[owner te_failStatus:502 message:@"アカウント情報を取得できませんでした。"];[owner.delivery unlock];return;}
   NSMutableURLRequest *resolved=[owner.request mutableCopy];NSURLComponents *url=[NSURLComponents componentsWithURL:resolved.URL resolvingAgainstBaseURL:NO];NSMutableArray *query=[NSMutableArray new];for(NSURLQueryItem *item in url.queryItems)if(![item.name isEqual:@"screen_name"])[query addObject:item];[query addObject:[NSURLQueryItem queryItemWithName:@"user_id" value:uid]];url.queryItems=query;resolved.URL=url.URL;
-  [owner te_startPlan:resolved session:session];[owner.delivery unlock];
+  [owner te_startPlan:resolved session:owner.activeSession?:session];[owner.delivery unlock];
  }];
  [self.delivery unlock];
 }
 - (void)te_startPlan:(NSURLRequest *)request session:(NSDictionary *)session {
- [self.delivery lock];self.plan=TEStandaloneBuildPlan(request,TEStandalonePreferences(),session);
- if(!self.plan){[self te_failStatus:401 message:@"ログイン情報またはリクエストの形式を確認してください。"];[self.delivery unlock];return;}
+ [self.delivery lock];self.activeSession=[session copy];self.plan=TEStandaloneBuildPlan(request,TEStandalonePreferences(),session);
+ if(!self.plan){[self te_failStatus:session?400:401 message:session?@"リクエストの形式を確認してください。":@"ログイン情報を確認してください。"];[self.delivery unlock];return;}
  TEStandaloneProtocolReference *reference=[TEStandaloneProtocolReference new];reference.owner=self;
  [self te_send:self.plan.request completion:^(NSData *data,NSURLResponse *response,NSError *error){
   TETweetProtocol *owner=reference.owner;if(!owner)return;[owner.delivery lock];if(owner.stopped||owner.finished){[owner.delivery unlock];return;}
   NSInteger status=[response isKindOfClass:NSHTTPURLResponse.class]?[(NSHTTPURLResponse *)response statusCode]:0;
+  if(!error&&![owner.plan.operation isEqual:@"WebPassthrough"])[owner te_refreshSession:response];
   if(error||[owner.plan.operation isEqual:@"WebPassthrough"]||status<200||status>=300){[owner te_finishData:data response:response error:error];[owner.delivery unlock];return;}
   id object=data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;
   id legacy=TEStandaloneLegacyResponse(object,owner.plan,TEListLegacyUser,TEListLegacyTweet);

@@ -1,7 +1,7 @@
 // TweetEnabler+ source reconstruction and compatibility module. See LICENSE.
 #import <Foundation/Foundation.h>
 #ifndef TE_BUILD_VERSION
-#define TE_BUILD_VERSION "0.4.0+dev.3"
+#define TE_BUILD_VERSION "0.3.7+shima.96"
 #endif
 #import <objc/runtime.h>
 #import <substrate.h>
