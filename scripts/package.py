@@ -28,11 +28,11 @@ def read_tar(blob,names):
     return result
 
 parser=argparse.ArgumentParser();parser.add_argument('--original-deb',type=pathlib.Path,required=True);parser.add_argument('--output-dir',type=pathlib.Path,default=pathlib.Path('build'));args=parser.parse_args()
-base=pathlib.Path(__file__).resolve().parent
+base=pathlib.Path(__file__).resolve().parent.parent
 version=(base/'VERSION').read_text().strip()
 if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+:~\-]*',version):raise ValueError('Invalid package version')
 module=base/'TETransportFix.dylib'
-if not module.is_file():raise ValueError('Run build.sh first')
+if not module.is_file():raise ValueError('Run scripts/build.sh first')
 compiled=lief.MachO.parse(str(module))
 if {str(binary.header.cpu_type) for binary in compiled}!={'CPU_TYPE.ARM','CPU_TYPE.ARM64'}:raise ValueError('Expected armv7 and arm64 module')
 for binary in compiled:
@@ -66,24 +66,24 @@ with tempfile.TemporaryDirectory(prefix='tweetenabler-package-') as temporary:
     (target/'TweetEnabler.plist').write_bytes(files[prefix+'TweetEnabler.plist'])
     private=root/'Library/Application Support/TweetEnabler';private.mkdir(parents=True)
     shutil.copy2(module,private/'TETransportFix.dylib');shutil.copytree(base/'HeaderRuntime',private/'HeaderRuntime')
-    for source in list(base.glob('*.h'))+[base/'TETransportNative.m',base/'LICENSE',base/'THIRD_PARTY_NOTICES.md',base/'README.md',base/'VERSION']:shutil.copy2(source,private/source.name)
+    for source in list((base/'src').glob('*.h'))+[base/'src/TETransportNative.m',base/'LICENSE',base/'THIRD_PARTY_NOTICES.md',base/'README.md',base/'VERSION']:shutil.copy2(source,private/source.name)
     lines=[]
     for line in ctl.splitlines():
         if line.startswith('Installed-Size:'):continue
         if line.startswith('Version:'):line='Version: '+version
-        if line.startswith('Name:'):line='Name: TweetEnabler (Compatibility)'
+        if line.startswith('Name:'):line='Name: TweetEnabler+'
         if line.startswith('Maintainer:'):line='Maintainer: TweetEnabler Compatibility contributors'
         if line.startswith('Depends:') and 'firmware' not in line:line+=', firmware (>= 9.0)'
         if line.startswith('Description:'):line='Description: Local TweetEnabler 0.3.7 with transport and response compatibility corrections.'
         if line.startswith(('Homepage:','Depiction:','SileoDepiction:')):continue
         lines.append(line)
-    lines.append('Homepage: https://github.com/shima0625/TweetEnabler-Compatibility')
+    lines.append('Homepage: https://github.com/shima0625/TweetEnabler-plus')
     debian=root/'DEBIAN';debian.mkdir();(debian/'control').write_text('\n'.join(lines)+'\n')
     root.chmod(0o755)
     for item in root.rglob('*'):item.chmod(0o755 if item.is_dir() else 0o644)
     result=output/('com.himais0giiiin.twenabler_'+version+'_iphoneos-arm.deb')
     subprocess.run(['dpkg-deb','--root-owner-group','-Zgzip','-b',str(root),str(result)],check=True)
-source_files=sorted(set(list(base.glob('*.h'))+list(base.glob('*.m'))+[base/'VERSION',base/'LICENSE',base/'THIRD_PARTY_NOTICES.md',base/'build.sh',base/'package.py',base/'requirements-build.txt',base/'README.md']+[p for p in (base/'HeaderRuntime').rglob('*') if p.is_file()]))
+source_files=sorted(set(list((base/'src').glob('*.h'))+list((base/'src').glob('*.m'))+list((base/'tests').glob('*.m'))+[base/'VERSION',base/'LICENSE',base/'THIRD_PARTY_NOTICES.md',base/'scripts/build.sh',base/'scripts/build-tests.sh',base/'scripts/package.py',base/'requirements-build.txt',base/'README.md']+[p for p in (base/'HeaderRuntime').rglob('*') if p.is_file()]))
 manifest={'version':version,'architectures':['armv7','arm64'],'minimum_ios':'9.0','package_sha256':hashlib.sha256(result.read_bytes()).hexdigest(),'source_sha256':{str(p.relative_to(base)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files}}
 manifest_path=result.with_suffix('.manifest.json');manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
 print('Both original __text sections unchanged. Package:',result)

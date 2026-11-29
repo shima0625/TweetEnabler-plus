@@ -1,6 +1,8 @@
 # Twitter 7.29.1 APIリクエストクラス一覧
 
-270 requestクラス候補の静的解析結果（abstract/helperを含む）。経路対応と実機動作確認は別。空欄のパスは未解決。
+Twitter 7.29.1から抽出した270のrequestクラス候補です。基底クラスと補助クラスも含まれます。「要解析」はパスやメソッドを追加調査する項目です。各機能の検証範囲は[互換性と動作環境](REMAINING.md)を参照してください。
+
+252クラスでパスまたはテンプレートを取得しています。通常RESTの定義は222パスパターン・233のメソッドとパスの組です。
 
 |クラス|メソッド|base enum|旧パス|
 |---|---|---|---|
@@ -19,7 +21,7 @@
 |TFSTwitterAPIAccountLoginVerificationTemporaryPasswordRequest|POST|1|account/login_verification/temporary_password.json|
 |TFSTwitterAPIAccountPasswordStrengthRequest|POST|1|account/password_strength.json|
 |TFSTwitterAPIAccountPinTweetRequest|POST|1|account/pin_tweet.json|
-|TFSTwitterAPIAccountQRLoginRequest|POST|1|未解決|
+|TFSTwitterAPIAccountQRLoginRequest|POST|1|要解析|
 |TFSTwitterAPIAccountQRLoginSubmitRequest|POST|1|account/qr/submit.json|
 |TFSTwitterAPIAccountQRLoginValidateRequest|POST|1|account/qr/validate.json|
 |TFSTwitterAPIAccountRemoveProfileBannerRequest|POST|1|account/remove_profile_banner.json|
@@ -46,8 +48,8 @@
 |TFSTwitterAPIAmplifyMarketplaceDefaultsRequest|GET|1|amplify/marketplace/defaults.json|
 |TFSTwitterAPIAmplifyMarketplaceVideosPostRequest|POST|1|amplify/marketplace/videos.json|
 |TFSTwitterAPIAmplifyMarketplaceVideosRequest|GET|1|amplify/marketplace/videos.json|
-|TFSTwitterAPIAnonymizeRequest|POST|4|未解決|
-|TFSTwitterAPIAuthorizationStateUpdateRequest|POST|1|未解決|
+|TFSTwitterAPIAnonymizeRequest|POST|4|要解析|
+|TFSTwitterAPIAuthorizationStateUpdateRequest|POST|1|要解析|
 |TFSTwitterAPIBadgeCountRequest|GET|0|2/badge_count/badge_count.json|
 |TFSTwitterAPIBetaTimelinesCustomShowRequest|GET|1|beta/timelines/custom/show.json|
 |TFSTwitterAPIBetaTimelinesTimelineRequest|GET|1|beta/timelines/timeline.json|
@@ -59,9 +61,9 @@
 |TFSTwitterAPIBookmarkEntriesAddRequest|POST|1|bookmark/entries/add.json|
 |TFSTwitterAPIBookmarkEntriesRemoveRequest|POST|1|bookmark/entries/remove.json|
 |TFSTwitterAPIBouncerOptInRequest|POST|1|bouncer/opt_in.json|
-|TFSTwitterAPICallbackRequest|POST|1|未解決|
-|TFSTwitterAPICardsCAPIReadRequest|GET|7|未解決|
-|TFSTwitterAPICardsCAPIWriteRequest|POST|7|未解決|
+|TFSTwitterAPICallbackRequest|POST|1|要解析|
+|TFSTwitterAPICardsCAPIReadRequest|GET|7|要解析|
+|TFSTwitterAPICardsCAPIWriteRequest|POST|7|要解析|
 |TFSTwitterAPICardsCreateRequest|POST|9|cards/create.json|
 |TFSTwitterAPICardsPreviewRequest|POST|9|cards/preview.json|
 |TFSTwitterAPIConConBundleRequest|GET|10|bundle/%@|
@@ -98,7 +100,7 @@
 |TFSTwitterAPIDirectMessageUserUpdatesRequest|GET|1|dm/user_updates.json|
 |TFSTwitterAPIEmailNotificationSettingsRequest|GET|1|strato/column/User/%lld/notifications/emailNotifications|
 |TFSTwitterAPIEmailNotificationSettingsUpdateRequest|POST|1|strato/column/User/%lld/notifications/%@|
-|TFSTwitterAPIEndpointRequest|GET|1|未解決|
+|TFSTwitterAPIEndpointRequest|GET|1|要解析|
 |TFSTwitterAPIFavoritesCreateRequest|POST|1|favorites/create.json|
 |TFSTwitterAPIFavoritesDestroyRequest|POST|1|favorites/destroy.json|
 |TFSTwitterAPIFeedbackDismissRequest|POST|1|feedback/dismiss/%@.json|
@@ -111,7 +113,7 @@
 |TFSTwitterAPIFriendsFollowingListRequest|GET|1|friends/following/list.json|
 |TFSTwitterAPIFriendsIDsRequest|GET|1|friends/ids.json|
 |TFSTwitterAPIFriendsListRequest|GET|1|friends/list.json|
-|TFSTwitterAPIFriendsRequest|未解決|None|未解決|
+|TFSTwitterAPIFriendsRequest|要解析|None|要解析|
 |TFSTwitterAPIFriendshipsAcceptRequest|POST|1|friendships/accept.json|
 |TFSTwitterAPIFriendshipsCancelRequest|POST|1|friendships/cancel.json|
 |TFSTwitterAPIFriendshipsCreateAllRequest|POST|1|friendships/create_all.json|
@@ -127,12 +129,12 @@
 |TFSTwitterAPIGeoPlacePageRequest|GET|1|geo/place_page.json|
 |TFSTwitterAPIGeoPlacesRequest|GET|1|geo/places.json|
 |TFSTwitterAPIGetBroadcastRequest|GET|1|broadcasts/show.json|
-|TFSTwitterAPIGraphQLBaseRequest|POST|0|未解決|
-|TFSTwitterAPIGraphQLUsersShowWithRestIDQueryRequest|POST|0|未解決|
-|TFSTwitterAPIGraphQLUsersShowWithScreenNameQueryRequest|POST|0|未解決|
-|TFSTwitterAPIGraphQLViewerUserQueryRequest|POST|0|未解決|
+|TFSTwitterAPIGraphQLBaseRequest|POST|0|要解析|
+|TFSTwitterAPIGraphQLUsersShowWithRestIDQueryRequest|POST|0|要解析|
+|TFSTwitterAPIGraphQLUsersShowWithScreenNameQueryRequest|POST|0|要解析|
+|TFSTwitterAPIGraphQLViewerUserQueryRequest|POST|0|要解析|
 |TFSTwitterAPIGuestActivateRequest|POST|1|guest/activate.json|
-|TFSTwitterAPIHashflagsRequest|GET|18|未解決|
+|TFSTwitterAPIHashflagsRequest|GET|18|要解析|
 |TFSTwitterAPIHelpSettingsRequest|GET|1|help/settings.json|
 |TFSTwitterAPIInterestSelectionsPutRequest|POST|1|strato/column/User/%@/interestSelections|
 |TFSTwitterAPIInterestSuggestionsRequest|GET|1|interests/suggestions.json|
@@ -207,8 +209,8 @@
 |TFSTwitterAPIOAuthLogoutRequest|POST|1|oauth/logout|
 |TFSTwitterAPIOAuthRequestTokenRequest|POST|14|request_token|
 |TFSTwitterAPIOnboardingGetTaskRequest|POST|1|onboarding/task.json|
-|TFSTwitterAPIPaginatedBaseRequest|GET|1|未解決|
-|TFSTwitterAPIPaginatedUsersBaseRequest|GET|1|未解決|
+|TFSTwitterAPIPaginatedBaseRequest|GET|1|要解析|
+|TFSTwitterAPIPaginatedUsersBaseRequest|GET|1|要解析|
 |TFSTwitterAPIPeopleDiscoveryModulesRequest|GET|1|people_discovery/modules.json|
 |TFSTwitterAPIPromotedContentLogRequest|POST|1|promoted_content/log.json|
 |TFSTwitterAPIReactiveBlendingFetchRelatedArticlesRequest|GET|1|timeline/reactive.json|
@@ -220,7 +222,7 @@
 |TFSTwitterAPISetCurrentUserRequest|POST|1|notifications/application_state/set_current_user.json|
 |TFSTwitterAPISignupVerifyBeginRequest|POST|1|signup/sms_verify_begin.json<br>signup/voice_verify_begin.json|
 |TFSTwitterAPISignupVerifyCompleteRequest|POST|1|signup/sms_verify_complete.json<br>signup/voice_verify_complete.json|
-|TFSTwitterAPIStatusesActionByRequest|GET|1|未解決|
+|TFSTwitterAPIStatusesActionByRequest|GET|1|要解析|
 |TFSTwitterAPIStatusesDestroyRequest|POST|1|statuses/destroy/%@.json|
 |TFSTwitterAPIStatusesFavoritedByRequest|GET|1|statuses/favorited_by.json|
 |TFSTwitterAPIStatusesFlagPossiblySensitiveRequest|PUT|1|statuses/flag_possibly_sensitive.json|
@@ -254,8 +256,8 @@
 |TFSTwitterAPITrendsAvailableRequest|GET|1|trends/available.json|
 |TFSTwitterAPITrendsPlusRequest|GET|1|trends/plus.json|
 |TFSTwitterAPITwoFactorAuthRemoveMethodRequest|POST|1|account/login_verification/remove_method.json|
-|TFSTwitterAPIURTFeedbackRequest|POST|0|未解決|
-|TFSTwitterAPIURTLastSeenCursorRequest|POST|0|未解決|
+|TFSTwitterAPIURTFeedbackRequest|POST|0|要解析|
+|TFSTwitterAPIURTLastSeenCursorRequest|POST|0|要解析|
 |TFSTwitterAPIUsersEmailAvailableRequest|GET|3|users/email_available.json|
 |TFSTwitterAPIUsersEmailPhoneInfoRequest|GET|1|users/email_phone_info.json|
 |TFSTwitterAPIUsersExtendedProfileRequest|GET|1|users/extended_profile.json|
