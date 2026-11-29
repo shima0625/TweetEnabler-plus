@@ -1,0 +1,12 @@
+Package: com.himais0giiiin.twenabler
+Name: TweetEnabler+
+Version: 0.3.7
+Architecture: iphoneos-arm
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 9.0)
+Maintainer: TweetEnabler+ contributors
+Author: TweetEnabler+ contributors; upstream TweetEnabler by himais0giiiin
+Conflicts: org.tweetenabler.responsefix
+Replaces: org.tweetenabler.responsefix
+Homepage: https://github.com/shima0625/TweetEnabler-plus
+Description: Source-built compatibility tweak for Twitter 7.29.1.

@@ -38,7 +38,8 @@ static NSString *TEVideoConfigDisplay(NSString *poster,BOOL schedule){
   if(status==429)pauseUntil=NSDate.date.timeIntervalSince1970+120;
   pthread_mutex_lock(&TEVideoConfigLock);NSDictionary *current=TEVideoConfigRecords[poster];if([current[@"post"]isEqual:post]){NSMutableDictionary *next=[current mutableCopy];next[@"pending"]=@NO;if(value){next[@"display"]=value;next[@"fetched"]=@(NSDate.date.timeIntervalSince1970);}TEVideoConfigRecords[poster]=next;}TEVideoConfigPending--;pthread_mutex_unlock(&TEVideoConfigLock);
   Log([NSString stringWithFormat:@"video-config status=%ld matched_display=%d",(long)status,value!=nil]);if(value)dispatch_async(dispatch_get_main_queue(),^{TEVideoRefreshVisible();});
- }});return display;
+ }});
+ return display;
 }
 static NSNumber *TEVideoUnsignedGetter(id object,NSString *name){SEL selector=NSSelectorFromString(name);Method method=object?class_getInstanceMethod([object class],selector):NULL;char type[8]={0};if(method)method_getReturnType(method,type,sizeof(type));return method&&method_getNumberOfArguments(method)==2&&(type[0]=='Q'||type[0]=='q')?@(((unsigned long long(*)(id,SEL))objc_msgSend)(object,selector)):nil;}
 static BOOL TEVideoConfigVideoPoster(NSString *poster){return [poster hasPrefix:@"pbs.twimg.com/ext_tw_video_thumb/"]||[poster hasPrefix:@"pbs.twimg.com/amplify_video_thumb/"];}

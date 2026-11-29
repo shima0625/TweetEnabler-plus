@@ -266,7 +266,8 @@ static NSURLRequest *PrepareBody(NSURLRequest *r,NSString **op,NSString *api,NSD
  if([out.URL.path hasSuffix:@"/guide.json"]){
   NSMutableDictionary *modes=[NSMutableDictionary dictionary];for(NSURLQueryItem *item in [NSURLComponents componentsWithURL:out.URL resolvingAgainstBaseURL:NO].queryItems)if([@[@"initial_tab_id",@"candidate_source",@"tab_category"]containsObject:item.name]){
    modes[item.name]=[@[@"trending",@"trends",@"for-you",@"news_unified",@"sports_unified",@"entertainment_unified",@"fun",@"trends_tab",@"events_tab",@"sc_category"]containsObject:item.value]?item.value:@"other";
-  }Log([NSString stringWithFormat:@"guide-request initial=%@ source=%@ legacy=%@",modes[@"initial_tab_id"]?:@"absent",modes[@"candidate_source"]?:@"absent",modes[@"tab_category"]?:@"absent"]);
+  }
+  Log([NSString stringWithFormat:@"guide-request initial=%@ source=%@ legacy=%@",modes[@"initial_tab_id"]?:@"absent",modes[@"candidate_source"]?:@"absent",modes[@"tab_category"]?:@"absent"]);
  }
  if(*op)Log([NSString stringWithFormat:@"attempt op=%@ route=%@ method=%@ task=%@ endpoint=%@",*op,[*op hasSuffix:@"ClientWeb"]?@"web-api":[*op hasSuffix:@"Web"]?@"original":@"native",out.HTTPMethod?:@"GET",api,SafeEndpoint(out)]);
  if([*op isEqual:@"SearchTimeline"])Log([NSString stringWithFormat:@"search-request product=%@",SafeMode(RequestVariables(out)[@"product"])]);

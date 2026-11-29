@@ -3,7 +3,7 @@ import hashlib,pathlib
 
 def compiled_source_hashes(base):
     base=pathlib.Path(base)
-    paths=[base/'VERSION',base/'scripts/build.sh',base/'scripts/build-stamp.py',base/'scripts/build_sources.py']
+    paths=[base/'VERSION',base/'Makefile',base/'control',base/'TweetEnablerPlus.plist',base/'scripts/build.sh',base/'scripts/build-stamp.py',base/'scripts/build_sources.py']
     paths.extend(p for p in (base/'src').rglob('*') if p.is_file() and p.suffix in {'.h','.m'})
     return {p.relative_to(base).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 

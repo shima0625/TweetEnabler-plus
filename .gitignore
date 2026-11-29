@@ -8,3 +8,6 @@ package/
 native-tests
 .venv/
 __pycache__/
+
+.theos/
+packages/

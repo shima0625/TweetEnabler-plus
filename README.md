@@ -47,34 +47,29 @@ dpkg -i /path/to/generated.deb
 
 `src/`からTweak全体をビルドします。ビルドに必要な実装はすべてリポジトリに含まれています。生成されるパッケージには、ソースから作った`TweetEnablerPlus.dylib`が入ります。
 
-LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。
+LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。パッケージの検査にはPython 3.9以降と`requirements-build.txt`のライブラリ、生成にはTheosのdeb作成ツールを使います。
 
 ```sh
 export THEOS=/path/to/theos
-bash scripts/build.sh
-```
-
-`TC`でツールチェーン、`SDK`でSDKの場所を指定できます。ビルド結果は`build/standalone/TETransportFix.dylib`です。
-
-debの生成にはPython 3.9以降と`dpkg-deb`を使います。
-
-```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-build.txt
-python scripts/package.py --output-dir build/package-output
+make package
 ```
 
-生成処理ではarmv7・arm64の構成、署名、版番号、対応するiOSの最低バージョンを検査します。ビルド時のソースと現在のソースを照合し、変更があれば再ビルドを求めます。debとソースのSHA-256は出力先の`*.manifest.json`に保存されます。
+Theos標準のMakefileでコンパイル、署名、deb生成まで実行します。debと`*.manifest.json`は`packages/`に出力されます。`make`だけを実行すると、コンパイルと署名まで行います。
+
+生成処理ではarmv7・arm64の構成、署名、版番号、対応するiOSの最低バージョンを検査します。ビルド時のソースと現在のソースを照合し、変更があれば再ビルドを求めます。manifestにはdebとソースのSHA-256を記録します。
 
 ## ファイル構成
 
 |場所|内容|
 |---|---|
+|`Makefile`・`control`・`TweetEnablerPlus.plist`|Theosのビルド設定、パッケージ情報、適用するアプリ|
 |`src/`|Tweak本体と互換処理のObjective-C実装|
 |`src/standalone/`|通信・認証・データ変換の実装|
 |`tests/`|互換処理の回帰テスト|
-|`scripts/`|ビルド・テスト用ビルド・deb生成|
+|`scripts/`|ソース照合、パッケージ検査、テスト用ビルド|
 |`docs/`|APIの仕様、互換性、性能、参考資料|
 |`HeaderRuntime/`|client header生成に使うランタイムとライセンス|
 
