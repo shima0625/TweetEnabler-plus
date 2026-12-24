@@ -1,5 +1,9 @@
 # Third-party notices
 
+TweetEnabler+ is distributed under the GNU General Public License version 3
+(see LICENSE) from 0.3.7+shima.98. Releases up to 0.3.7+shima.97 remain under
+the MIT License. The MIT notices below still apply to the code they cover.
+
 ## TweetEnabler 0.3.7 reconstruction
 
 The Objective-C code in src/standalone/ reconstructs parts of TweetEnabler 0.3.7 from its distributed binary. Original author: himais0giiiin. The upstream package depiction identifies TweetEnabler as MIT licensed.
@@ -60,3 +64,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## TwitterAPIBridge
+
+src/legacy5/ follows TwitterAPIBridge for the Twitter API v1 endpoints that
+Twitter for iPhone 5.0.x calls and for the JSON shapes it expects (fields,
+defaults, activity entries). No server code is included; the module answers
+those requests on the device.
+
+Author: Preloading
+Source: https://github.com/Preloading/TwitterAPIBridge
+License: GNU General Public License version 3 (see LICENSE)

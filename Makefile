@@ -20,12 +20,17 @@ TweetEnablerPlus_INSTALL_PATH = /Library/MobileSubstrate/DynamicLibraries
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
+# Twitter for iOS 5.0.x (iOS 5-8, armv7): separate module, see src/legacy5.
+SUBPROJECTS = src/legacy5
+include $(THEOS_MAKE_PATH)/aggregate.mk
+
 before-all::
 	$(PYTHON) scripts/build-stamp.py begin build/standalone
 
 after-all::
 	mkdir -p build/standalone
 	cp "$(THEOS_OBJ_DIR)/TweetEnablerPlus.dylib" build/standalone/TETransportFix.dylib
+	cp "$(THEOS_OBJ_DIR)/TweetEnablerPlusLegacy.dylib" build/standalone/TweetEnablerPlusLegacy.dylib
 	$(PYTHON) scripts/build-stamp.py finish build/standalone
 
 before-package::

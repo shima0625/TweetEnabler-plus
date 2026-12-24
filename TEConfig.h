@@ -14,6 +14,9 @@ static NSString *const kQueryIdCreateBookmark       = @"aoDbu3RHznuiSkQ9aNM67Q";
 static NSString *const kQueryIdDeleteBookmark       = @"Wlmlj2-xzyS1GN3a6cj-mQ";
 static NSString *const kQueryIdPinTweet             = @"VIHsNu89pK-kW35JpHq7Xw";
 static NSString *const kQueryIdUnpinTweet           = @"BhKei844ypCyLYCg0nwigw";
+static NSString *const kQueryIdFavoriters           = @"diuvnEjS_ktAbqk2OK9HtA"; // Favoriters
+static NSString *const kQueryIdRetweeters           = @"7jk5HUlv3Xm8zqRCWo8S_Q"; // Retweeters
+static NSString *const kQueryIdConnectTabTimeline = @"6dgsepFxJpz1kU0fNKWeXg"; // ConnectTabTimeline
 
 static NSString *const kQueryIdShow                 = @"U8lc5aomF5krJzZ9vJ9wxg"; // TweetResultByRestId
 static NSString *const kQueryIdTweetDetail          = @"dQDdKtt882nl-Km98FJGSQ"; // TweetDetail

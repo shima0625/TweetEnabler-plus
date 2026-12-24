@@ -1,6 +1,8 @@
 # 互換性と動作環境
 
-TweetEnabler+はTwitter 7.29.1向けのTweakです。TweetEnabler 0.3.7の公開ソースを取り込み、単体版で検証した通信処理と互換修正を引き継いでいます。実機テストにはiPhone 5s・iOS 10.3.3を使用しています。iOS 9・armv7はコンパイルとリンクまでの検証です。
+TweetEnabler+はTwitter 7.29.1と5.0.3向けのTweakです。このページは7.29.1版の内容です。5.0.3版の確認範囲と制限は、READMEの[Twitter 5.0.3版](../README.md#twitter-503版)と[5.0.3版への移植状況](LEGACY5-PORT-AUDIT.md)にまとめています。
+
+7.29.1版はTweetEnabler 0.3.7の公開ソースを取り込み、単体版で検証した通信処理と互換修正を引き継いでいます。実機テストにはiPhone 5s・iOS 10.3.3を使用しています。iOS 9・armv7はコンパイルとリンクまでの検証です。
 
 ## 機能ごとの対応
 

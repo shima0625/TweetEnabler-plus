@@ -32,6 +32,9 @@ static NSDictionary *TEUpstreamOperations(void){return @{
  @"DeleteBookmark":@[@"bookmark_remove_query_id",kQueryIdDeleteBookmark],
  @"PinTweet":@[@"pin_query_id",kQueryIdPinTweet],
  @"UnpinTweet":@[@"unpin_query_id",kQueryIdUnpinTweet],
+ @"Favoriters":@[@"favoriters_query_id",kQueryIdFavoriters],
+ @"Retweeters":@[@"retweeters_query_id",kQueryIdRetweeters],
+ @"ConnectTabTimeline":@[@"connect_query_id",kQueryIdConnectTabTimeline],
 };}
 static NSDictionary *TEUpstreamFeatures(NSDictionary *preferences){
  id override=preferences[@"features"];if([override isKindOfClass:NSString.class]){id value=[NSJSONSerialization JSONObjectWithData:[override dataUsingEncoding:NSUTF8StringEncoding] options:0 error:NULL];if([value isKindOfClass:NSDictionary.class])return value;}

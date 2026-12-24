@@ -295,6 +295,9 @@ static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *
 #import "ScrollFrameProbe.h"
 #endif
 __attribute__((constructor)) static void Install(void){@autoreleasepool{
+ // Twitter 5.x is handled by TweetEnablerPlusLegacy.dylib (same bundle ID).
+ NSString *appVersion=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+ if([appVersion isKindOfClass:NSString.class]&&[appVersion integerValue]<7)return;
 #ifdef TE_INDEPENDENT_BUILD
  TEStandaloneInstallProtocol();TEStandaloneInstallFeatures();
 #endif

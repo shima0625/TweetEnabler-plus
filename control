@@ -3,10 +3,10 @@ Name: TweetEnabler+
 Version: 0.3.7
 Architecture: iphoneos-arm
 Section: Tweaks
-Depends: mobilesubstrate, firmware (>= 9.0)
+Depends: mobilesubstrate, firmware (>= 5.0)
 Maintainer: TweetEnabler+ contributors
 Author: TweetEnabler+ contributors; upstream TweetEnabler by himais0giiiin
 Conflicts: org.tweetenabler.responsefix
 Replaces: org.tweetenabler.responsefix
 Homepage: https://github.com/shima0625/TweetEnabler-plus
-Description: Source-built compatibility tweak for Twitter 7.29.1.
+Description: Source-built compatibility tweak for Twitter 7.29.1 (iOS 9+) and Twitter 5.0.x (iOS 5-8, needs a TLS 1.2 fix on iOS 5-6).
