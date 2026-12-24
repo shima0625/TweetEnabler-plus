@@ -991,6 +991,8 @@ static void TE5CollectUserIDs(id value,NSMutableArray *out,NSUInteger depth){
    tweet[@"retweeted"]=@YES;
    if(TEStandaloneIdentifier(retweetID)){
     NSString *name=[NSUserDefaults.standardUserDefaults stringForKey:@"TweetEnablerPlusLegacyScreenName"]?:@"";
+    // Retweeting a retweet retweets the original on X: point at it directly.
+    if(T5IsDict(tweet[@"retweeted_status"])){tweet=[tweet[@"retweeted_status"]mutableCopy];tweet[@"retweeted"]=@YES;}
     NSMutableDictionary *wrapper=[tweet mutableCopy];
     wrapper[@"id_str"]=retweetID;wrapper[@"id"]=@([retweetID longLongValue]);
     wrapper[@"text"]=[NSString stringWithFormat:@"RT @%@: %@",tweet[@"user"][@"screen_name"]?:@"",tweet[@"text"]?:@""];
@@ -1331,6 +1333,12 @@ static NSDictionary *TE5DMParameters(void){
   for(NSUInteger n=0;n<out.count;n++){
    NSMutableDictionary *activity=[out[n]mutableCopy];
    if([activity[@"action"]isEqual:@"follow"]){if(!me)continue;activity[@"targets"]=@[me];}
+   else for(NSString *key in @[@"targets",@"target_objects"]){
+    // "liked/retweeted your retweet": show the original tweet, not a retweet.
+    NSMutableArray *list=[NSMutableArray array];
+    for(NSDictionary *tweet in T5IsArray(activity[key])?activity[key]:@[])[list addObject:T5IsDict(tweet[@"retweeted_status"])?tweet[@"retweeted_status"]:tweet];
+    activity[key]=list;
+   }
    if(written++)[body appendBytes:"," length:1];
    [body appendBytes:"{" length:1];
    NSArray *order=@[@"action",@"created_at",@"max_position",@"min_position",@"sources",@"targets",@"target_objects"];

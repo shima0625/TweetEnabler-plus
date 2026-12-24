@@ -107,8 +107,8 @@ static NSDictionary *T5DirectLegacyTweet(id result,NSUInteger depth){
  if(!user)return nil;
  out[@"user"]=user;
  NSDictionary *retweetResult=T5IsDict(legacy[@"retweeted_status_result"])?legacy[@"retweeted_status_result"]:T5IsDict(result[@"retweeted_status_result"])?result[@"retweeted_status_result"]:nil;
- NSDictionary *retweet=T5DirectLegacyTweet(retweetResult[@"result"],depth+1);
- if(retweet)out[@"retweeted_status"]=retweet;
+ NSDictionary *retweet=depth==0?T5DirectLegacyTweet(retweetResult[@"result"],depth+1):nil;
+ if(retweet&&![retweet[@"id_str"]isEqual:out[@"id_str"]])out[@"retweeted_status"]=retweet;
  if(T5IsDict(result[@"card"]))out[@"card"]=result[@"card"];
  out[@"text"]=out[@"full_text"];
  return out;

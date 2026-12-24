@@ -13,7 +13,7 @@
 |7.29.1|iOS 9以降|`TweetEnablerPlus.dylib`|[Twitter 7.29.1版](#twitter-7291版)|
 |5.0.3|iOS 5〜8|`TweetEnablerPlusLegacy.dylib`|[Twitter 5.0.3版](#twitter-503版)|
 
-公開版は`0.3.7+shima.98`です。5.0.3版はこの版から加わりました。1つのdebに両方のモジュールが入っていて、起動したTwitterのバージョンに合うほうだけが動きます。
+公開版は`0.3.7+shima.99`です。5.0.3版は`0.3.7+shima.98`から加わりました。1つのdebに両方のモジュールが入っていて、起動したTwitterのバージョンに合うほうだけが動きます。
 
 ## インストール
 

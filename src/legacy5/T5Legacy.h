@@ -236,8 +236,10 @@ static NSDictionary *T5Tweet(NSDictionary *source,NSUInteger depth){
  if(cards)tweet[@"cards"]=cards;
  [tweet removeObjectForKey:@"card"];[tweet removeObjectForKey:@"ext"];
  if(T5IsDict(source[@"user"]))tweet[@"user"]=T5User(source[@"user"]);
- NSDictionary *retweet=T5Tweet(source[@"retweeted_status"],depth+1);
- if(retweet)tweet[@"retweeted_status"]=retweet;else [tweet removeObjectForKey:@"retweeted_status"];
+ // 5.0.x merges statuses by id and follows retweetedStatus recursively
+ // (displayText): keep one level only and never point a tweet at itself.
+ NSDictionary *retweet=depth==0?T5Tweet(source[@"retweeted_status"],depth+1):nil;
+ if(retweet&&![retweet[@"id_str"]isEqual:tweet[@"id_str"]])tweet[@"retweeted_status"]=retweet;else [tweet removeObjectForKey:@"retweeted_status"];
  if(!T5IsString(tweet[@"source"]))tweet[@"source"]=T5DefaultSource;
  for(NSString *key in @[@"favorited",@"retweeted",@"truncated",@"possibly_sensitive"])if(![tweet[key]isKindOfClass:NSNumber.class])tweet[key]=@NO;
  for(NSString *key in @[@"retweet_count",@"favorite_count"])if(![tweet[key]isKindOfClass:NSNumber.class])tweet[key]=@0;
