@@ -1486,7 +1486,7 @@ static NSDictionary *TE5LegacyPushPayload(NSDictionary *payload){
  NSString *xfrom=[payload[@"D"]isKindOfClass:NSString.class]?payload[@"D"]:nil;
  NSString *status=TE5PushMatch(uri,@"status(?:es)?[/?](?:id=)?([0-9]{5,})")?:TE5PushMatch(all,@"(?:tweet_id|status_id)=([0-9]{5,})")?:TE5PushMatch(all,@"status(?:es)?[/?](?:id=)?([0-9]{5,})");
  NSString *from=TE5PushMatch(uri,@"^(?:twitter://|https?://(?:mobile\\.)?(?:twitter|x)\\.com)?/([A-Za-z0-9_]{1,15})/status")?:TE5PushMatch(all,@"screen_name=([A-Za-z0-9_]{1,15})")?:TE5PushMatch(body,@"@([A-Za-z0-9_]{1,15})");
- NSString *lower=all.lowercaseString,*kind=@"T";
+ NSString *lower=all.lowercaseString?:@"",*kind=@"T";
  if([lower rangeOfString:@"direct_message"].location!=NSNotFound||[lower rangeOfString:@"/messages"].location!=NSNotFound||[lower rangeOfString:@"dm_"].location!=NSNotFound)kind=@"D";
  else if([lower rangeOfString:@"mention"].location!=NSNotFound||[lower rangeOfString:@"reply"].location!=NSNotFound)kind=@"M";
  else if([lower rangeOfString:@"retweet"].location!=NSNotFound)kind=@"R";
@@ -1543,7 +1543,9 @@ static id TE5URLRequest(id self,SEL _cmd){
  NSURLRequest *request=((id(*)(id,SEL))TE5OrigURLRequest)(self,_cmd);
  if(![request isKindOfClass:NSURLRequest.class]||!TE5IsBridgeHost(request.URL.host))return request;
  NSString *auth=[request valueForHTTPHeaderField:@"Authorization"];
- BOOL xAccount=[auth rangeOfString:@"-TEWEBSESSION"].location!=NSNotFound;
+ // No Authorization header (avatars, banners) is never an X account:
+ // [nil rangeOfString:] answers location 0, not NSNotFound.
+ BOOL xAccount=auth.length&&[auth rangeOfString:@"-TEWEBSESSION"].location!=NSNotFound;
  if(!xAccount&&[request.URL.path hasSuffix:@"/oauth/access_token"])xAccount=TEWebSessionInput(TE5FormValue(request.HTTPBody,@"x_auth_password"))!=nil;
  if(!xAccount)return request;
  NSURLComponents *url=[NSURLComponents componentsWithURL:request.URL resolvingAgainstBaseURL:NO];
