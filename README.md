@@ -41,7 +41,7 @@ dpkg -i /path/to/generated.deb
 
 ニュース検索はリンク付き投稿、ライブ放送検索は放送URLを含む投稿を取得します。ブックマークの追加は共有メニューから行えます。機能ごとの条件は[互換性と動作環境](docs/REMAINING.md)にまとめています。
 
-追加の共有メニューと投稿詳細のおすすめは取り除いています。Twitter標準の共有メニューと、投稿に対する返信は引き続き使えます。
+TweetEnablerが共有メニューに足していた項目と、投稿の詳細画面に出るおすすめは取り除いています。Twitter標準の共有メニューと投稿への返信は使えます。
 
 ### 動作環境
 
@@ -51,13 +51,15 @@ dpkg -i /path/to/generated.deb
 |実機テスト環境|iPhone 5s / iOS 10.3.3|
 |ビルド対象|armv7 / arm64|
 
-iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み込みに時間がかかったり、スクロール中に引っかかったりする場合があります。
+iOS 9とarmv7の端末では、ビルドまでしか確認していません。タイムラインでは読み込みに時間がかかったり、スクロール中に引っかかったりする場合があります。
 
 ## Twitter 5.0.3版
 
-`src/legacy5/`の`TweetEnablerPlusLegacy.dylib`がTwitter 5.0.3の通信をアプリの中で処理します。中継サーバーは使いません。5.0.3はTwitter API v1を使います。そのリクエストを、7.29.1版と共通の処理（`src/standalone/`）で現在のXのGraphQLやREST APIに置き換えます。Xの応答は、5.0.3が読む形のJSONへ直接変換します。
+`src/legacy5/`の`TweetEnablerPlusLegacy.dylib`がTwitter 5.0.3の通信をアプリの中で処理します。中継サーバーは使いません。
 
-リプライのエラー226、ノートツイート、リンクカード、画像のアップロードなど、7.29.1版で入れた修正は5.0.3版にも入れています。移植の対応表は[5.0.3版への移植状況](docs/LEGACY5-PORT-AUDIT.md)にまとめています。
+5.0.3が送るTwitter API v1のリクエストを、現在のXのGraphQLやREST APIに置き換えます。この処理は7.29.1版と共通で、`src/standalone/`にあります。Xの応答は、5.0.3が読める形のJSONに変換します。
+
+リプライのエラー226、ノートツイート、リンクカード、画像のアップロードなどの修正は、7.29.1版と同じものを5.0.3版にも入れています。どの修正を移植したかは[5.0.3版への移植状況](docs/LEGACY5-PORT-AUDIT.md)にまとめています。
 
 ### 動作環境
 
@@ -67,9 +69,9 @@ iOS 9とarmv7はビルドまでの検証です。タイムラインでは読み�
 |実機テスト環境|iPhone 5 / iOS 6.1.4、iPhone 4S / iOS 6.1.3|
 |ビルド対象|armv7|
 
-iOS 5・7・8はビルドまでの検証です。
+iOS 5・7・8では、ビルドまでしか確認していません。
 
-iOS 5〜6の標準の通信機能はTLS 1.2を使えないので、XにつなぐにはTLS 1.2を使えるようにするTweakが別に要ります。実機ではiPhone 5でSTBridge、iPhone 4SでTLSFixを使って確認しました。どちらか1つを入れてください。
+iOS 5〜6の標準の通信機能ではTLS 1.2を使えないため、そのままではXにつながりません。TLS 1.2を使えるようにするSTBridgeかTLSFixの、どちらか1つを入れてください。実機では、iPhone 5でSTBridge、iPhone 4SでTLSFixを使って確認しました。
 
 ### ログイン
 
@@ -90,20 +92,20 @@ iOS 5〜6の標準の通信機能はTLS 1.2を使えないので、Xにつなぐ
 
 - 複数枚の画像があるツイートでは、1枚目だけを表示します。5.0.3は1つのツイートに画像を1枚しか表示できません
 - DMの新着はリアルタイムでは届かず、アプリを開き直すと表示されます。アプリのアイコンにバッジは付きません
-- 話題別（ストーリー）はトレンドと画像検索から作っています。Xには当時の話題別に当たるAPIがありません
+- 話題別（ストーリー）はトレンドと画像検索から作っています。今のXには、当時の話題別と同じ内容を返すAPIがありません
 - 下書きは他の端末と同期されません
 
 ### TwitterBridge（Bluesky）との併用
 
 BlueTweetyと[TwitterBridge](https://github.com/Preloading/TwitterAPIBridge)を使うと、5.0.3でBlueskyのアカウントを使えます。BlueTweetyは通信先をすべてTwitterBridgeへ書き換えます。
 
-TweetEnabler+を同じアプリに入れると、ログイン時に`auth_token`を入力したXのアカウントの通信だけを元の通信先へ戻します。Xのアカウントの通信はTwitterBridgeのサーバーへ送られません。Blueskyのアカウントの通信には手を加えないので、そのままTwitterBridgeへ送られます。XとBlueskyのアカウントを、同じアプリに登録しておけます。
+TweetEnabler+も入れると、`auth_token`でログインしたXのアカウントの通信だけを元の通信先へ戻します。そのため、Xのアカウントの通信はTwitterBridgeのサーバーへ送られません。Blueskyのアカウントの通信は変更せず、そのままTwitterBridgeへ送ります。1つのアプリに、XとBlueskyの両方のアカウントを登録できます。
 
 ## ソースからビルドする
 
-`src/`からTweak全体をビルドします。ビルドに必要な実装はすべてリポジトリに含まれています。生成されるパッケージには、7.29.1用の`TweetEnablerPlus.dylib`と5.0.3用の`TweetEnablerPlusLegacy.dylib`が入ります。どちらもソースから作ります。
+`src/`からTweak全体をビルドします。必要なソースはすべてリポジトリに含まれています。できあがるdebには、7.29.1用の`TweetEnablerPlus.dylib`と5.0.3用の`TweetEnablerPlusLegacy.dylib`が入ります。
 
-LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。パッケージの検査にはPython 3.9以降と`requirements-build.txt`のライブラリ、生成にはTheosのdeb作成ツールを使います。
+LinuxまたはWSLで、Theos、Linux iPhone toolchain、iOS 9.3 SDK、Substrateのヘッダーとライブラリを用意します。debの作成にはTheosのツール、検査にはPython 3.9以降と`requirements-build.txt`のライブラリを使います。
 
 ```sh
 export THEOS=/path/to/theos
@@ -113,9 +115,9 @@ python -m pip install -r requirements-build.txt
 make package
 ```
 
-Theos標準のMakefileでコンパイル、署名、deb生成まで実行します。debと`*.manifest.json`は`packages/`に出力されます。`make`だけを実行すると、コンパイルと署名まで行います。
+`make package`は、コンパイルと署名をしてdebを作ります。debと`*.manifest.json`は`packages/`に出力されます。`make`だけを実行した場合は、コンパイルと署名までで終わります。
 
-生成処理ではarmv7・arm64の構成、署名、版番号、対応するiOSの最低バージョンを検査します。ビルド時のソースと現在のソースを照合し、変更があれば再ビルドを求めます。manifestにはdebとソースのSHA-256を記録します。
+debを作るときに、armv7・arm64の構成、署名、バージョン番号、対応するiOSの最低バージョンを検査します。ビルドしたあとにソースが変わっていれば、再ビルドを求めます。`*.manifest.json`には、debとソースのSHA-256を記録します。
 
 ## ファイル構成
 
@@ -129,7 +131,7 @@ Theos標準のMakefileでコンパイル、署名、deb生成まで実行しま�
 |`tests/`|互換処理の回帰テスト|
 |`scripts/`|ソース照合、パッケージ検査、テスト用ビルド|
 |`docs/`|APIの仕様、互換性、性能、参考資料|
-|`HeaderRuntime/`|client header生成に使うランタイムとライセンス|
+|`HeaderRuntime/`|client headerの生成に使うランタイムと、そのライセンス|
 
 ## 開発資料
 
@@ -149,6 +151,15 @@ APIの接続先、パラメーター、旧形式への変換方法は[API互換�
 
 ## 作者・ライセンス
 
-TweetEnablerの作者はhimais0giiiinです。TweetEnabler+では公開されたAPI定数を使い、検証済みの通信処理と独自の互換修正を組み合わせています。
+TweetEnablerの作者はhimais0giiiinです。TweetEnabler+は、TweetEnablerが公開しているAPI定数を使い、検証済みの通信処理と独自の互換修正を組み合わせています。
 
-本リポジトリのソースは0.3.7+shima.98からGNU General Public License version 3（GPLv3）で公開しています。5.0.3版はGPLv3の[TwitterAPIBridge](https://github.com/Preloading/TwitterAPIBridge)を参考に、5.0.3が使うAPIと応答の形を決めています。0.3.7+shima.97までの公開版はMITライセンスのままです。TweetEnablerの公開ソースはMITライセンスで、その著作権表示を残しています。第三者コードの著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)を参照してください。同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)にあります。各コードにはそれぞれのライセンスが適用されます。
+TweetEnabler+のライセンスは、バージョンによって違います。
+
+- 0.3.7+shima.98以降：GNU General Public License version 3（GPLv3）
+- 0.3.7+shima.97以前：MITライセンス
+
+元のTweetEnablerは、2026年12月24日にMITライセンスからGPLv3へ変わりました。TweetEnabler+にはMITライセンスだったころのコードも含まれるため、当時の著作権表示を残しています。
+
+5.0.3版は、GPLv3の[TwitterAPIBridge](https://github.com/Preloading/TwitterAPIBridge)を参考に、5.0.3が使うAPIと応答の形を決めています。
+
+第三者のコードには、それぞれのライセンスが適用されます。著作権表示と許諾文は[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)に、同梱ランタイムの構成とライセンスは[HeaderRuntime/manifest.json](HeaderRuntime/manifest.json)にあります。
