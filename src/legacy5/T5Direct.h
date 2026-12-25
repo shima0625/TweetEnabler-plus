@@ -11,6 +11,7 @@
 // T5Tweet still does the 5.0.x layout (entity offsets, escaping, quote
 // links, cards), so both paths share it.
 #import "T5Legacy.h"
+#import "T5Stream.h"
 
 // Fields 5.0.x reads (parseStatusJSON:, parseUserJSON:, TwitterEntity*
 // parseEntityJSON:) plus what this module reads back (replies, retweets).
@@ -142,6 +143,7 @@ static void T5DirectItem(NSDictionary *content,NSMutableArray *out,NSMutableSet 
 }
 static void T5DirectEntry(NSDictionary *entry,BOOL conversation,NSMutableArray *out,NSMutableSet *seen,NSMutableSet *entries){
  if(!T5IsDict(entry))return;
+ if(entry[T5SliceKey]){@autoreleasepool{NSString *known=T5SliceKnown(entry[T5SliceKey]);if(known){[out addObject:@{@"id_str":known}];return;}T5DirectEntry(T5SliceEntry(entry[T5SliceKey]),conversation,out,seen,entries);}return;}
  NSString *ident=entry[@"entryId"];
  if(!T5IsString(ident)||[ident hasPrefix:@"promoted-"]||[ident hasPrefix:@"who-to-follow"]||[entries containsObject:ident])return;
  if(conversation&&TEStandaloneRelatedEntryID(ident))return;
@@ -173,5 +175,20 @@ static NSArray *T5DirectTimeline(id json,NSString *op){
   for(NSDictionary *entry in rows)T5DirectEntry(entry,conversation,out,seen,entries);
  }
  [thread removeObjectForKey:@"T5DirectUsers"];[thread removeObjectForKey:T5UserCacheKey];
+ return out;
+}
+// Same result from the raw bytes, without expanding the whole response.
+// *json is the response without its tweets (cursors stay). nil: take the
+// general path. With `since`, tweets up to that id come back as {"id_str"}
+// only: the caller still needs their ids for paging, then drops them.
+static NSArray *T5DirectTimelineData(NSData *data,NSString *op,NSString *since,NSString *account,id *json){
+ id skeleton=T5Skeleton(data);if(!T5DirectInstructions(skeleton,op))return nil;
+ NSMutableDictionary *thread=NSThread.currentThread.threadDictionary;
+ thread[T5SliceDataKey]=data;if(since)thread[T5SliceSinceKey]=@[since,account?:@""];
+ // TweetEnablerPlus Observed(): TweetDetail can be flat, fill it first.
+ if([op isEqual:@"TweetDetail"])thread[T5SliceFlatKey]=@YES;
+ NSArray *out=T5DirectTimeline(skeleton,op);
+ [thread removeObjectForKey:T5SliceDataKey];[thread removeObjectForKey:T5SliceFlatKey];[thread removeObjectForKey:T5SliceSinceKey];
+ if(json)*json=skeleton;
  return out;
 }

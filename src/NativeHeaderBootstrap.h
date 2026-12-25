@@ -1,11 +1,17 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
+#import "HeaderAnimation.h"
+// The WebView below loads about 2 MB of script, starts a WebContent process
+// and takes 10-20 seconds. It is only needed to confirm that X has not
+// changed the algorithm: once its result equals the native one for a
+// generator script, later starts with that script are computed natively.
 static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetEnabler/HeaderRuntime";
 @interface TEShimaPublicHeaderBroker : NSObject <WKScriptMessageHandler,WKNavigationDelegate>
 @property(nonatomic,strong) NSURLSession *publicSession;
 @property(nonatomic,strong) WKWebView *renderer;
 @property(nonatomic,copy) NSString *publicKey;
-@property(nonatomic,copy) NSString *cachePath;
+@property(nonatomic,copy) NSString *cachePath,*generatorPath;
+@property(nonatomic,strong) NSDictionary *candidate; // entry, generator, indices, suffix
 @property(nonatomic,assign) BOOL running;
 @property(nonatomic,assign) NSUInteger generation;
 @property(nonatomic,assign) NSTimeInterval lastAttempt;
@@ -17,7 +23,7 @@ static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetE
   NSURLSessionConfiguration *cfg=[NSURLSessionConfiguration ephemeralSessionConfiguration];cfg.HTTPCookieStorage=nil;cfg.HTTPShouldSetCookies=NO;cfg.HTTPAdditionalHeaders=@{};cfg.timeoutIntervalForRequest=20;cfg.requestCachePolicy=NSURLRequestReloadIgnoringLocalCacheData;
   NSOperationQueue *queue=[NSOperationQueue new];queue.maxConcurrentOperationCount=4;self.publicSession=[NSURLSession sessionWithConfiguration:cfg delegate:nil delegateQueue:queue];
   NSString *caches=NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject;
-  self.cachePath=[caches stringByAppendingPathComponent:@"TEPublicHeaderMaterial.plist"];
+  self.cachePath=[caches stringByAppendingPathComponent:@"TEPublicHeaderMaterial.plist"];self.generatorPath=[caches stringByAppendingPathComponent:@"TEPublicHeaderGenerator.plist"];
   NSDictionary *cache=self.cachePath.length?[NSDictionary dictionaryWithContentsOfFile:self.cachePath]:nil;
   if([cache[@"key"]isKindOfClass:NSData.class]&&[cache[@"key"]length]>=16&&[cache[@"key"]length]<=128&&[cache[@"suffix"]isKindOfClass:NSString.class]&&[cache[@"suffix"]length]>0&&[cache[@"suffix"]length]<=1024&&[cache[@"extra"]isKindOfClass:NSNumber.class]&&[cache[@"created_at"]isKindOfClass:NSNumber.class]){
    NSTimeInterval age=NSDate.date.timeIntervalSince1970-[cache[@"created_at"]doubleValue];if(age>=0&&age<3600){TEInstallHeaderMaterial(cache);Log(@"native-header public cache restored");dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(MAX(1,1800-age)*NSEC_PER_SEC)),dispatch_get_main_queue(),^{[self start];});}
@@ -80,6 +86,8 @@ static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetE
   NSString *key=TECapture(meta,@"content=[\"']([^\"']+)[\"']",1);NSString *entry=TEPublicEntry(html);
   NSMutableArray *frames=[NSMutableArray array];for(NSTextCheckingResult *m in TEMatches(html,@"<svg\\b[^>]*id=[\"']loading-x-anim-[0-9]+[\"'][\\s\\S]*?</svg>"))[frames addObject:[html substringWithRange:m.range]];
   if(!key.length||!entry.length||frames.count!=4||!TEDecodeBase64(key)){[self finishFailure:@"public page metadata unavailable"];return;}
+  NSData *keyBytes=TEDecodeBase64(key);NSDictionary *known=self.generatorPath.length?[NSDictionary dictionaryWithContentsOfFile:self.generatorPath]:nil;
+  if([known[@"entry"]isEqual:entry]&&[self finishNative:keyBytes suffix:T5HeaderSuffix(keyBytes,frames,known[@"indices"]) extra:known[@"extra"]])return;
   NSURL *entryURL=[NSURL URLWithString:entry];if(!TESafePublicAssetURL(entryURL)){[self finishFailure:@"public entry URL rejected"];return;}
   NSString *entrySource=[self fetch:entryURL];NSArray *paths=TEPublicAssetPaths(entrySource);if(!paths.count||paths.count>60){[self finishFailure:@"public asset map unavailable"];return;}
   NSURL *generator=nil;
@@ -89,6 +97,11 @@ static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetE
   }
   NSString *script=generator?[self fetch:generator]:nil;NSString *prepared=script?TEPrepareGenerator(script,generator):nil;
   if(!prepared.length){[self finishFailure:@"current public generator unavailable"];return;}
+  NSArray *indices=T5GeneratorIndices(script);NSString *suffix=T5HeaderSuffix(keyBytes,frames,indices);
+  if(suffix&&[known[@"generator"]isEqual:generator.absoluteString]&&[known[@"indices"]isEqual:indices]&&[self finishNative:keyBytes suffix:suffix extra:known[@"extra"]]){
+   NSMutableDictionary *moved=[known mutableCopy];moved[@"entry"]=entry;[moved writeToFile:self.generatorPath atomically:YES];return;
+  }
+  self.candidate=suffix?@{@"entry":entry,@"generator":generator.absoluteString,@"indices":indices,@"suffix":suffix}:nil;
   dispatch_async(dispatch_get_main_queue(),^{[self renderWithKey:key frames:frames source:prepared generation:generation];});
  }});
 }
@@ -99,9 +112,21 @@ static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetE
  if(![stage isEqual:@"ready"])return;
  NSDictionary *material=[body[@"key"]isEqual:self.publicKey]?TEValidateHeaderMaterial(body,NSDate.date.timeIntervalSince1970):nil;
  if(!material){[self finishFailure:@"public header validation failed"];return;}
+ BOOL same=[self.candidate[@"suffix"]isEqual:material[@"suffix"]];Log([NSString stringWithFormat:@"native-header renderer and native result match=%d",same]);
+ if(same&&self.generatorPath.length)[@{@"entry":self.candidate[@"entry"],@"generator":self.candidate[@"generator"],@"indices":self.candidate[@"indices"],@"extra":material[@"extra"]}writeToFile:self.generatorPath atomically:YES];
+ self.candidate=nil;
+ [self.renderer.configuration.userContentController removeScriptMessageHandlerForName:@"teHeaderBootstrap"];[self.renderer removeFromSuperview];self.renderer=nil;
+ [self finishMaterial:material];
+}
+- (BOOL)finishNative:(NSData *)key suffix:(NSString *)suffix extra:(NSNumber *)extra {
+ if(key.length<16||key.length>128||!suffix.length||![extra isKindOfClass:NSNumber.class])return NO;
+ NSDictionary *material=@{@"key":key,@"suffix":suffix,@"extra":extra,@"created_at":@(NSDate.date.timeIntervalSince1970)};
+ dispatch_async(dispatch_get_main_queue(),^{if(self.running){Log(@"native-header computed without renderer");[self finishMaterial:material];}});
+ return YES;
+}
+- (void)finishMaterial:(NSDictionary *)material {
  TEInstallHeaderMaterial(material);if(self.cachePath.length){[material writeToFile:self.cachePath atomically:YES];[[NSFileManager defaultManager]setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:self.cachePath error:NULL];}
- Log(@"native-header ready; per-request generation is native; no account data entered renderer");
- [self.renderer.configuration.userContentController removeScriptMessageHandlerForName:@"teHeaderBootstrap"];[self.renderer removeFromSuperview];self.renderer=nil;self.running=NO;
+ Log(@"native-header ready; per-request generation is native; no account data entered renderer");self.running=NO;
  [[NSNotificationCenter defaultCenter]postNotificationName:TEHeaderReadyNotification object:nil];
  dispatch_after(dispatch_time(DISPATCH_TIME_NOW,1800*NSEC_PER_SEC),dispatch_get_main_queue(),^{[self start];});
 }

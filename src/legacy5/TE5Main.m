@@ -33,6 +33,7 @@ static pthread_mutex_t LogLock=PTHREAD_MUTEX_INITIALIZER;
 #import "../FlatResultsCompat.h"
 #import "T5Legacy.h"
 #import "T5ClientHeader.h"
+#import "T5Memory.h"
 
 void TE5InstallFoundationShims(void);
 
@@ -819,6 +820,21 @@ static NSString *const TE5ConnectNamesKey=@"TweetEnablerPlusLegacyConnectCategor
   [data writeToFile:[[NSHomeDirectory() stringByAppendingPathComponent:@"Documents"]stringByAppendingPathComponent:[@"te5" stringByAppendingString:name]] atomically:YES];
  }
  NSInteger status=response.statusCode?:502;
+ TE5Shape shape=self.route.shape;
+ BOOL timeline=shape==TE5ShapeTweets||shape==TE5ShapeInternalSearch||shape==TE5ShapeActivity||shape==TE5ShapeRelated;
+ if(timeline&&status>=200&&status<300&&![NSFileManager.defaultManager fileExistsAtPath:@"/var/mobile/Library/Preferences/com.himais0giiiin.twenabler.compare"]){
+  id skeleton=nil;NSUInteger droppedBefore=T5DroppedEntities;
+  // 5.0.x polls the home timeline with since_id every few seconds, and X
+  // answers about 100 tweets (1.1 MB) whatever count says. Tweets up to
+  // since_id would be converted only to be dropped by te5_filterSince:.
+  NSString *since=shape==TE5ShapeTweets?self.route.query[@"since_id"]:nil;
+  NSArray *direct=T5DirectTimelineData(data,self.plan.operation,TEStandaloneIdentifier(since)?since:nil,self.account,&skeleton);
+  if(direct){
+   [self te5_shapeTweets:direct json:skeleton];
+   if(T5DroppedEntities!=droppedBefore)Log([NSString stringWithFormat:@"legacy5 dropped %lu out-of-range entities path=%@",(unsigned long)(T5DroppedEntities-droppedBefore),self.request.URL.path]);
+   return;
+  }
+ }
  id json=data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;
  if([self.plan.operation isEqual:@"WebPassthrough"]){
   // Passthrough 401/403 usually means the endpoint wants web-only headers,
@@ -837,8 +853,7 @@ static NSString *const TE5ConnectNamesKey=@"TweetEnablerPlusLegacyConnectCategor
   // TweetEnablerPlus Observed(): fill flat TweetDetail results first.
   NSUInteger flatUsers=0,flatTweets=0;json=TEFlatDetailResults(json,0,&flatUsers,&flatTweets);
  }
- TE5Shape shape=self.route.shape;
- if(shape==TE5ShapeTweets||shape==TE5ShapeInternalSearch||shape==TE5ShapeActivity||shape==TE5ShapeRelated){
+ if(timeline){
   NSArray *direct=T5DirectTimeline(json,self.plan.operation);
   if(direct){
    if([NSFileManager.defaultManager fileExistsAtPath:@"/var/mobile/Library/Preferences/com.himais0giiiin.twenabler.compare"])[self te5_compareDirect:direct json:json];
@@ -1233,9 +1248,8 @@ static NSDictionary *TE5DMParameters(void){
     if(!plan)continue;
     dispatch_group_enter(group);
     [self te5_send:plan.request completion:^(NSData *data,NSHTTPURLResponse *response,NSError *error){
-     id json=!error&&data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;
-     NSArray *tweets=response.statusCode==200?T5DirectTimeline(json,plan.operation):nil;
-     if(!tweets){id legacy=response.statusCode==200?TEStandaloneLegacyResponse(json,plan,TEListLegacyUser,TE5LegacyTweet):nil;tweets=T5TweetArray([legacy isKindOfClass:NSDictionary.class]?legacy[@"statuses"]:legacy);}
+     NSArray *tweets=!error&&response.statusCode==200?T5DirectTimelineData(data,plan.operation,nil,nil,NULL):nil;
+     if(!tweets){id json=!error&&data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;id legacy=response.statusCode==200?TEStandaloneLegacyResponse(json,plan,TEListLegacyUser,TE5LegacyTweet):nil;tweets=T5TweetArray([legacy isKindOfClass:NSDictionary.class]?legacy[@"statuses"]:legacy);}
      Log([NSString stringWithFormat:@"legacy5 story search status=%ld bytes=%lu tweets=%lu host=%@",(long)response.statusCode,(unsigned long)data.length,(unsigned long)tweets.count,plan.request.URL.host]);
      if(i==0&&data.length&&[NSFileManager.defaultManager fileExistsAtPath:@"/var/mobile/Library/Preferences/com.himais0giiiin.twenabler.trace"])[data writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/te5_story_search.raw.json"] atomically:YES];
      for(NSDictionary *tweet in tweets){
@@ -1585,6 +1599,7 @@ __attribute__((constructor)) static void TE5Install(void){@autoreleasepool{
  TE5InstallTransportSwitch();
  TE5InstallDetailTextProbe();
  TE5InstallPushRouter();
+ T5InstallMemory();
  dispatch_async(dispatch_get_main_queue(),^{TE5InstallBridgeBypass();});
 
  TE5DisableSystemAccounts();

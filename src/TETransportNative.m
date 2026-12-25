@@ -197,6 +197,9 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
  NSTimeInterval created=NSProcessInfo.processInfo.systemUptime;
  return ^(NSData *data,NSURLResponse *response,NSError *error){
   NSTimeInterval arrived=NSProcessInfo.processInfo.systemUptime;
+  NSDictionary *bookmarkOrder=nil;NSTimeInterval adapted=0;
+  // The expanded response is freed here, before the app expands its own copy.
+  @autoreleasepool{
   id parsed=nil;NSDictionary *s=TEParsedResponseSummary(data,response,error,&parsed);
   if([op isEqual:@"Bookmarks"])TEBookmarkDiagnostic(parsed,request);
   if([op isEqual:@"TweetDetail"]&&[s[@"status"]integerValue]==200&&parsed){NSUInteger flatUsers=0,flatTweets=0;id normalized=TEFlatDetailResults(parsed,0,&flatUsers,&flatTweets);if(normalized!=parsed){NSData *encoded=[NSJSONSerialization dataWithJSONObject:normalized options:0 error:NULL];if(encoded){parsed=normalized;data=encoded;}}Log([NSString stringWithFormat:@"detail-flat users=%lu tweets=%lu",(unsigned long)flatUsers,(unsigned long)flatTweets]);}
@@ -244,10 +247,11 @@ static TECompletion Observed(NSString *op,NSURLRequest *request,NSURLRequest *or
    else error=[NSError errorWithDomain:@"TEListCompatibility" code:1 userInfo:@{NSLocalizedDescriptionKey:@"The list response could not be converted."}];
   }
   if([op isEqual:@"TranslationStratoWeb"]&&[s[@"status"]integerValue]==200&&!error){NSDictionary *legacy=TELegacyTranslation(parsed,request,original);if(legacy){data=[NSJSONSerialization dataWithJSONObject:legacy options:0 error:NULL];Log(@"translation response_text=1 legacy_model=1");}else{Log(@"translation legacy_model=0");error=[NSError errorWithDomain:@"TETranslationCompatibility" code:1 userInfo:@{NSLocalizedDescriptionKey:@"翻訳結果を表示できません。投稿を開き直してからもう一度お試しください。"}];}}
-  NSTimeInterval adapted=NSProcessInfo.processInfo.systemUptime;
-  NSDictionary *bookmarkOrder=([op isEqual:@"Bookmarks"]&&[s[@"status"]integerValue]==200&&![s[@"errors"]integerValue]&&!error)?TEBookmarkOrderContext(parsed):nil;
+  adapted=NSProcessInfo.processInfo.systemUptime;
+  bookmarkOrder=([op isEqual:@"Bookmarks"]&&[s[@"status"]integerValue]==200&&![s[@"errors"]integerValue]&&!error)?TEBookmarkOrderContext(parsed):nil;
   if(bookmarkOrder){NSMutableDictionary *context=[bookmarkOrder mutableCopy];id cursor=RequestVariables(request)[@"cursor"];context[@"fresh"]=@(![cursor isKindOfClass:NSString.class]||![cursor length]);bookmarkOrder=context;}
   if([op isEqual:@"Bookmarks"])Log([NSString stringWithFormat:@"bookmark-order context_ready=%d",bookmarkOrder!=nil]);
+  }
   TEBookmarkWithOrderContext(bookmarkOrder,^{if(completion)completion(data,response,error);});
   Log([NSString stringWithFormat:@"timing op=%@ wait_ms=%.0f adapter_ms=%.0f caller_ms=%.0f",op,(arrived-created)*1000,(adapted-arrived)*1000,(NSProcessInfo.processInfo.systemUptime-adapted)*1000]);
  };
