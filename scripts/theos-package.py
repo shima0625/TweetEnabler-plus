@@ -69,7 +69,7 @@ else:
  if sorted(name for name in members if name.endswith('.dylib'))!=sorted([relative,legacy_relative]):raise ValueError('Expected the Twitter 7 and Twitter 5 modules')
  if archive.extractfile(members[relative]).read()!=module.read_bytes():raise ValueError('Packaged module differs from completed build')
  if archive.extractfile(members[legacy_relative]).read()!=legacy_module.read_bytes():raise ValueError('Packaged Twitter 5 module differs from completed build')
- expected={'Filter':{'Bundles':['com.atebits.Tweetie2'],'CoreFoundationVersion':[1240.1]}}
+ expected={'Filter':{'Bundles':['com.atebits.Tweetie2','com.atebits.Tweetie2.ShareExtension'],'CoreFoundationVersion':[1240.1]}}
  if plistlib.loads(archive.extractfile(members[relative.replace('.dylib','.plist')]).read())!=expected:raise ValueError('Unexpected substrate filter')
  legacy_expected={'Filter':{'Bundles':['com.atebits.Tweetie2'],'CoreFoundationVersion':[675.0,1240.1]}}
  if plistlib.loads(archive.extractfile(members[legacy_relative.replace('.dylib','.plist')]).read())!=legacy_expected:raise ValueError('Unexpected Twitter 5 substrate filter')

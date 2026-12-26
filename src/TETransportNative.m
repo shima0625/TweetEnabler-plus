@@ -298,6 +298,15 @@ static NSURLSessionUploadTask *UploadFile(NSURLSession *s,SEL sel,NSURLRequest *
 #ifdef TE_SCROLL_FRAME_PROBE
 #import "ScrollFrameProbe.h"
 #endif
+static void TEInstallSessionHooks(void){
+ MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:completionHandler:),(IMP)DataCompletion,(IMP *)&OrigDataCompletion);
+ MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:),(IMP)Data,(IMP *)&OrigData);
+ MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:completionHandler:),(IMP)UploadDataCompletion,(IMP *)&OrigUploadDataCompletion);
+ MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:completionHandler:),(IMP)UploadFileCompletion,(IMP *)&OrigUploadFileCompletion);
+ MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:),(IMP)UploadData,(IMP *)&OrigUploadData);
+ MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
+}
+#import "ShareExtension.h"
 __attribute__((constructor)) static void Install(void){@autoreleasepool{
  // Twitter 5.x is handled by TweetEnablerPlusLegacy.dylib (same bundle ID).
  NSString *appVersion=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
@@ -305,6 +314,11 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{
 #ifdef TE_INDEPENDENT_BUILD
  TEStandaloneInstallProtocol();TEStandaloneInstallFeatures();
 #endif
+ if([NSBundle.mainBundle.bundleIdentifier isEqual:@"com.atebits.Tweetie2.ShareExtension"]){
+  // Only posting happens here; the timeline and video fixes stay in the app.
+  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
+  TEInstallShareExtension();TEEnsureHeaderBootstrap();Log(@"loaded " TE_BUILD_VERSION " share extension");return;
+ }
  dispatch_async(dispatch_get_main_queue(),^{
  LogPath=[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/TETransportFix.log"];
  InstallNativeUIFixes();
@@ -323,17 +337,13 @@ __attribute__((constructor)) static void Install(void){@autoreleasepool{
  TEInstallNativePipelineDiagnostics();
  TEInstallPollPostBridge();
  TEInstallStreamingRelay();
- MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:completionHandler:),(IMP)DataCompletion,(IMP *)&OrigDataCompletion);
- MSHookMessageEx(NSURLSession.class,@selector(dataTaskWithRequest:),(IMP)Data,(IMP *)&OrigData);
- MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:completionHandler:),(IMP)UploadDataCompletion,(IMP *)&OrigUploadDataCompletion);
- MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:completionHandler:),(IMP)UploadFileCompletion,(IMP *)&OrigUploadFileCompletion);
- MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromData:),(IMP)UploadData,(IMP *)&OrigUploadData);
- MSHookMessageEx(NSURLSession.class,@selector(uploadTaskWithRequest:fromFile:),(IMP)UploadFile,(IMP *)&OrigUploadFile);
+ TEInstallSessionHooks();
  [[NSNotificationCenter defaultCenter]addObserverForName:TEHeaderReadyNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *notification){TEValidateNativeAccountHeader();}];
  TEEnsureHeaderBootstrap();
  Log(@"loaded " TE_BUILD_VERSION " source reconstruction");
 #ifdef TE_INDEPENDENT_BUILD
  Log(@"standalone source protocol active");
+ dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{TEWebSessionShareAll();});
 #endif
 #ifdef TE_SCROLL_FRAME_PROBE
  TEInstallScrollProbeControl();

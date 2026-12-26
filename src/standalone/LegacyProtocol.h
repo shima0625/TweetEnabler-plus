@@ -3,6 +3,7 @@
 // No upstream binary is loaded by this implementation.
 #import "LoginResponse.h"
 #import "WebSessionStore.h"
+#import "MediaPost.h"
 static NSDictionary *TEStandalonePreferences(void){
 #ifdef TE_STANDALONE_TEST_PREFERENCES
  return @{};
@@ -29,6 +30,7 @@ static NSDictionary *TEStandalonePreferences(void){
 - (OSStatus)te_saveSession:(NSDictionary *)session account:(NSString *)account;
 - (void)te_refreshSession:(NSURLResponse *)response;
 - (void)te_startPlan:(NSURLRequest *)request session:(NSDictionary *)session;
+- (void)te_startMediaPost:(NSDictionary *)session;
 - (void)te_send:(NSURLRequest *)request completion:(void (^)(NSData *,NSURLResponse *,NSError *))completion;
 @end
 @implementation TETweetProtocol
@@ -85,7 +87,11 @@ static NSDictionary *TEStandalonePreferences(void){
   if(error){[owner te_finishData:nil response:response error:error];[owner.delivery unlock];return;}
   NSInteger status=[response isKindOfClass:NSHTTPURLResponse.class]?[(NSHTTPURLResponse *)response statusCode]:502;
   id object=data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;NSDictionary *identity=status==200?TEStandaloneLoginIdentity(object):nil;
-  if(identity){NSString *csrf=TEStandaloneResponseCSRF((id)response);if(csrf)session[@"ct0"]=csrf;OSStatus saved=[owner te_saveSession:session account:identity[@"user_id"]];if(saved==errSecSuccess){[owner te_saveSession:session account:@"default"];[owner te_deliverJSON:identity status:200];}else [owner te_failStatus:500 message:@"ログイン情報を端末に保存できませんでした。"];}
+  if(identity){NSString *csrf=TEStandaloneResponseCSRF((id)response);if(csrf)session[@"ct0"]=csrf;OSStatus saved=[owner te_saveSession:session account:identity[@"user_id"]];if(saved==errSecSuccess){[owner te_saveSession:session account:@"default"];
+#ifndef TE_TEST_BUILD
+   TEWebSessionShareAll();
+#endif
+   [owner te_deliverJSON:identity status:200];}else [owner te_failStatus:500 message:@"ログイン情報を端末に保存できませんでした。"];}
   else if(TEStandaloneDictionary(object)&&[object[@"errors"]isKindOfClass:NSArray.class]&&[object[@"errors"]count])[owner te_deliverJSON:object status:status>=400?status:401];
   else [owner te_failStatus:status>=400?status:502 message:@"ログイン応答からアカウント情報を取得できませんでした。"];
   [owner.delivery unlock];
@@ -113,7 +119,9 @@ static NSDictionary *TEStandalonePreferences(void){
  NSURLSessionConfiguration *configuration=[NSURLSessionConfiguration ephemeralSessionConfiguration];configuration.HTTPCookieStorage=nil;configuration.URLCredentialStorage=nil;configuration.HTTPShouldSetCookies=NO;configuration.HTTPAdditionalHeaders=@{@"X-TweetEnabler-Internal":@"1"};configuration.timeoutIntervalForRequest=self.request.timeoutInterval;
  self.transport=[NSURLSession sessionWithConfiguration:configuration delegate:self delegateQueue:nil];
  if(TELegacyClassify(self.request,NULL)==TELegacyLogin){[self te_startLogin];[self.delivery unlock];return;}
- NSDictionary *session=[self te_loadSession];self.activeSession=[session copy];NSString *name=TEStandaloneTimelineScreenName(self.request);
+ NSDictionary *session=[self te_loadSession];self.activeSession=[session copy];
+ if(TEMediaPostRequest(self.request)){[self te_startMediaPost:session];[self.delivery unlock];return;}
+ NSString *name=TEStandaloneTimelineScreenName(self.request);
  if(!name){[self te_startPlan:self.request session:session];[self.delivery unlock];return;}
  NSMutableURLRequest *lookup=TEStandaloneGraphQLRequest(self.request,@"UserByScreenName",@{@"screen_name":name,@"withGrokTranslatedBio":@NO},TEStandalonePreferences(),session,NO);
  if(!lookup){[self te_failStatus:401 message:@"ログイン情報を確認してください。"];[self.delivery unlock];return;}
@@ -129,6 +137,37 @@ static NSDictionary *TEStandalonePreferences(void){
   [owner te_startPlan:resolved session:owner.activeSession?:session];[owner.delivery unlock];
  }];
  [self.delivery unlock];
+}
+- (void)te_startMediaPost:(NSDictionary *)session {
+ if(!session){[self te_failStatus:401 message:@"ログイン情報を確認してください。"];return;}
+ NSDictionary *parts=TEMediaPostParts(TEMediaPostBody(self.request),[self.request valueForHTTPHeaderField:@"Content-Type"]);NSData *image=parts[@"media[]"]?:parts[@"media"];
+ if(!image.length){[self te_failStatus:400 message:@"画像を読み取れませんでした。"];return;}
+ NSString *type=TEMediaPostImageType(image);Log([NSString stringWithFormat:@"media-post bytes=%lu type=%@",(unsigned long)image.length,type]);
+ TEStandaloneProtocolReference *reference=[TEStandaloneProtocolReference new];reference.owner=self;
+ [self te_uploadStep:TEMediaPostUpload(@{@"command":@"INIT",@"total_bytes":@(image.length),@"media_type":type,@"media_category":[type isEqual:@"image/gif"]?@"tweet_gif":@"tweet_image"},nil,session) name:@"INIT" then:^(NSDictionary *json){
+  NSString *mediaID=json[@"media_id_string"];if(!TEStandaloneIdentifier(mediaID)){[reference.owner te_failStatus:502 message:@"画像を送信できませんでした。"];return;}
+  [reference.owner te_appendImage:image segment:0 parts:parts mediaID:mediaID session:session];
+ }];
+}
+- (void)te_appendImage:(NSData *)image segment:(NSUInteger)segment parts:(NSDictionary *)parts mediaID:(NSString *)mediaID session:(NSDictionary *)session {
+ const NSUInteger chunk=512*1024;NSUInteger offset=segment*chunk;TEStandaloneProtocolReference *reference=[TEStandaloneProtocolReference new];reference.owner=self;
+ if(offset<image.length){
+  NSData *piece=[image subdataWithRange:NSMakeRange(offset,MIN(chunk,image.length-offset))];
+  [self te_uploadStep:TEMediaPostUpload(@{@"command":@"APPEND",@"media_id":mediaID,@"segment_index":@(segment)},piece,session) name:@"APPEND" then:^(NSDictionary *json){[reference.owner te_appendImage:image segment:segment+1 parts:parts mediaID:mediaID session:session];}];return;
+ }
+ [self te_uploadStep:TEMediaPostUpload(@{@"command":@"FINALIZE",@"media_id":mediaID},nil,session) name:@"FINALIZE" then:^(NSDictionary *json){TETweetProtocol *owner=reference.owner;[owner te_startPlan:TEMediaPostUpdate(owner.request,parts,mediaID) session:session];}];
+}
+- (void)te_uploadStep:(NSURLRequest *)request name:(NSString *)name then:(void (^)(NSDictionary *))next {
+ if(!request){[self te_failStatus:401 message:@"ログイン情報を確認してください。"];return;}
+ TEStandaloneProtocolReference *reference=[TEStandaloneProtocolReference new];reference.owner=self;NSMutableArray *once=[NSMutableArray arrayWithObject:name];
+ [self te_send:request completion:^(NSData *data,NSURLResponse *response,NSError *error){
+  TETweetProtocol *owner=reference.owner;if(!owner)return;[owner.delivery lock];if(!once.count||owner.stopped||owner.finished){[owner.delivery unlock];return;}[once removeAllObjects];
+  NSInteger status=[response isKindOfClass:NSHTTPURLResponse.class]?[(NSHTTPURLResponse *)response statusCode]:0;Log([NSString stringWithFormat:@"media-post step=%@ status=%ld transport=%ld",name,(long)status,(long)error.code]);
+  if(error)[owner te_finishData:nil response:response error:error];
+  else if(status<200||status>=300)[owner te_failStatus:status>=400?status:502 message:@"画像を送信できませんでした。"];
+  else {id json=data.length?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;next(TEStandaloneDictionary(json)?:@{});}
+  [owner.delivery unlock];
+ }];
 }
 - (void)te_startPlan:(NSURLRequest *)request session:(NSDictionary *)session {
  [self.delivery lock];self.activeSession=[session copy];self.plan=TEStandaloneBuildPlan(request,TEStandalonePreferences(),session);
