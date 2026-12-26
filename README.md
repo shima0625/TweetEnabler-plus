@@ -13,7 +13,7 @@
 |7.29.1|iOS 9以降|`TweetEnablerPlus.dylib`|[Twitter 7.29.1版](#twitter-7291版)|
 |5.0.3|iOS 5〜8|`TweetEnablerPlusLegacy.dylib`|[Twitter 5.0.3版](#twitter-503版)|
 
-公開版は`0.3.7+shima.102`です。5.0.3版は`0.3.7+shima.98`から加わりました。1つのdebに両方のモジュールが入っていて、起動したTwitterのバージョンに合うほうだけが動きます。
+公開版は`0.3.7+shima.103`です。5.0.3版は`0.3.7+shima.98`から加わりました。1つのdebに両方のモジュールが入っていて、起動したTwitterのバージョンに合うほうだけが動きます。
 
 ## インストール
 
@@ -97,9 +97,11 @@ iOS 5〜6の標準の通信機能ではTLS 1.2を使えないため、そのま�
 
 ### TwitterBridge（Bluesky）との併用
 
-BlueTweetyと[TwitterBridge](https://github.com/Preloading/TwitterAPIBridge)を使うと、5.0.3でBlueskyのアカウントを使えます。BlueTweetyは通信先をすべてTwitterBridgeへ書き換えます。
+[TwitterBridge](https://github.com/Preloading/TwitterAPIBridge)のサーバーを使うと、5.0.3でBlueskyのアカウントを使えます。ログイン画面の歯車から詳細設定を開き、APIルートにサーバーのアドレスを入れてログインします。APIルートはアカウントごとに保存されるので、アカウントごとに別のサーバーを使えます。XとBlueskyのアカウントは、1つのアプリに一緒に登録できます。
 
-TweetEnabler+も入れると、`auth_token`でログインしたXのアカウントの通信だけを元の通信先へ戻します。そのため、Xのアカウントの通信はTwitterBridgeのサーバーへ送られません。Blueskyのアカウントの通信は変更せず、そのままTwitterBridgeへ送ります。1つのアプリに、XとBlueskyの両方のアカウントを登録できます。
+5.0.3は、画像の投稿とストリーミングの送信先だけが固定されています。TweetEnabler+は、この2つもアカウントのAPIルートへ送ります。`auth_token`でログインしたXのアカウントは、APIルートが入っていてもXにつなぎます。
+
+BlueTweetyは通信先をすべてTwitterBridgeへ書き換えます。一緒に使う場合、TweetEnabler+はXのアカウントの通信を元の通信先へ戻します。APIルートを入れずにログインしたBlueskyのアカウントには、BlueTweetyが必要です。
 
 ## ソースからビルドする
 
@@ -148,6 +150,14 @@ APIの接続先、パラメーター、旧形式への変換方法は[API互換�
 ### 5.0.3版
 
 移植した修正、5.0.3版だけの対応、計測結果は[5.0.3版への移植状況](docs/LEGACY5-PORT-AUDIT.md)にまとめています。
+
+## 謝辞
+
+- [TweetEnabler](https://github.com/himais0giiiin/TweetEnabler)（[@himais0giiiin](https://github.com/himais0giiiin)）: TweetEnabler+の元になったTweakです
+- [TwitterAPIBridge](https://github.com/Preloading/TwitterAPIBridge)（[@Preloading](https://github.com/Preloading)）: 5.0.3版で、APIと応答の形を参考にしました
+- [XClientTransaction](https://github.com/iSarabjitDhiman/XClientTransaction)（[@iSarabjitDhiman](https://github.com/iSarabjitDhiman)）、[twscrape](https://github.com/vladkens/twscrape)（[@vladkens](https://github.com/vladkens)）、[twikit](https://github.com/d60/twikit)（[@d60](https://github.com/d60)）: Xとの通信の実装で参考にしました
+
+ほかに参考にした資料は[参考実装と出典](docs/REFERENCES.md)にまとめています。
 
 ## 作者・ライセンス
 

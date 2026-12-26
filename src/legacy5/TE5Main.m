@@ -36,6 +36,8 @@ static pthread_mutex_t LogLock=PTHREAD_MUTEX_INITIALIZER;
 #import "T5Memory.h"
 
 void TE5InstallFoundationShims(void);
+void T5InstallAccounts(void);
+void TE5AccountLog(NSString *line){Log(line);}
 
 #pragma mark - preferences and session
 
@@ -1600,6 +1602,7 @@ __attribute__((constructor)) static void TE5Install(void){@autoreleasepool{
  TE5InstallDetailTextProbe();
  TE5InstallPushRouter();
  T5InstallMemory();
+ T5InstallAccounts();
  dispatch_async(dispatch_get_main_queue(),^{TE5InstallBridgeBypass();});
 
  TE5DisableSystemAccounts();
