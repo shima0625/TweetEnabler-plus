@@ -37,6 +37,13 @@ This license covers the local correction source only. The upstream deb declares
 MIT and credits himais0giiiin. Its declared metadata is retained; the unavailable
 upstream LICENSE/source cannot be reconstructed from that declaration alone.
 
+## TweetEnabler 1.0.1
+
+src/PublicHTTP11.h and the fallback for a read-only `crypto` object in
+HeaderRuntime/bootstrap.js come from TweetEnabler 1.0.1 by himais0giiiin
+(https://github.com/himais0giiiin/TweetEnabler, commit dcc5165), which is
+distributed under the GNU General Public License version 3 (see LICENSE).
+
 ## twscrape
 
 BookmarkReference.h adapts twscrape API._gql_entries and API._get_cursor into Objective-C.

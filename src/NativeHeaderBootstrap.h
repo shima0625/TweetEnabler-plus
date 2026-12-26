@@ -1,6 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 #import "HeaderAnimation.h"
+#import "PublicHTTP11.h"
 // The WebView below loads about 2 MB of script, starts a WebContent process
 // and takes 10-20 seconds. It is only needed to confirm that X has not
 // changed the algorithm: once its result equals the native one for a
@@ -34,6 +35,7 @@ static NSString *const TEHeaderRuntimePath=@"/Library/Application Support/TweetE
 - (void)becameActive:(NSNotification *)notification {[self start];}
 - (NSString *)fetch:(NSURL *)url {
  if(!([url.absoluteString isEqual:@"https://x.com/"]||TESafePublicAssetURL(url)))return nil;
+ if(TENeedsHTTP11())return TEFetchPublicHTTP11(url);
  NSMutableURLRequest *request=[NSMutableURLRequest requestWithURL:url];request.HTTPShouldHandleCookies=NO;
  [request setValue:@"1" forHTTPHeaderField:@"X-TweetEnabler-Internal"];[NSURLProtocol setProperty:@YES forKey:AppliedKey inRequest:request];
  [request setValue:@"gzip, deflate" forHTTPHeaderField:@"Accept-Encoding"];

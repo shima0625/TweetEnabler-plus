@@ -35,8 +35,10 @@ static NSString *T5Base64Encode(NSData *data){
 static BOOL T5HeaderAssetURL(NSURL *url){
  return [url.scheme isEqual:@"https"]&&[url.host isEqual:@"abs.twimg.com"]&&[url.path hasPrefix:@"/x-web/x-web/"]&&[url.path hasSuffix:@".js"]&&!url.query;
 }
+#import "../PublicHTTP11.h"
 static NSString *T5HeaderFetch(NSURL *url){
  if(!url)return nil;
+ if(TENeedsHTTP11())return TEFetchPublicHTTP11(url); // TWIntegrationFix runs this on iOS 9
  NSMutableURLRequest *request=[NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:25];
  request.HTTPShouldHandleCookies=NO;
  [request setValue:T5HeaderUA forHTTPHeaderField:@"User-Agent"];

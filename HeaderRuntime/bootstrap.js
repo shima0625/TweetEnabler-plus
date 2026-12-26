@@ -13,15 +13,28 @@
     }
     var nativeSubtle = !!(window.crypto && window.crypto.subtle);
     if (!nativeSubtle) {
+      var subtleShim = {digest: function (algorithm, data) {
+        if (String(algorithm).toUpperCase() !== 'SHA-256') return Promise.reject(new Error('Unsupported digest'));
+        return Promise.resolve(window.sha256.arrayBuffer(data));
+      }};
+      // Replace the whole object first: on iOS 10.3.3, patching only `subtle`
+      // (TweetEnabler 1.0.1) produced a header that the service rejects.
       var originalCrypto = window.crypto;
       var cryptoShim = {
         getRandomValues: function (array) { return originalCrypto.getRandomValues(array); },
-        subtle: {digest: function (algorithm, data) {
-          if (String(algorithm).toUpperCase() !== 'SHA-256') return Promise.reject(new Error('Unsupported digest'));
-          return Promise.resolve(window.sha256.arrayBuffer(data));
-        }}
+        subtle: subtleShim
       };
-      Object.defineProperty(window, 'crypto', {value: cryptoShim, configurable: true});
+      try { Object.defineProperty(window, 'crypto', {value: cryptoShim, configurable: true}); } catch (e) {}
+      // From TweetEnabler 1.0.1, for systems where `crypto` cannot be replaced.
+      if (window.crypto !== cryptoShim) {
+        var targets = [window.crypto, typeof Crypto !== 'undefined' ? Crypto.prototype : null];
+        for (var t = 0; t < targets.length && !(window.crypto && window.crypto.subtle); t++) {
+          if (!targets[t]) continue;
+          try { Object.defineProperty(targets[t], 'subtle', {value: subtleShim, configurable: true}); } catch (e) {}
+          if (!(window.crypto && window.crypto.subtle)) try { targets[t].subtle = subtleShim; } catch (e) {}
+        }
+        if (!(window.crypto && window.crypto.subtle)) throw new Error('crypto shim unavailable');
+      }
     }
     var hashInput = null, originalEncode = window.TextEncoder.prototype.encode;
     window.TextEncoder.prototype.encode = function (text) {
